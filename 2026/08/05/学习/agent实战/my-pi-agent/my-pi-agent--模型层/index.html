@@ -22,15 +22,15 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
 
-    <meta name="description" content="功能设计 my-agent-llm 是「模型边界层」——agent 框架和各家 LLM API 之间的翻译层。 它让上层的 my-agent-core（agent 循环）永远只认识一种接口（LLM.chat），完全不知道背后是 OpenAI、DeepSeek 还是 Anthropic。 123456789my-pi-agent（两层结构）│├── my-agent-core   框架层：">
+    <meta name="description" content="功能设计 my-agent-llm 是整个系统的「模型边界层」——负责抹平不同大模型厂商（OpenAI、DeepSeek、Anthropic 等）在网络通信、数据协议、流式输出、工具调用与思维链等方面的方言差异。 它让上层的 my-agent-core（核心调度微内核）永远只认识中立规范的接口与实体（如 Message、ToolCall、StreamEvent），完全无需感知背后是哪家">
 <meta property="og:type" content="article">
 <meta property="og:title" content="my-pi-agent--模型层">
 <meta property="og:url" content="http://example.com/2026/08/05/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%A8%A1%E5%9E%8B%E5%B1%82/index.html">
 <meta property="og:site_name" content="Zhang XiJun">
-<meta property="og:description" content="功能设计 my-agent-llm 是「模型边界层」——agent 框架和各家 LLM API 之间的翻译层。 它让上层的 my-agent-core（agent 循环）永远只认识一种接口（LLM.chat），完全不知道背后是 OpenAI、DeepSeek 还是 Anthropic。 123456789my-pi-agent（两层结构）│├── my-agent-core   框架层：">
+<meta property="og:description" content="功能设计 my-agent-llm 是整个系统的「模型边界层」——负责抹平不同大模型厂商（OpenAI、DeepSeek、Anthropic 等）在网络通信、数据协议、流式输出、工具调用与思维链等方面的方言差异。 它让上层的 my-agent-core（核心调度微内核）永远只认识中立规范的接口与实体（如 Message、ToolCall、StreamEvent），完全无需感知背后是哪家">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-08-04T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-12T07:09:20.858Z">
+<meta property="article:modified_time" content="2026-09-10T16:00:00.000Z">
 <meta property="article:author" content="张熙浚">
 <meta property="article:tag" content="agent">
 <meta name="twitter:card" content="summary">
@@ -143,8 +143,42 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.</span> <span class="nav-text">功能设计</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8C%85%E7%BB%93%E6%9E%84"><span class="nav-number">1.1.</span> <span class="nav-text">包结构</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BE%9B%E5%BA%94%E5%95%86%E6%A8%A1%E5%9D%97"><span class="nav-number">2.</span> <span class="nav-text">供应商模块</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9F%BA%E7%B1%BB"><span class="nav-number">2.1.</span> <span class="nav-text">基类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#openai"><span class="nav-number">2.2.</span> <span class="nav-text">openai</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B5%81%E5%BC%8F-vs-%E9%9D%9E%E6%B5%81%E5%BC%8F"><span class="nav-number">2.2.1.</span> <span class="nav-text">流式 vs 非流式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%8C%E6%AD%A5-vs-%E5%BC%82%E6%AD%A5"><span class="nav-number">2.2.2.</span> <span class="nav-text">同步 vs 异步</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B"><span class="nav-number">3.</span> <span class="nav-text">数据模型</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#anthropic-%E5%8E%9F%E7%94%9F-web_search-%E7%9A%84%E7%9C%9F%E5%AE%9E%E6%9C%BA%E5%88%B6"><span class="nav-number">4.</span> <span class="nav-text">anthropic 原生 web_search
-的真实机制</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#llm-%E7%B1%BB"><span class="nav-number">5.</span> <span class="nav-text">LLM 类</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.</span> <span class="nav-text">功能设计</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8C%85%E7%BB%93%E6%9E%84"><span class="nav-number">1.1.</span> <span class="nav-text">包结构</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BE%9B%E5%BA%94%E5%95%86%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%88%86%E5%B1%82%E8%AE%BE%E8%AE%A1"><span class="nav-number">2.</span> <span class="nav-text">供应商模块与分层设计</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9F%BA%E7%B1%BB%E5%A5%91%E7%BA%A6%E4%B8%8E%E9%BB%98%E8%AE%A4%E6%B5%81%E5%BC%8F%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91"><span class="nav-number">2.1.</span> <span class="nav-text">基类契约与默认流式事件分发</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E5%A2%9E%E5%BC%BA-%E9%AB%98%E9%98%B6%E4%BA%8B%E4%BB%B6%E6%B5%81%E6%8E%A5%E5%8F%A3astream_events"><span class="nav-number">2.1.1.</span> <span class="nav-text">[核心增强]
+高阶事件流接口：astream_events</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E4%B8%AD%E7%AB%8B%E5%8C%96%E6%8A%BD%E8%B1%A1-models.py"><span class="nav-number">3.</span> <span class="nav-text">核心数据模型与中立化抽象
+(models.py)</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%AD%E7%AB%8B%E5%8C%96%E5%8D%95%E8%BD%AE%E7%BB%88%E6%AD%A2%E7%8A%B6%E6%80%81%E6%9C%BAturnoutcome-%E4%B8%8E-normalize_finish_reason"><span class="nav-number">3.1.</span> <span class="nav-text">1.
+中立化单轮终止状态机：TurnOutcome 与
+normalize_finish_reason</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AD%97%E6%AE%B5"><span class="nav-number">3.1.1.</span> <span class="nav-text">结构与字段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%9C%E7%94%A8%E4%B8%8E%E8%AE%BE%E8%AE%A1%E7%97%9B%E7%82%B9"><span class="nav-number">3.1.2.</span> <span class="nav-text">作用与设计痛点</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%9F%E4%B8%80%E5%AF%B9%E8%AF%9D%E6%B6%88%E6%81%AF%E8%BD%BD%E4%BD%93message"><span class="nav-number">3.2.</span> <span class="nav-text">2.
+统一对话消息载体：Message</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AD%97%E6%AE%B5-1"><span class="nav-number">3.2.1.</span> <span class="nav-text">结构与字段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%9C%E7%94%A8%E4%B8%8E%E8%AE%BE%E8%AE%A1%E7%BB%86%E8%8A%82"><span class="nav-number">3.2.2.</span> <span class="nav-text">作用与设计细节</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E5%AE%9E%E4%BD%93toolcall"><span class="nav-number">3.3.</span> <span class="nav-text">3.
+结构化工具调用实体：ToolCall</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AD%97%E6%AE%B5-2"><span class="nav-number">3.3.1.</span> <span class="nav-text">结构与字段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1%E4%B8%8E%E6%9E%B6%E6%9E%84%E9%9D%A9%E6%96%B0"><span class="nav-number">3.3.2.</span> <span class="nav-text">核心设计与架构革新</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%95%E8%BD%AE%E5%AE%8C%E6%95%B4%E5%93%8D%E5%BA%94%E5%AE%9E%E4%BD%93response"><span class="nav-number">3.4.</span> <span class="nav-text">4.
+单轮完整响应实体：Response</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AD%97%E6%AE%B5-3"><span class="nav-number">3.4.1.</span> <span class="nav-text">结构与字段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%9C%E7%94%A8%E4%B8%8E%E8%AE%BE%E8%AE%A1%E7%BB%86%E8%8A%82-1"><span class="nav-number">3.4.2.</span> <span class="nav-text">作用与设计细节</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%B5%81%E5%BC%8F%E5%A2%9E%E9%87%8F%E5%88%87%E7%89%87streamchunk"><span class="nav-number">3.5.</span> <span class="nav-text">5.
+流式增量切片：StreamChunk</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E4%B8%8E%E5%AD%97%E6%AE%B5-4"><span class="nav-number">3.5.1.</span> <span class="nav-text">结构与字段</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%9C%E7%94%A8%E4%B8%8E%E5%8F%8C%E8%BD%A8%E8%AE%BE%E8%AE%A1"><span class="nav-number">3.5.2.</span> <span class="nav-text">作用与双轨设计</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E5%B1%82%E6%B5%81%E5%BC%8F%E8%B0%83%E7%94%A8%E7%9A%84%E5%BA%95%E5%B1%82%E5%AE%9E%E7%8E%B0%E4%B8%8E%E4%B8%89%E7%BA%A7%E5%BC%82%E6%AD%A5%E6%8E%A5%E5%8A%9B%E6%9C%BA%E5%88%B6"><span class="nav-number">4.</span> <span class="nav-text">模型层流式调用的底层实现与三级异步接力机制</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%89%A9%E7%90%86%E6%9C%AC%E8%B4%A8%E5%8D%95%E6%AC%A1%E9%98%BB%E5%A1%9E-vs-%E6%B5%81%E5%BC%8F%E7%AE%A1%E9%81%93-sse"><span class="nav-number">4.1.</span> <span class="nav-text">1. 物理本质：单次阻塞 vs
+流式管道 (SSE)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%B5%81%E5%BC%8F%E7%9A%84%E4%B8%89%E7%BA%A7%E6%8E%A5%E5%8A%9B%E8%B5%9B%E4%BB%8E%E7%89%A9%E7%90%86%E7%BD%91%E5%8D%A1%E5%88%B0%E5%B1%8F%E5%B9%95%E6%89%93%E5%AD%97%E6%9C%BA"><span class="nav-number">4.2.</span> <span class="nav-text">2.
+流式的“三级接力赛”（从物理网卡到屏幕打字机）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%80%90%E7%BA%A7%E6%BA%90%E7%A0%81%E8%BF%BD%E8%B8%AA%E4%B8%80%E4%B8%AA%E5%AD%97-%E6%88%91-%E6%98%AF%E5%A6%82%E4%BD%95%E7%A9%BF%E9%80%8F%E7%B3%BB%E7%BB%9F%E7%9A%84"><span class="nav-number">4.3.</span> <span class="nav-text">3. 逐级源码追踪：一个字
+&quot;我&quot; 是如何穿透系统的？</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%A3%92%E5%9C%A8-providersopenai.py-%E9%87%8C%E5%8F%91%E8%B5%B7%E7%9C%9F%E5%AE%9E-sse-%E8%BF%9E%E6%8E%A5"><span class="nav-number">4.3.0.1.</span> <span class="nav-text">第一棒：在
+providers&#x2F;openai.py 里（发起真实 SSE 连接）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%A3%92%E5%9C%A8-stream.py-%E9%87%8C%E7%B4%AF%E5%8A%A0%E5%99%A8%E7%BB%B4%E6%8C%81%E7%8A%B6%E6%80%81%E5%8D%87%E6%A0%BC%E4%B8%BA%E4%BA%8B%E4%BB%B6"><span class="nav-number">4.3.0.2.</span> <span class="nav-text">第二棒：在
+stream.py 里（累加器维持状态，升格为事件）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%A3%92%E5%9C%A8-my-agent-coreloop.py-%E9%87%8C%E8%B0%83%E5%BA%A6%E5%BE%AE%E5%86%85%E6%A0%B8%E8%BD%AC%E8%AF%91"><span class="nav-number">4.3.0.3.</span> <span class="nav-text">第三棒：在
+my-agent-core&#x2F;loop.py 里（调度微内核转译）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E6%A3%92%E5%9C%A8%E7%BB%88%E7%AB%AF%E5%85%A5%E5%8F%A3-main.py-%E9%87%8C%E6%89%93%E5%AD%97%E6%9C%BA%E5%AE%9E%E6%97%B6%E5%90%90%E5%AD%97"><span class="nav-number">4.3.0.4.</span> <span class="nav-text">第四棒：在终端入口
+main.py 里（打字机实时吐字）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%83%E4%B8%8D%E4%BC%9A%E5%8D%A1%E6%AD%BB%E5%BC%82%E6%AD%A5%E7%94%9F%E6%88%90%E5%99%A8%E7%9A%84%E7%A9%BF%E9%80%8F%E5%8A%9B"><span class="nav-number">4.4.</span> <span class="nav-text">4.
+为什么它不会卡死？（异步生成器的穿透力）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81%E9%80%8F%E8%A7%86%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF-for-ev-in-self.feedchunk-yield-ev"><span class="nav-number">4.5.</span> <span class="nav-text">5.
+核心代码透视：为什么是
+for ev in self.feed(chunk): yield ev？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%B9-n-%E6%98%A0%E5%B0%84%E5%8D%95%E4%B8%AA-chunk-%E5%8F%AF%E8%83%BD%E6%8B%86%E5%87%BA-0-%E4%B8%AA1-%E4%B8%AA%E6%88%96%E5%A4%9A%E4%B8%AA%E4%BA%8B%E4%BB%B6"><span class="nav-number">4.5.1.</span> <span class="nav-text">(1) 1 对 N
+映射：单个 Chunk 可能拆出 0 个、1 个或多个事件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E8%A7%A3%E8%80%A6%E5%90%8C%E6%AD%A5%E7%BA%AF%E8%AE%A1%E7%AE%97%E4%B8%8E%E5%BC%82%E6%AD%A5-io%E5%88%86%E7%A6%BB"><span class="nav-number">4.5.2.</span> <span class="nav-text">(2)
+架构解耦：“同步纯计算”与“异步 I&#x2F;O”分离</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%AD%E6%B3%95%E6%9C%BA%E5%88%B6%E5%BC%82%E6%AD%A5%E7%94%9F%E6%88%90%E5%99%A8%E4%B8%AD%E7%9A%84%E6%8B%8D%E5%B9%B3%E5%B1%95%E5%BC%80flatten"><span class="nav-number">4.5.3.</span> <span class="nav-text">(3)
+语法机制：异步生成器中的“拍平展开（Flatten）”</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%AF%B9%E6%A0%87-tau-%E7%9A%84%E9%87%8D%E5%A4%A7%E6%9E%B6%E6%9E%84%E5%8D%87%E7%BA%A7streamevent-%E4%BD%93%E7%B3%BB%E4%B8%8E-streamaccumulator"><span class="nav-number">5.</span> <span class="nav-text">对标
+Tau 的重大架构升级：StreamEvent 体系与 StreamAccumulator</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BD%8E%E9%98%B6-streamchunk-%E4%BC%9A%E5%AF%BC%E8%87%B4%E5%BE%AE%E5%86%85%E6%A0%B8%E8%81%8C%E8%B4%A3%E6%B1%A1%E6%9F%93"><span class="nav-number">5.0.1.</span> <span class="nav-text">为什么低阶
+StreamChunk 会导致微内核职责污染？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E6%A8%A1%E5%9E%8B%E5%B1%82%E8%87%AA%E9%97%AD%E7%8E%AFstreamaccumulator"><span class="nav-number">5.0.2.</span> <span class="nav-text">解决方案：模型层自闭环（StreamAccumulator）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BE%AE%E5%86%85%E6%A0%B8-_assistant_turn-%E7%9A%84%E6%96%AD%E5%B4%96%E5%BC%8F%E7%B2%BE%E7%AE%80"><span class="nav-number">5.0.3.</span> <span class="nav-text">微内核
+_assistant_turn 的断崖式精简</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E5%B1%82%E9%AB%98%E9%98%B6%E6%B5%81%E5%BC%8F%E4%BA%8B%E4%BB%B6%E6%B8%85%E5%8D%95%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%95%B0%E6%8D%AE%E6%B5%81%E8%BD%AC%E5%85%A8%E6%99%AF"><span class="nav-number">6.</span> <span class="nav-text">模型层高阶流式事件清单与端到端数据流转全景</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E6%A8%A1%E5%9E%8B%E5%B1%82%E6%B5%81%E5%BC%8F%E4%BA%8B%E4%BB%B6%E6%B8%85%E5%8D%95-events.py"><span class="nav-number">6.1.</span> <span class="nav-text">一、模型层流式事件清单
+(events.py)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%95%B0%E6%8D%AE%E6%B5%81%E8%BD%AC%E5%85%A8%E6%99%AF%E4%BB%8E%E7%94%A8%E6%88%B7%E8%BE%93%E5%85%A5%E5%88%B0%E5%B7%A5%E5%85%B7%E6%89%A7%E8%A1%8C"><span class="nav-number">6.2.</span> <span class="nav-text">二、端到端数据流转全景（从用户输入到工具执行）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E6%84%8F%E5%A4%96%E4%B8%8E%E4%B8%AD%E6%96%AD%E8%87%AA%E6%84%88%E6%B5%81%E8%BD%AC%E4%BE%8B%E5%A6%82%E7%94%A8%E6%88%B7%E4%B8%AD%E9%80%94%E6%8C%89-ctrlc-%E5%8F%96%E6%B6%88"><span class="nav-number">6.2.1.</span> <span class="nav-text">三、意外与中断自愈流转（例如用户中途按
+Ctrl+C 取消）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#llm-%E9%97%A8%E9%9D%A2%E7%B1%BB-client.py"><span class="nav-number">7.</span> <span class="nav-text">LLM 门面类 (client.py)</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%B7%B1%E5%BA%A6%E5%89%96%E6%9E%90%E5%B7%A5%E4%B8%9A%E7%BA%A7%E6%A0%87%E6%9D%86tau-%E5%AE%98%E6%96%B9%E6%A8%A1%E5%9E%8B%E5%B1%82%E7%9A%84%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0%E7%B2%BE%E9%AB%93"><span class="nav-number">8.</span> <span class="nav-text">深度剖析工业级标杆：Tau
+官方模型层的架构设计与实现精髓</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%88%86%E5%B1%82%E6%8B%93%E6%89%91%E4%B8%8E%E5%8C%85%E8%BE%B9%E7%95%8C%E8%A7%A3%E8%80%A6tau_ai-vs-tau_agent"><span class="nav-number">8.1.</span> <span class="nav-text">1.
+分层拓扑与包边界解耦（tau_ai vs
+tau_agent）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tau-%E6%A8%A1%E5%9E%8B%E5%B1%82%E7%9A%84%E5%9B%9B%E5%A4%A7%E6%A0%B8%E5%BF%83%E7%B2%BE%E5%A6%99%E8%AE%BE%E8%AE%A1"><span class="nav-number">8.2.</span> <span class="nav-text">2. Tau
+模型层的四大核心精妙设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%8C%E5%B1%82%E4%BA%8B%E4%BB%B6%E7%AE%A1%E9%81%93%E6%9C%BA%E5%88%B6private-providerevent-public-canonical-event"><span class="nav-number">8.2.1.</span> <span class="nav-text">(1)
+双层事件管道机制（Private ProviderEvent ➔ Public Canonical Event）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9A%8F%E8%B7%AF%E5%BF%AB%E7%85%A7%E6%8A%95%E5%BD%B1snapshot-in-delta-events"><span class="nav-number">8.2.2.</span> <span class="nav-text">(2) 随路快照投影（Snapshot
+in Delta Events）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%89%E5%BA%8F%E5%9D%97%E7%BA%A7%E5%86%85%E5%AE%B9%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8Bordered-content-blocks"><span class="nav-number">8.2.3.</span> <span class="nav-text">(3)
+有序块级内容数据模型（Ordered Content Blocks）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E5%B1%82%E8%87%AA%E9%97%AD%E7%8E%AF%E5%AE%B9%E9%94%99%E4%B8%8E%E9%94%99%E8%AF%AF%E5%8D%B3%E6%95%B0%E6%8D%AEnever-throw-failures-as-data"><span class="nav-number">8.2.4.</span> <span class="nav-text">(4)
+模型层自闭环容错与“错误即数据”（Never-Throw &amp; Failures as
+Data）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E6%94%B6%E7%9B%8A%E5%85%A8%E6%99%AF%E5%AF%B9%E6%AF%94%E8%A1%A8"><span class="nav-number">8.3.</span> <span class="nav-text">3. 架构收益全景对比表</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99%E4%B8%8E%E6%9E%B6%E6%9E%84%E4%B8%8D%E5%8F%98%E5%BC%8F%E6%80%BB%E7%BB%93"><span class="nav-number">9.</span> <span class="nav-text">核心设计原则与架构不变式总结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -159,7 +193,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">210</span>
+          <span class="site-state-item-count">213</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -256,7 +290,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-08-12 15:09:20" itemprop="dateModified" datetime="2026-08-12T15:09:20+08:00">2026-08-12</time>
+      <time title="修改时间：2026-09-11 00:00:00" itemprop="dateModified" datetime="2026-09-11T00:00:00+08:00">2026-09-11</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -289,106 +323,512 @@
     
     
     <div class="post-body" itemprop="articleBody"><h1 id="功能设计">功能设计</h1>
-<p>my-agent-llm 是「模型边界层」——agent 框架和各家 LLM API
-之间的翻译层。 它让上层的 my-agent-core（agent
-循环）永远只认识一种接口（LLM.chat），完全不知道背后是 OpenAI、DeepSeek
-还是 Anthropic。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">my-pi-agent（两层结构）</span><br><span class="line">│</span><br><span class="line">├── my-agent-core   框架层：ReAct 循环、工具、事件（只认识 LLM.chat）</span><br><span class="line">│       │</span><br><span class="line">│       ▼ 依赖</span><br><span class="line">├── my-agent-llm   ★ 模型边界层：统一 LLM 门面 + 数据模型 + 三 provider</span><br><span class="line">│       │</span><br><span class="line">│       ▼ 调用</span><br><span class="line">└── openai / anthropic / deepseek SDK（真正发 HTTP 请求的）</span><br></pre></td></tr></table></figure>
+<p><code>my-agent-llm</code>
+是整个系统的「模型边界层」——负责抹平不同大模型厂商（OpenAI、DeepSeek、Anthropic
+等）在网络通信、数据协议、流式输出、工具调用与思维链等方面的方言差异。</p>
+<p>它让上层的
+<code>my-agent-core</code>（核心调度微内核）永远只认识中立规范的接口与实体（如
+<code>Message</code>、<code>ToolCall</code>、<code>StreamEvent</code>），完全无需感知背后是哪家供应商，也不用在业务微内核里承担底层的网络拼装脏活。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">my-pi-agent 三层架构全景</span><br><span class="line">│</span><br><span class="line">├── my-coding-agent   产品层：编码工具集 (read/write/edit/bash) + MCP 扩展</span><br><span class="line">│       │</span><br><span class="line">│       ▼ 依赖</span><br><span class="line">├── my-agent-core     框架层：无状态 ReAct 微内核 (loop.py) + 会话树 + Hook 门禁</span><br><span class="line">│       │</span><br><span class="line">│       ▼ 依赖</span><br><span class="line">└── my-agent-llm     ★ 模型边界层：统一门面 + 结构化 ToolCall + 统一累加器 (StreamAccumulator) + Provider 高阶事件流</span><br><span class="line">        │</span><br><span class="line">        ▼ 驱动</span><br><span class="line">     openai / anthropic / deepseek SDK / REST API</span><br></pre></td></tr></table></figure>
 <h2 id="包结构">包结构</h2>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">packages/my-agent-llm/</span><br><span class="line">├── pyproject.toml          # name=my-agent-llm，src 布局 + hatchling</span><br><span class="line">├── .env.example</span><br><span class="line">├── src/my_agent_llm/</span><br><span class="line">│   ├── __init__.py         # 导出 LLM, Config, Message, Response, StreamChunk, Provider</span><br><span class="line">│   ├── client.py           # LLM 门面（chat/stream/achat/achat_stream + kwargs 透传）</span><br><span class="line">│   ├── config.py           # Config（pydantic）</span><br><span class="line">│   ├── models.py           # Message / Response / StreamChunk</span><br><span class="line">│   └── providers/</span><br><span class="line">│       ├── _base.py        # Provider ABC（4 个抽象方法）</span><br><span class="line">│       ├── registry.py     # PROVIDER_REGISTRY（provider 注册表，从 client.py 拆出）</span><br><span class="line">│       ├── openai.py       # OpenAIProvider</span><br><span class="line">│       ├── deepseek.py     # DeepSeekProvider（+ reasoning 提取）</span><br><span class="line">│       └── anthropic.py    # AnthropicProvider（block 翻译 + web_search 增强）</span><br><span class="line">└── tests/</span><br></pre></td></tr></table></figure>
-<h1 id="供应商模块">供应商模块</h1>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">providers/</span><br><span class="line">├── _base.py      # Provider 抽象基类（complete/stream/acomplete/astream 四个抽象方法）</span><br><span class="line">├── openai.py     # OpenAIProvider —— 标准 OpenAI 翻译</span><br><span class="line">├── deepseek.py   # DeepSeekProvider —— OpenAI 兼容 + reasoning_content 提取</span><br><span class="line">└── anthropic.py  # AnthropicProvider —— 完整双向翻译（block 结构）</span><br><span class="line"></span><br><span class="line">        ┌─────────────────────────────────────────────┐</span><br><span class="line">        │  LLM  门面（Facade）                          │  client.py</span><br><span class="line">        │  chat / stream / achat / achat_stream        │</span><br><span class="line">        └──────────────┬──────────────────────────────┘</span><br><span class="line">                       │ 按 config.provider 查表实例化   ← 简单工厂 + 策略选择</span><br><span class="line">        ┌──────────────▼──────────────────────────────┐</span><br><span class="line">        │  Provider  抽象契约（ABC）                     │  providers/_base.py</span><br><span class="line">        └─────────────────────────────────────────────┘</span><br><span class="line">             │                    │                    │</span><br><span class="line">      OpenAIProvider     DeepSeekProvider     AnthropicProvider</span><br><span class="line">      （策略实现+内部适配器） （继承 OpenAI+override）   （策略实现+内部适配器）</span><br><span class="line">        └──────────────┴──────────────┴──────────────┘</span><br><span class="line">              每个 provider 内部：SDK wire ⇄ 统一模型   ← 适配器（Adapter）</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<h2 id="基类">基类</h2>
-<p>ABC
-作父类（_base.py:8）——标记这个类是「抽象基类」，不允许直接实例化：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Provider()</span><br><span class="line"></span><br><span class="line">TypeError: Can&#x27;t instantiate abstract class Provider with abstract method chat</span><br></pre></td></tr></table></figure>
-<p>你根本 new 不出一个「抽象 provider」——因为那没有任何意义。</p>
-<p><span class="citation" data-cites="abstractmethod">@abstractmethod</span>
-标记方法（_base.py:11, 22, 33,
-44）——声明这些方法是「契约项」：子类必须实现，漏一个就实例化失败：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">class BadProvider(Provider):</span><br><span class="line">    pass                          # 四个方法都没实现</span><br><span class="line"></span><br><span class="line">BadProvider()                     # ← TypeError：缺少 4 个抽象方法</span><br><span class="line"></span><br><span class="line">class GoodProvider(Provider):</span><br><span class="line">    def chat(self, ...): ...      # 四个方法都实现了</span><br><span class="line">    def stream(self, ...): ...</span><br><span class="line">    async def achat(self, ...): ...</span><br><span class="line">    async def achat_stream(self, ...): ...</span><br><span class="line"></span><br><span class="line">GoodProvider()                    # ← 正常</span><br></pre></td></tr></table></figure>
-<p>关键点：<span class="citation" data-cites="abstractmethod">@abstractmethod</span>
-的强制是在实例化时（或者说创建时）检查的，不是运行时才炸。这就是「契约」的价值——写错就立刻报错</p>
-<p>它是「策略模式」的契约部分</p>
-<p>我上一条讲的策略模式，其实由三块组成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">packages/my-agent-llm/</span><br><span class="line">├── pyproject.toml          # name=my-agent-llm，src 布局 + hatchling</span><br><span class="line">├── .env.example</span><br><span class="line">├── src/my_agent_llm/</span><br><span class="line">│   ├── __init__.py         # 导出 LLM, Config, Message, Response, StreamChunk, StreamEvent 体系</span><br><span class="line">│   ├── client.py           # LLM 统一门面（chat / stream / achat / achat_stream / astream_events）</span><br><span class="line">│   ├── config.py           # Config 不可变配置模型（pydantic frozen）</span><br><span class="line">│   ├── models.py           # Message / Response / StreamChunk / ToolCall / TurnOutcome</span><br><span class="line">│   ├── events.py           # [对标 Tau] 高阶流式事件契约 (StreamStart/TextDelta/ThinkingDelta/StreamDone/StreamError)</span><br><span class="line">│   ├── stream.py           # [对标 Tau] 统一流式累加与规范化器 (StreamAccumulator)</span><br><span class="line">│   └── providers/</span><br><span class="line">│       ├── _base.py        # Provider 抽象契约 (ABC，包含 astream_events 默认实现)</span><br><span class="line">│       ├── registry.py     # PROVIDER_REGISTRY 供应商注册表</span><br><span class="line">│       ├── openai.py       # OpenAIProvider (标准 OpenAI 协议转换)</span><br><span class="line">│       ├── deepseek.py     # DeepSeekProvider (继承 OpenAI + reasoning_content 推理链提取)</span><br><span class="line">│       └── anthropic.py    # AnthropicProvider (原生 dict 参数直传 + web_search 原生工具增强)</span><br><span class="line">└── tests/</span><br></pre></td></tr></table></figure>
+<hr>
+<h1 id="供应商模块与分层设计">供应商模块与分层设计</h1>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">  ┌─────────────────────────────────────────────────────────┐</span><br><span class="line">  │  LLM 统一门面（Facade）                                  │  client.py</span><br><span class="line">  │  chat / stream / achat / achat_stream / astream_events  │</span><br><span class="line">  └────────────────────────────┬────────────────────────────┘</span><br><span class="line">                               │ 按 config.provider 查表实例化</span><br><span class="line">  ┌────────────────────────────▼────────────────────────────┐</span><br><span class="line">  │  Provider 抽象契约（ABC）                                │  providers/_base.py</span><br><span class="line">  └─────────────────────────────────────────────────────────┘</span><br><span class="line">       │                       │                       │</span><br><span class="line">OpenAIProvider          DeepSeekProvider        AnthropicProvider</span><br><span class="line">(基准协议适配)           (继承 OpenAI + 思考链)   (原生 dict Block 互转)</span><br><span class="line">  └──────────────┬──────────────────────────────┬──────┘</span><br><span class="line">                 │ 汇入统一规范化累加流水线</span><br><span class="line">                 ▼</span><br><span class="line">  ┌─────────────────────────────────────────────────────────┐</span><br><span class="line">  │  StreamAccumulator (流式累加与事件生成器)                │  stream.py</span><br><span class="line">  │  • 维护单一权威 partial: Message                        │</span><br><span class="line">  │  • 逐字累加文本与 Thinking 思维链                        │</span><br><span class="line">  │  • 消化协作式取消 (CancellationToken)                   │</span><br><span class="line">  │  • 网络异常 Never-Throw 封装为 StreamErrorEvent         │</span><br><span class="line">  │  • 终态产出合法完型的 StreamDoneEvent                   │</span><br><span class="line">  └─────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h2 id="基类契约与默认流式事件分发">基类契约与默认流式事件分发</h2>
+<p><code>_base.py</code> 采用 ABC
+作为父类，声明四大经典契约方法（<code>chat</code>、<code>stream</code>、<code>achat</code>、<code>achat_stream</code>）：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Provider</span>(<span class="title class_ inherited__">ABC</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;各 provider 的统一接口。&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="meta">    @abstractmethod</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, config: Config</span>): ...</span><br><span class="line"></span><br><span class="line"><span class="meta">    @abstractmethod</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">chat</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, model: <span class="built_in">str</span>, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs</span>) -&gt; Response: ...</span><br><span class="line"></span><br><span class="line"><span class="meta">    @abstractmethod</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">stream</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, model: <span class="built_in">str</span>, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs</span>) -&gt; Iterator[StreamChunk]: ...</span><br><span class="line"></span><br><span class="line"><span class="meta">    @abstractmethod</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">achat</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, model: <span class="built_in">str</span>, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs</span>) -&gt; Response: ...</span><br><span class="line"></span><br><span class="line"><span class="meta">    @abstractmethod</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">achat_stream</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, model: <span class="built_in">str</span>, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs</span>) -&gt; AsyncIterator[StreamChunk]: ...</span><br></pre></td></tr></table></figure>
+<h3 id="核心增强-高阶事件流接口astream_events">[核心增强]
+高阶事件流接口：<code>astream_events</code></h3>
+<p>对标 <strong>Tau
+(<code>tau_ai/provider.py</code>)</strong>，基类提供了开箱即用的高阶流式事件流实现。子类只需实现标准的
+<code>achat_stream</code>，基类自动通过 <code>StreamAccumulator</code>
+将其升格为安全的高阶事件流：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">astream_events</span>(<span class="params"></span></span><br><span class="line"><span class="params">    self,</span></span><br><span class="line"><span class="params">    messages: <span class="built_in">list</span>[Message],</span></span><br><span class="line"><span class="params">    *,</span></span><br><span class="line"><span class="params">    model: <span class="built_in">str</span>,</span></span><br><span class="line"><span class="params">    tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">    signal: <span class="type">Any</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">    **kwargs,</span></span><br><span class="line"><span class="params"></span>) -&gt; AsyncIterator[StreamEvent]:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;异步高阶流式事件流（对标 Tau stream_response）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">from</span> ..stream <span class="keyword">import</span> StreamAccumulator</span><br><span class="line"></span><br><span class="line">    acc = StreamAccumulator()</span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">for</span> ev <span class="keyword">in</span> acc.stream(</span><br><span class="line">        <span class="variable language_">self</span>.achat_stream(messages, model=model, tools=tools, **kwargs),</span><br><span class="line">        signal=signal,</span><br><span class="line">    ):</span><br><span class="line">        <span class="keyword">yield</span> ev</span><br></pre></td></tr></table></figure>
+<hr>
+<h1 id="核心数据模型与中立化抽象-models.py">核心数据模型与中立化抽象
+(<code>models.py</code>)</h1>
+<p>为了消灭上层调度循环与底层各家 API 之间的强耦合，模型层在
+<code>models.py</code>
+中定义了五个核心数据模型。它们构成了整个框架通用的“世界语”，抹平一切供应商方言差异。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│                       models.py 核心数据实体与职责分工                      │</span><br><span class="line">├─────────────────────────────────────────────────────────────────────────────┤</span><br><span class="line">│                                                                             │</span><br><span class="line">│  1. TurnOutcome &amp; normalize_finish_reason                                   │</span><br><span class="line">│     • 中立化的单轮终止原因枚举（抹平 &quot;stop&quot;, &quot;end_turn&quot;, &quot;tool_use&quot; 等方言）│</span><br><span class="line">│                                                                             │</span><br><span class="line">│  2. Message                                                                 │</span><br><span class="line">│     • 框架通用的对话消息载体 (role + content + metadata)                    │</span><br><span class="line">│                                                                             │</span><br><span class="line">│  3. ToolCall                                                                │</span><br><span class="line">│     • 结构化工具调用第一公民 (id, name, args: dict, error)                  │</span><br><span class="line">│     • 内置 @model_validator 自动解包与 Never-Throw 容错                    │</span><br><span class="line">│     • 彻底终结 4 重 JSON 编解码死循环 (4x JSON Ping-Pong)                  │</span><br><span class="line">│                                                                             │</span><br><span class="line">│  4. Response                                                                │</span><br><span class="line">│     • 单轮完整响应实体 (content, tool_calls, usage, reasoning, outcome)     │</span><br><span class="line">│     • 提供 to_message() 一键转为标准 Message，消灭手动拼装工人代码           │</span><br><span class="line">│                                                                             │</span><br><span class="line">│  5. StreamChunk                                                             │</span><br><span class="line">│     • 流式增量切片 (content 增量 + 末块携带完整的 response 实体)            │</span><br><span class="line">│                                                                             │</span><br><span class="line">└─────────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="中立化单轮终止状态机turnoutcome-与-normalize_finish_reason">1.
+中立化单轮终止状态机：<code>TurnOutcome</code> 与
+<code>normalize_finish_reason</code></h2>
+<h3 id="结构与字段">结构与字段</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">TurnOutcome</span>(<span class="built_in">str</span>, Enum):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;Provider 中立的单轮终止原因（对标 pig-llm）。&quot;&quot;&quot;</span></span><br><span class="line">    COMPLETED = <span class="string">&quot;completed&quot;</span>          <span class="comment"># 正常生成结束 (&quot;stop&quot;, &quot;end_turn&quot;, &quot;natural&quot;)</span></span><br><span class="line">    TOOL_CALLS = <span class="string">&quot;tool_calls&quot;</span>        <span class="comment"># 发起工具调用 (&quot;tool_calls&quot;, &quot;tool_use&quot;, &quot;function_call&quot;)</span></span><br><span class="line">    LENGTH = <span class="string">&quot;length&quot;</span>                <span class="comment"># 超出最大 Token 限制 (&quot;length&quot;, &quot;max_tokens&quot;)</span></span><br><span class="line">    CONTENT_FILTER = <span class="string">&quot;content_filter&quot;</span><span class="comment"># 命中内容审查拦截 (&quot;safety&quot;, &quot;blocked&quot;, &quot;recitation&quot;)</span></span><br><span class="line">    ABORTED = <span class="string">&quot;aborted&quot;</span>              <span class="comment"># 用户主动取消/中断 (&quot;aborted&quot;, &quot;cancelled&quot;)</span></span><br><span class="line">    PROVIDER_ERROR = <span class="string">&quot;provider_error&quot;</span><span class="comment"># 厂商服务报错 (&quot;error&quot;, &quot;failed&quot;)</span></span><br><span class="line">    UNKNOWN = <span class="string">&quot;unknown&quot;</span>              <span class="comment"># 未知兜底</span></span><br></pre></td></tr></table></figure>
+<h3 id="作用与设计痛点">作用与设计痛点</h3>
+<ul>
+<li><strong>痛点</strong>：各大模型厂商返回的 <code>finish_reason</code>
+各说各话。OpenAI 正常说完叫 <code>"stop"</code>，Anthropic 叫
+<code>"end_turn"</code>；调工具时 OpenAI 叫
+<code>"tool_calls"</code>，Anthropic 叫
+<code>"tool_use"</code>。上层如果用字符串比对，极易漏判且充斥硬编码。</li>
+<li><strong>解法</strong>：通过
+<code>normalize_finish_reason(reason: str | None, has_tool_calls: bool = False)</code>
+函数，统一经由预定义的 6 个状态集合进行归一化。即使厂商返回
+<code>None</code>，只要存在工具调用也能自动修正推断为
+<code>TurnOutcome.TOOL_CALLS</code>。上层只需通过
+<code>response.outcome == TurnOutcome.TOOL_CALLS</code>
+即可做强类型判断。</li>
+</ul>
+<hr>
+<h2 id="统一对话消息载体message">2.
+统一对话消息载体：<code>Message</code></h2>
+<h3 id="结构与字段-1">结构与字段</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Message</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;统一消息：role + content + 附加元数据。&quot;&quot;&quot;</span></span><br><span class="line">    role: <span class="type">Literal</span>[<span class="string">&quot;system&quot;</span>, <span class="string">&quot;developer&quot;</span>, <span class="string">&quot;user&quot;</span>, <span class="string">&quot;assistant&quot;</span>, <span class="string">&quot;tool&quot;</span>]</span><br><span class="line">    content: <span class="built_in">str</span></span><br><span class="line">    metadata: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>] | <span class="literal">None</span> = <span class="literal">None</span></span><br></pre></td></tr></table></figure>
+<h3 id="作用与设计细节">作用与设计细节</h3>
+<ul>
+<li><strong>结构说明</strong>：
+<ul>
+<li><code>role</code>：使用 <code>Literal</code>
+限定标准角色，严格对齐工业级智能体角色定义；</li>
+<li><code>content</code>：消息纯文本正文；</li>
+<li><code>metadata</code>：承载随路扩展信息，包括：<code>tool_calls</code>（工具调用列表）、<code>tool_call_id</code>（Tool
+消息对应的调用标识）、<code>is_error</code>（工具执行报错标记）、<code>reasoning_content</code>（思维链）、<code>usage</code>（Token
+计费消耗）以及 <code>stop_reason</code>。</li>
+</ul></li>
+<li><strong>作用</strong>：贯穿会话全流程的原子消息结构。不仅是内存
+ReAct 循环流转的标准实体，也是 <code>SessionEntry</code>
+持久化落盘的核心负载。</li>
+</ul>
+<hr>
+<h2 id="结构化工具调用实体toolcall">3.
+结构化工具调用实体：<code>ToolCall</code></h2>
+<h3 id="结构与字段-2">结构与字段</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ToolCall</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;统一结构化工具调用对象（对标 Tau / Pi）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="built_in">id</span>: <span class="built_in">str</span></span><br><span class="line">    name: <span class="built_in">str</span></span><br><span class="line">    args: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>] = Field(default_factory=<span class="built_in">dict</span>)</span><br><span class="line">    error: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="meta">    @model_validator(<span class="params">mode=<span class="string">&quot;before&quot;</span></span>)</span></span><br><span class="line"><span class="meta">    @classmethod</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_normalize_wire_dict</span>(<span class="params">cls, data: <span class="type">Any</span></span>) -&gt; <span class="type">Any</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">to_wire_dict</span>(<span class="params">self</span>) -&gt; <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]: ...</span><br></pre></td></tr></table></figure>
+<h3 id="核心设计与架构革新">核心设计与架构革新</h3>
 <ol type="1">
-<li>统一接口 ← 就是这个文件</li>
-<li>可互换的具体策略 ← openai.py / deepseek.py / anthropic.py</li>
-<li>运行时选择策略 ← client.py 的 _PROVIDER_CLASSES</li>
+<li><strong>原生 <code>args: dict</code> 交付（消灭 4x JSON
+Ping-Pong）</strong>：
+<ul>
+<li><strong>历史痛点</strong>：过去模型层只给 JSON 字符串 ➔
+核心层反序列化为字典进行 Hook 审查改参 ➔ 调注册表又序列化为字符串 ➔
+注册表为了执行真实工具函数又反序列化为字典。整整 <strong>4 次
+<code>json.dumps</code> 和 <code>json.loads</code>
+往返折腾</strong>！</li>
+<li><strong>革新成果</strong>：参数在模型边界层内部反序列化完毕，交付给核心微内核的就是规整的原生
+Python 字典。Anthropic 原生 SDK 返回的 <code>block.input</code>
+字典被直接传递，微内核与注册表直接消费字典，<strong>全程 0 行多余 JSON
+编解码</strong>！</li>
+</ul></li>
+<li><strong><code>@model_validator(mode="before")</code>
+自动解包与容错</strong>：
+<ul>
+<li><strong>自适应兼容</strong>：如果输入的是 OpenAI 原始嵌套传输格式
+<code>&#123;"id": "...", "function": &#123;"name": "...", "arguments": "..."&#125;&#125;</code>，前置验证器自动解包为平铺的
+<code>id</code>, <code>name</code>, <code>args</code> 结构；</li>
+<li><strong>Never-Throw 崩溃防御</strong>：当大模型输出畸形、非法 JSON
+字符串时，<strong>绝不上抛异常打崩程序</strong>，而是将
+<code>args</code> 兜底置为空字典，并将解析异常信息记录在
+<code>ToolCall.error</code> 字段中。核心调度微内核据此转化为标准的
+<code>ToolResult(ok=False, error=...)</code>，让大模型在下一轮自我修复！</li>
+</ul></li>
+<li><strong><code>to_wire_dict()</code>
+协议导出</strong>：提供反向导出为 OpenAI Wire
+形状的能力，兼顾了与外部系统和旧协议的无缝对接。</li>
 </ol>
-<h2 id="openai">openai</h2>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">OpenAIProvider(Provider)</span><br><span class="line">│</span><br><span class="line">├─ __init__           造两个 SDK 客户端（同步 + 异步）</span><br><span class="line">│</span><br><span class="line">├─ _convert_messages  入站翻译：Message 对象 → OpenAI wire dict</span><br><span class="line">│</span><br><span class="line">├─ _extract_tool_calls  出站翻译：SDK 对象 → 统一 tool_calls dict</span><br><span class="line">├─ _extract_usage       出站翻译：SDK usage → 统一 usage dict</span><br><span class="line">│</span><br><span class="line">├─ chat / stream               同步两条路</span><br><span class="line">└─ achat / achat_stream        异步两条路</span><br></pre></td></tr></table></figure>
-<p><code>__init__</code></p>
-<p>同步方法走 self.client（openai.OpenAI），异步方法走
-self.async_client（openai.AsyncOpenAI）。SDK
-把同步/异步拆成两个类——同步的不能在 async def
-里直接用（会阻塞事件循环），异步的不能在同步代码里 await。</p>
-<p>_convert_messages —— 入站翻译</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">def _convert_messages(self, messages: list[Message]) -&gt; list[dict]:</span><br><span class="line">    &quot;&quot;&quot;Message → OpenAI wire dict。&quot;&quot;&quot;</span><br><span class="line">    result = []</span><br><span class="line">    for msg in messages:</span><br><span class="line">        if msg.role == &quot;assistant&quot; and msg.metadata and &quot;tool_calls&quot; in msg.metadata:</span><br><span class="line">            result.append(</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;role&quot;: &quot;assistant&quot;,</span><br><span class="line">                    &quot;content&quot;: msg.content or None,</span><br><span class="line">                    &quot;tool_calls&quot;: msg.metadata[&quot;tool_calls&quot;],</span><br><span class="line">                &#125;</span><br><span class="line">            )</span><br><span class="line">        elif msg.role == &quot;tool&quot; and msg.metadata:</span><br><span class="line">            result.append(</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;role&quot;: &quot;tool&quot;,</span><br><span class="line">                    &quot;content&quot;: msg.content,</span><br><span class="line">                    &quot;tool_call_id&quot;: msg.metadata.get(&quot;tool_call_id&quot;, &quot;&quot;),</span><br><span class="line">                &#125;</span><br><span class="line">            )</span><br><span class="line">        else:</span><br><span class="line">            result.append(&#123;&quot;role&quot;: msg.role, &quot;content&quot;: msg.content&#125;)</span><br><span class="line">    return result    # ← 循环外（笔记早期缩进笔误：return 在 for 内会只处理第一条）</span><br></pre></td></tr></table></figure>
-<p>把统一的 Message 对象翻译成 OpenAI 要求的 wire dict</p>
-<p><strong>Assistant 消息（包含工具调用）</strong>：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    &quot;role&quot;: &quot;assistant&quot;,</span><br><span class="line">    &quot;content&quot;: None,</span><br><span class="line">    &quot;tool_calls&quot;: [</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;id&quot;: &quot;call_987654&quot;,</span><br><span class="line">            &quot;type&quot;: &quot;function&quot;,</span><br><span class="line">            &quot;function&quot;: &#123;</span><br><span class="line">                &quot;name&quot;: &quot;get_weather&quot;,</span><br><span class="line">                &quot;arguments&quot;: &#x27;&#123;&quot;location&quot;: &quot;Beijing&quot;&#125;&#x27;  # Wire Format 中 arguments 必须是 JSON 字符串</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p><strong>Tool 响应消息</strong>：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    &quot;role&quot;: &quot;tool&quot;,</span><br><span class="line">    &quot;tool_call_id&quot;: &quot;call_987654&quot;,</span><br><span class="line">    &quot;content&quot;: &#x27;&#123;&quot;temperature&quot;: &quot;22C&quot;&#125;&#x27;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<h3 id="流式-vs-非流式">流式 vs 非流式</h3>
-<p>核心差异：一个参数 stream=True</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"># chat（非流式）</span><br><span class="line">response = self.client.chat.completions.create(</span><br><span class="line">    model=model, messages=..., tools=..., **kwargs,    # 没有 stream=True</span><br><span class="line">)</span><br><span class="line"># 调用方在这里会【阻塞】，直到模型吐完一整段话</span><br><span class="line"></span><br><span class="line"># stream（流式）</span><br><span class="line">stream = self.client.chat.completions.create(</span><br><span class="line">    model=model, messages=..., tools=..., stream=True, **kwargs,  # 多了这个</span><br><span class="line">)</span><br><span class="line"># create 立刻返回一个【迭代器】，不用等模型说完</span><br></pre></td></tr></table></figure>
-<p>数据流的差异：一次性提取 vs 增量聚合</p>
-<p>这是两者最本质的区别。</p>
-<p>非流式——响应是完整的，直接提取：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">choice = response.choices[0]           # 一次拿到完整 choice</span><br><span class="line">return Response(</span><br><span class="line">    content=choice.message.content or &quot;&quot;,        # 完整文本</span><br><span class="line">    usage=self._extract_usage(response),         # 完整 usage</span><br><span class="line">    tool_calls=self._extract_tool_calls(choice.message),  # 完整 tool_calls</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
-<p>所有数据都是「一次性出现」的，<em>extract</em>* 各提取一次，拼成
-Response 收工。</p>
-<p>流式——数据是分批出现的，得自己攒：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">accumulator = _ToolCallAccumulator()   # 攒工具调用</span><br><span class="line">usage = None                            # 攒 token 用量</span><br><span class="line">for chunk in stream:</span><br><span class="line">    if chunk_usage:</span><br><span class="line">        usage = chunk_usage             # usage 在流里分批/末尾出现</span><br><span class="line">    ...</span><br><span class="line">    accumulator.add(delta)              # tool_calls 是碎片，增量拼接</span><br><span class="line">    if delta.content:</span><br><span class="line">        yield StreamChunk(content=delta.content, ...)   # 文本增量先吐出去</span><br><span class="line">tool_calls = accumulator.finish()       # 流结束，才拼出完整的</span><br><span class="line">if tool_calls or usage:</span><br><span class="line">    yield StreamChunk(content=&quot;&quot;, tool_calls=..., usage=...)  # 末块补发元信息</span><br></pre></td></tr></table></figure>
-<h3 id="同步-vs-异步">同步 vs 异步</h3>
-<p>三处不同</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"># chat（同步）</span><br><span class="line">response = self.client.chat.completions.create(...)      # ① 用 self.client</span><br><span class="line"># ② 没有 await</span><br><span class="line"></span><br><span class="line"># achat（异步）</span><br><span class="line">if self.async_client is None:                             # ③ 多了守卫</span><br><span class="line">    raise RuntimeError(&quot;async_client not provided; ...&quot;)</span><br><span class="line">response = await self.async_client.chat.completions.create(...)  # ① self.async_client ② await</span><br></pre></td></tr></table></figure>
-<h1 id="数据模型">数据模型</h1>
-<h1 id="anthropic-原生-web_search-的真实机制">anthropic 原生 web_search
-的真实机制</h1>
-<p>看 anthropic.py:134-149，pig-mono 的处理方式是：</p>
-<pre><code>def _resolve_tools_with_web_search(self, kwargs: dict) -&gt; list[dict] | None:
-    &quot;&quot;&quot;Build the Anthropic tools list from function tools + optional native search.&quot;&quot;&quot;
-    enable_web = kwargs.pop(&quot;enable_web_search&quot;, False)   # ← 从 kwargs 弹出统一开关
-    max_uses = kwargs.pop(&quot;web_search_max_uses&quot;, 5)
-tools = ...  # 你的 function tools 转成 anthropic 格式
-
-if enable_web:
-    tools.append(&#123;                                  # ← 追加 anthropic 原生搜索工具
-        &quot;type&quot;: &quot;web_search_20250305&quot;,
-        &quot;name&quot;: &quot;web_search&quot;,
-        &quot;max_uses&quot;: max_uses,
-    &#125;)
-return tools</code></pre>
-<p>关键事实：anthropic 的 web_search 不是一个独立 API 调用，而是在 tools
-列表里追加一个内置工具 {“type”: “web_search_20250305”, “name”:
-“web_search”}。模型判断需要搜索时，服务端执行搜索并把结果合进响应（不是返回
-tool_calls 让你执行）。你什么都不用做，拿到 Response
-就是带搜索结果的回答。</p>
-<p>你的统一 LLM.chat() 收 tools: list[dict]。要让 anthropic provider
-支持原生搜索，在 anthropic provider 内部处理（anthropic.py）：</p>
-<p>AnthropicProvider.complete / stream 里</p>
-<pre><code>def _resolve_tools(self, tools, kwargs):
-    # 1. 从 kwargs 弹出统一开关（openai/deepseek 会忽略它，自然不传）
-    enable_web = kwargs.pop(&quot;enable_web_search&quot;, False)
-    max_uses = kwargs.pop(&quot;web_search_max_uses&quot;, 5)
-    
-# 2. 你的 function tools 转成 anthropic 格式
-anthropic_tools = convert_to_anthropic(tools) if tools else []
-
-# 3. 开关打开就追加原生搜索工具
-if enable_web:
-    anthropic_tools.append(&#123;
-        &quot;type&quot;: &quot;web_search_20250305&quot;,
-        &quot;name&quot;: &quot;web_search&quot;,
-        &quot;max_uses&quot;: max_uses,
-    &#125;)
-return anthropic_tools</code></pre>
-<h1 id="llm-类">LLM 类</h1>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">class LLM（门面——只路由和传参，不实现对话逻辑）</span><br><span class="line">│</span><br><span class="line">├─ __init__    造 provider：散参→Config → 校验 → 查 PROVIDER_REGISTRY → 实例化</span><br><span class="line">├─ model       属性：取模型名（没有就报错）</span><br><span class="line">│</span><br><span class="line">├─ chat           同步·一次性 → Response</span><br><span class="line">├─ stream         同步·流式   → Iterator[StreamChunk]</span><br><span class="line">├─ achat          异步·一次性 → Response</span><br><span class="line">└─ achat_stream   异步·流式   → AsyncIterator[StreamChunk]</span><br></pre></td></tr></table></figure>
-<p>四方法都是「解析参数 → 转发给
-self._provider」，自己什么都不实现。真正的翻译在三个 provider 里。</p>
+<hr>
+<h2 id="单轮完整响应实体response">4.
+单轮完整响应实体：<code>Response</code></h2>
+<h3 id="结构与字段-3">结构与字段</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Response</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;统一响应：文本 + 工具调用 + usage + reasoning。&quot;&quot;&quot;</span></span><br><span class="line">    content: <span class="built_in">str</span></span><br><span class="line">    model: <span class="built_in">str</span></span><br><span class="line">    tool_calls: <span class="built_in">list</span>[ToolCall] | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    reasoning_content: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    usage: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="built_in">int</span>] | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    finish_reason: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line"></span><br><span class="line"><span class="meta">    @property</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">outcome</span>(<span class="params">self</span>) -&gt; TurnOutcome:</span><br><span class="line">        <span class="keyword">return</span> normalize_finish_reason(<span class="variable language_">self</span>.finish_reason, <span class="built_in">bool</span>(<span class="variable language_">self</span>.tool_calls))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">to_message</span>(<span class="params"></span></span><br><span class="line"><span class="params">        self,</span></span><br><span class="line"><span class="params">        role: <span class="type">Literal</span>[<span class="string">&quot;system&quot;</span>, <span class="string">&quot;developer&quot;</span>, <span class="string">&quot;user&quot;</span>, <span class="string">&quot;assistant&quot;</span>, <span class="string">&quot;tool&quot;</span>] = <span class="string">&quot;assistant&quot;</span>,</span></span><br><span class="line"><span class="params">        stop_reason: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">    </span>) -&gt; Message: ...</span><br></pre></td></tr></table></figure>
+<h3 id="作用与设计细节-1">作用与设计细节</h3>
+<ul>
+<li><strong>作用</strong>：用于非流式调用（<code>chat</code>/<code>achat</code>），以及流式末块的完整交付。</li>
+<li><strong><code>outcome</code> 动态属性</strong>：内部自动调用
+<code>normalize_finish_reason</code>，对外暴露统一的
+<code>TurnOutcome</code> 枚举，供状态机做跳转判断。</li>
+<li><strong><code>to_message()</code>
+一键转换</strong>：模型层自己最清楚哪些属性应该映射到
+<code>Message.metadata</code>。通过一键转换，彻底消灭调度微内核手工拼装
+metadata 字典的工人代码。</li>
+</ul>
+<hr>
+<h2 id="流式增量切片streamchunk">5.
+流式增量切片：<code>StreamChunk</code></h2>
+<h3 id="结构与字段-4">结构与字段</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">StreamChunk</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;流式增量块：文本增量 + 末块携带完整 tool_calls 与终态已拼装好的 Response。&quot;&quot;&quot;</span></span><br><span class="line">    content: <span class="built_in">str</span></span><br><span class="line">    finish_reason: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    tool_calls: <span class="built_in">list</span>[ToolCall] | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    usage: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="built_in">int</span>] | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    metadata: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>] | <span class="literal">None</span> = <span class="literal">None</span></span><br><span class="line">    response: Response | <span class="literal">None</span> = <span class="literal">None</span>  <span class="comment"># 末块直接携带终态实体</span></span><br><span class="line"></span><br><span class="line"><span class="meta">    @property</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">outcome</span>(<span class="params">self</span>) -&gt; TurnOutcome | <span class="literal">None</span>: ...</span><br></pre></td></tr></table></figure>
+<h3 id="作用与双轨设计">作用与双轨设计</h3>
+<ul>
+<li><strong>轻量流式打字</strong>：流式传输过程中，各块携带增量文本（<code>content</code>），供打字机或终端实时吐字渲染；</li>
+<li><strong>末块终态交付</strong>：在流式最后一个分片上，携带组装好的完整
+<code>response: Response</code> 实体。下游的
+<code>StreamAccumulator</code>
+或微内核无需手写字符串累加，直接读取末块的 <code>response</code>
+即可获得完整结果。</li>
+</ul>
+<hr>
+<h1 id="模型层流式调用的底层实现与三级异步接力机制">模型层流式调用的底层实现与三级异步接力机制</h1>
+<p>很多初学者容易觉得大模型流式调用抽象，主要是因为没有看清<strong>网络物理层到
+Python 运行栈的接力过程</strong>。</p>
+<p>流式调用的物理本质非常朴素： &gt;
+<strong>大模型服务端每吐出一个字，就通过 Python 的
+<code>async for</code> 和 <code>yield</code>
+异步生成器像“接力棒”一样，毫秒不差地层层往上传递到终端屏幕上。</strong></p>
+<h2 id="物理本质单次阻塞-vs-流式管道-sse">1. 物理本质：单次阻塞 vs
+流式管道 (SSE)</h2>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">【普通非流式调用 (chat / achat)】</span><br><span class="line">你发请求 ──► OpenAI 计算 3 秒（程序挂起等待） ──► 一次性返回整段大 JSON 字符串</span><br><span class="line">（缺点：用户要对着空白屏幕干等好几秒，无法实现打字机效果）</span><br><span class="line"></span><br><span class="line">【流式调用 (stream / achat_stream)】</span><br><span class="line">你发请求 (带参数 stream=True) ──►</span><br><span class="line">OpenAI 保持 HTTP 长连接不断开 (Server-Sent Events: SSE)，像水管流水一样，每算出一个 Token 就推一个微小分块：</span><br><span class="line">  ├── 第 1 个分块: &quot;我&quot;</span><br><span class="line">  ├── 第 2 个分块: &quot;正在&quot;</span><br><span class="line">  ├── 第 3 个分块: &quot;帮您&quot;</span><br><span class="line">  └── 最后一个分块: [DONE] (断开连接)</span><br></pre></td></tr></table></figure>
+<h2 id="流式的三级接力赛从物理网卡到屏幕打字机">2.
+流式的“三级接力赛”（从物理网卡到屏幕打字机）</h2>
+<p>整个流式调用由 <strong>4 个关键模块</strong>
+紧密串联，形成了一条无阻塞的异步直通管道：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【第 1 棒：物理网卡 ➔ Provider】(openai.py / anthropic.py)               │</span><br><span class="line">│   负责连接官方 SDK 的底层 SSE 网络流，逐字 yield StreamChunk              │</span><br><span class="line">└────────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                     │ yield StreamChunk(content=&quot;我&quot;)</span><br><span class="line">                                     ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【第 2 棒：Provider ➔ 累加中枢】(stream.py: StreamAccumulator)           │</span><br><span class="line">│   在模型边界内维持单一事实快照，把原始 Chunk 升格为 StreamEvent          │</span><br><span class="line">└────────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                     │ yield TextDeltaEvent(delta=&quot;我&quot;, partial=...)</span><br><span class="line">                                     ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【第 3 棒：累加中枢 ➔ 调度微内核】(my-agent-core/loop.py: _assistant_turn)│</span><br><span class="line">│   将模型层的高阶事件，转译为 Agent 框架的生命周期事件 MessageUpdate     │</span><br><span class="line">└────────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                     │ yield MessageUpdate(chunk=...)</span><br><span class="line">                                     ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【第 4 棒：微内核 ➔ 终端打字机】(main.py / UI 界面)                     │</span><br><span class="line">│   sys.stdout.write(chunk.content) 并在屏幕上实时打印出这个字！            │</span><br><span class="line">└─────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h2 id="逐级源码追踪一个字-我-是如何穿透系统的">3. 逐级源码追踪：一个字
+<code>"我"</code> 是如何穿透系统的？</h2>
+<h4 id="第一棒在-providersopenai.py-里发起真实-sse-连接">第一棒：在
+<code>providers/openai.py</code> 里（发起真实 SSE 连接）</h4>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 调官方异步 SDK，传 stream=True</span></span><br><span class="line">stream = <span class="keyword">await</span> <span class="variable language_">self</span>.async_client.chat.completions.create(</span><br><span class="line">    model=<span class="string">&quot;gpt-4o&quot;</span>,</span><br><span class="line">    messages=...,</span><br><span class="line">    stream=<span class="literal">True</span>,   <span class="comment"># ← 关键！要求服务端以 SSE 流式推送</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 用 async for 从网卡套接字中逐个读出碎片</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> chunk <span class="keyword">in</span> stream:</span><br><span class="line">    delta = chunk.choices[<span class="number">0</span>].delta</span><br><span class="line">    <span class="keyword">if</span> delta.content:</span><br><span class="line">        <span class="comment"># 每从网络读到一个字，立刻 yield 出去！</span></span><br><span class="line">        <span class="keyword">yield</span> StreamChunk(content=delta.content)</span><br></pre></td></tr></table></figure>
+<h4 id="第二棒在-stream.py-里累加器维持状态升格为事件">第二棒：在
+<code>stream.py</code> 里（累加器维持状态，升格为事件）</h4>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">acc = StreamAccumulator()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 这里消费第一棒抛出来的原始流</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> chunk <span class="keyword">in</span> source:</span><br><span class="line">    <span class="comment"># 1. 把这个字累加到内部的 self.content 字符串里（蓄水）</span></span><br><span class="line">    <span class="comment"># 2. 打包成带最新全量快照的高阶事件抛出去</span></span><br><span class="line">    <span class="keyword">for</span> ev <span class="keyword">in</span> <span class="variable language_">self</span>.feed(chunk):</span><br><span class="line">        <span class="keyword">yield</span> ev  <span class="comment"># 抛出 TextDeltaEvent(delta=&quot;我&quot;, partial=Message(...))</span></span><br></pre></td></tr></table></figure>
+<h4 id="第三棒在-my-agent-coreloop.py-里调度微内核转译">第三棒：在
+<code>my-agent-core/loop.py</code> 里（调度微内核转译）</h4>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 这里消费第二棒抛出来的高阶事件</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> ev <span class="keyword">in</span> llm.astream_events(...):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(ev, TextDeltaEvent):</span><br><span class="line">        <span class="comment"># 转译成框架通用的 MessageUpdate 事件，继续往外推！</span></span><br><span class="line">        <span class="keyword">yield</span> MessageUpdate(message=ev.partial, chunk=StreamChunk(content=ev.delta))</span><br></pre></td></tr></table></figure>
+<h4 id="第四棒在终端入口-main.py-里打字机实时吐字">第四棒：在终端入口
+<code>main.py</code> 里（打字机实时吐字）</h4>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 外部消费 agent.prompt_stream</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> agent.prompt_stream(<span class="string">&quot;你好&quot;</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, MessageUpdate):</span><br><span class="line">        <span class="comment"># 屏幕打字机！立刻把这个字刷到终端屏幕上！</span></span><br><span class="line">        <span class="keyword">if</span> event.chunk <span class="keyword">and</span> event.chunk.content:</span><br><span class="line">            sys.stdout.write(event.chunk.content)</span><br><span class="line">            sys.stdout.flush()</span><br></pre></td></tr></table></figure>
+<h2 id="为什么它不会卡死异步生成器的穿透力">4.
+为什么它不会卡死？（异步生成器的穿透力）</h2>
+<p>这就是 Python <strong><code>async for</code></strong> 配合
+<strong><code>yield</code>（异步生成器）</strong> 的魔力所在： 1.
+<strong>普通阻塞函数</strong>：必须把整层循环跑完，攒成一个大列表
+<code>return list</code>，下游才能拿到数据； 2.
+<strong>异步生成器（<code>yield</code>）</strong>： - 只要远端 OpenAI
+吐了一个字，底层的 <code>yield</code>
+就会像多米诺骨牌一样<strong>瞬间触发上层所有的
+<code>yield</code></strong>； - 这个字在 <strong>1 毫秒内</strong>
+就穿透了四层调用栈，被打字机直接刷在屏幕上； -
+打印完后，整个程序立刻让出 CPU 线程（进入
+<code>await</code>），等待网卡下一个数据包的到来。</p>
+<h2 id="核心代码透视为什么是-for-ev-in-self.feedchunk-yield-ev">5.
+核心代码透视：为什么是
+<code>for ev in self.feed(chunk): yield ev</code>？</h2>
+<p>在阅读 <code>StreamAccumulator.stream</code>
+的源码时，很多人会困惑这行代码： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> chunk <span class="keyword">in</span> source:</span><br><span class="line">    <span class="keyword">for</span> ev <span class="keyword">in</span> <span class="variable language_">self</span>.feed(chunk):</span><br><span class="line">        <span class="keyword">yield</span> ev</span><br></pre></td></tr></table></figure> 既然 <code>chunk</code>
+是一个个进来的，为什么还要对 <code>self.feed(chunk)</code>
+的结果再套一层 <code>for</code> 循环？</p>
+<p>答案在于：<strong>底层网络分片（<code>StreamChunk</code>）与高阶领域事件（<code>StreamEvent</code>）之间，并不是绝对的一对一，而是“一对多”的动态映射关系！</strong></p>
+<h3 id="对-n-映射单个-chunk-可能拆出-0-个1-个或多个事件">(1) 1 对 N
+映射：单个 Chunk 可能拆出 0 个、1 个或多个事件</h3>
+<ul>
+<li><strong>场景 A（首包到达：1 变
+2）</strong>：当大模型刚连上，吐出第一个字 <code>"你"</code>
+时，状态机既要发出“流式启动”广播（<code>StreamStartEvent</code>），又要发出“正文打字”增量（<code>TextDeltaEvent</code>），<strong>单个
+Chunk 必须同时产出 2 个事件</strong>；</li>
+<li><strong>场景 B（混合分块：1 变 2）</strong>：当一个 Chunk
+同时携带了思考链和正文（例如 <code>reasoning_content="分析完毕"</code>
+且 <code>content="答案是"</code>），<code>feed</code> 会顺序产出
+<code>ThinkingDeltaEvent</code> 和 <code>TextDeltaEvent</code>；</li>
+<li><strong>场景 C（多工具并发：1 变
+N）</strong>：若模型单轮输出了多个并行工具调用，<code>feed</code>
+会遍历产出多个独立的 <code>ToolCallDoneEvent</code>；</li>
+<li><strong>场景 D（纯统计或心跳包：1 变 0）</strong>：流式结束时的纯
+usage 统计包没有文本增量，<code>feed</code> 返回空列表
+<code>[]</code>，循环走 0 次，向外界过滤无意义的空事件噪音。</li>
+</ul>
+<h3 id="架构解耦同步纯计算与异步-io分离">(2)
+架构解耦：“同步纯计算”与“异步 I/O”分离</h3>
+<ul>
+<li><strong><code>feed(chunk)</code>
+是同步纯函数</strong>：专职负责内存计算（字符串累加、JSON
+解析、状态机判定），耗时 &lt; 1
+微秒，零网络阻塞。<strong>这使得单测无需启动复杂的事件循环，直接
+<code>events = acc.feed(chunk)</code> 即可瞬间断言！</strong></li>
+<li><strong><code>stream(source)</code>
+是异步搬运工</strong>：专职处理网络等待（<code>async for chunk in source</code>）与协作取消监听（<code>is_cancelled()</code>）。</li>
+</ul>
+<h3 id="语法机制异步生成器中的拍平展开flatten">(3)
+语法机制：异步生成器中的“拍平展开（Flatten）”</h3>
+<p>在 Python 的同步函数中，我们可以写 <code>yield from [a, b]</code>
+把列表元素逐个送出； 但在 Python
+的<strong>异步生成器（<code>async def</code>）</strong>中，<strong>语言语法并不支持
+<code>yield from</code></strong>！ 因此： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> ev <span class="keyword">in</span> <span class="variable language_">self</span>.feed(chunk):</span><br><span class="line">    <span class="keyword">yield</span> ev</span><br></pre></td></tr></table></figure>
+正是异步生成器中<strong>标准、正统的“扁平化拍平（Flatten）”写法</strong>。</p>
+<blockquote>
+<p><strong>生动比喻</strong>： -
+底层网卡送来的是<strong>“箱子”（<code>chunk</code>）</strong>； -
+<code>self.feed(chunk)</code>
+是<strong>“开箱拆包”</strong>（同步动作：从箱子里掏出 0 个、1
+个或多个“标准零件”）； -
+<code>for ev in self.feed(chunk): yield ev</code>
+就是<strong>“把拆出来的零件一个个排上传送带”</strong>，推给终端屏幕！</p>
+</blockquote>
+<hr>
+<h1 id="对标-tau-的重大架构升级streamevent-体系与-streamaccumulator">对标
+Tau 的重大架构升级：StreamEvent 体系与 StreamAccumulator</h1>
+<p>在阶段 18~21 的演进中，我们深度对标了 <strong>Tau
+(<code>tau_agent/loop.py</code> 与
+<code>tau_ai/stream.py</code>)</strong>，彻底消除了微内核
+<code>loop.py</code> 中的职责撕裂。</p>
+<h3 id="为什么低阶-streamchunk-会导致微内核职责污染">为什么低阶
+StreamChunk 会导致微内核职责污染？</h3>
+<p>在早期设计中，模型层只抛出原始的
+<code>StreamChunk</code>，导致调度微内核 <code>loop.py</code> 的
+<code>_assistant_turn</code> 被迫充当“包工头”： 1. 自己维护
+<code>started = False</code> 哨兵来判定何时向 UI 发送
+<code>MessageStart</code>； 2. 自己手写
+<code>fallback_content += chunk.content</code> 累加字符串； 3. 自己手写
+<code>try...except</code> 捕获断网异常并拼装错误文本； 4.
+退出时自己判断有没有终态实体，手写
+<code>Message(role="assistant", ...)</code>。
+<strong>主调度循环充斥着大模型网络与字符串拼装的脏活，代码膨胀至 120+
+行！</strong></p>
+<h3 id="解决方案模型层自闭环streamaccumulator">解决方案：模型层自闭环（StreamAccumulator）</h3>
+<p>对标 Tau 的 <code>canonicalize_provider_stream</code>，我们在
+<code>my_agent_llm.stream</code> 实现了通用累加器：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">原始网络 Chunks (来自各大 Provider)</span><br><span class="line">           │</span><br><span class="line">           ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ StreamAccumulator (模型层内部的装配与质检车间)                │</span><br><span class="line">│                                                             │</span><br><span class="line">│ 1. [首块通知]: 首个 chunk 到达 ➔ yield StreamStartEvent     │</span><br><span class="line">│ 2. [打字增量]: chunk.content ➔ 累加并 yield TextDeltaEvent   │</span><br><span class="line">│ 3. [思维推理]: reasoning ➔ 累加并 yield ThinkingDeltaEvent   │</span><br><span class="line">│ 4. [工具就绪]: tool_calls ➔ 组装并 yield ToolCallDoneEvent   │</span><br><span class="line">│ 5. [异常隔离]: 监听 signal 与网络异常，Never-Throw 封装为    │</span><br><span class="line">│               yield StreamErrorEvent(error=...)             │</span><br><span class="line">│ 6. [终态交付]: yield StreamDoneEvent(message=..., usage=...)│</span><br><span class="line">└─────────────────────────────────────────────────────────────┘</span><br><span class="line">           │</span><br><span class="line">           ▼ 产出高阶流式事件流 (StreamEvent)</span><br><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 框架调度微内核 (_assistant_turn 仅约 25 行纯转译逻辑！)      │</span><br><span class="line">└─────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h3 id="微内核-_assistant_turn-的断崖式精简">微内核
+<code>_assistant_turn</code> 的断崖式精简</h3>
+<p>重构后，<code>my-agent-core/src/my_agent_core/loop.py</code> 中的
+<code>_assistant_turn</code> 实现了极致的优雅与纯粹：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">_assistant_turn</span>(<span class="params"></span></span><br><span class="line"><span class="params">    *,</span></span><br><span class="line"><span class="params">    llm: <span class="type">Any</span>,</span></span><br><span class="line"><span class="params">    view: <span class="built_in">list</span>[Message],</span></span><br><span class="line"><span class="params">    tool_schemas: <span class="built_in">list</span>[<span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]],</span></span><br><span class="line"><span class="params">    model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">    signal: CancellationToken | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">    context_manager: <span class="type">Any</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params"></span>) -&gt; AsyncIterator[Event]:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;专职大模型推理车间：纯粹转译模型层产出的高阶 StreamEvent（对标 Tau _assistant_events）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">for</span> ev <span class="keyword">in</span> llm.astream_events(</span><br><span class="line">        messages=view, tools=tool_schemas, model=model, signal=signal</span><br><span class="line">    ):</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">isinstance</span>(ev, StreamStartEvent):</span><br><span class="line">            <span class="keyword">yield</span> MessageStart(ev.partial)</span><br><span class="line">        <span class="keyword">elif</span> <span class="built_in">isinstance</span>(ev, TextDeltaEvent):</span><br><span class="line">            <span class="keyword">yield</span> MessageUpdate(message=ev.partial, chunk=StreamChunk(content=ev.delta))</span><br><span class="line">        <span class="keyword">elif</span> <span class="built_in">isinstance</span>(ev, ThinkingDeltaEvent):</span><br><span class="line">            <span class="keyword">yield</span> MessageUpdate(</span><br><span class="line">                message=ev.partial,</span><br><span class="line">                chunk=StreamChunk(content=<span class="string">&quot;&quot;</span>, metadata=&#123;<span class="string">&quot;reasoning_content&quot;</span>: ev.delta&#125;),</span><br><span class="line">            )</span><br><span class="line">        <span class="keyword">elif</span> <span class="built_in">isinstance</span>(ev, ToolCallDoneEvent):</span><br><span class="line">            <span class="keyword">yield</span> MessageUpdate(</span><br><span class="line">                message=ev.partial,</span><br><span class="line">                chunk=StreamChunk(content=<span class="string">&quot;&quot;</span>, tool_calls=[ev.tool_call]),</span><br><span class="line">            )</span><br><span class="line">        <span class="keyword">elif</span> <span class="built_in">isinstance</span>(ev, StreamDoneEvent):</span><br><span class="line">            <span class="keyword">if</span> ev.usage <span class="keyword">and</span> context_manager <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">                <span class="keyword">with</span> contextlib.suppress(Exception):</span><br><span class="line">                    context_manager.record_usage(ev.usage)</span><br><span class="line">            <span class="keyword">yield</span> MessageEnd(ev.message)</span><br><span class="line">        <span class="keyword">elif</span> <span class="built_in">isinstance</span>(ev, StreamErrorEvent):</span><br><span class="line">            <span class="keyword">yield</span> MessageEnd(ev.error)</span><br></pre></td></tr></table></figure>
+<p><strong>对比成效</strong>： - <strong>0 行</strong>
+<code>started</code> 哨兵变量判断； - <strong>0 行</strong>
+<code>fallback_content += chunk.content</code> 手工字符串拼接； -
+<strong>0 行</strong> <code>try...except</code> 网络异常拼装； -
+<strong>0 行</strong> 手动 <code>to_message</code> 降级重构； -
+<strong>真正的职责分离</strong>：模型层全权负责模型通信、Token
+累加、容错降级与状态快照；框架微内核仅负责业务状态机流转与领域事件广播！</p>
+<hr>
+<h1 id="模型层高阶流式事件清单与端到端数据流转全景">模型层高阶流式事件清单与端到端数据流转全景</h1>
+<p>在完成 Tau
+对标后，模型层对外暴露的不再是零碎不可靠的原始网络分片，而是一套定义在
+<code>my_agent_llm.events</code> 中的高阶事件契约流。</p>
+<h2 id="一模型层流式事件清单-events.py">一、模型层流式事件清单
+(<code>events.py</code>)</h2>
+<p>所有事件继承自 <code>StreamEvent</code>
+基类（<code>dataclass(frozen=True)</code>），保证在异步管道流动中的不可变性：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">               StreamEvent (高阶流式事件基类)</span><br><span class="line">                      │</span><br><span class="line">   ┌──────────────────┼──────────────────┬──────────────────┐</span><br><span class="line">   ▼                  ▼                  ▼                  ▼</span><br><span class="line">StreamStartEvent  TextDeltaEvent  ThinkingDeltaEvent  ToolCallDoneEvent</span><br><span class="line">(首字启动)        (正文文本增量)   (思维链增量)        (工具参数完型)</span><br><span class="line">                      │</span><br><span class="line">        ┌─────────────┴─────────────┐</span><br><span class="line">        ▼                           ▼</span><br><span class="line">  StreamDoneEvent             StreamErrorEvent</span><br><span class="line">  (正常完型交付)               (异常/取消安全交付)</span><br></pre></td></tr></table></figure>
+<table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">事件类名</th>
+<th style="text-align: left;">携带核心属性</th>
+<th style="text-align: left;">触发时机与语义</th>
+<th style="text-align: left;">设计目的与收益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>StreamStartEvent</code></strong></td>
+<td style="text-align: left;"><code>partial: Message</code></td>
+<td style="text-align: left;">网卡读出首个 Token 或连接建立时触发</td>
+<td style="text-align: left;">通知下游立即初始化对话气泡，挂起转圈动画/光标。消除首字延迟期间前端的无响应感。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>TextDeltaEvent</code></strong></td>
+<td style="text-align: left;"><code>delta: str</code><br><code>partial: Message</code></td>
+<td style="text-align: left;">接收到模型吐出的正文 Token 增量</td>
+<td style="text-align: left;">驱动终端打字机逐字输出；随路携带最新的全量累积
+<code>partial</code>，供下游无需自己开缓冲区。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ThinkingDeltaEvent</code></strong></td>
+<td style="text-align: left;"><code>delta: str</code><br><code>partial: Message</code></td>
+<td style="text-align: left;">接收到 DeepSeek-R1 / Claude 3.7
+的思考链分片</td>
+<td style="text-align: left;">将推理思维过程作为一等公民，支持前端独立折叠框展示，与最终正文完全解耦。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ToolCallDeltaEvent</code></strong></td>
+<td style="text-align: left;"><code>index: int</code><br><code>delta: str</code><br><code>partial: Message</code></td>
+<td style="text-align: left;">工具调用参数分片流式拼接过程</td>
+<td style="text-align: left;">提供更细粒度的工具参数流式可观测性。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ToolCallDoneEvent</code></strong></td>
+<td style="text-align: left;"><code>index: int</code><br><code>tool_call: ToolCall</code><br><code>partial: Message</code></td>
+<td style="text-align: left;">单个工具调用的 JSON
+参数解析并验证完毕</td>
+<td style="text-align: left;">提前通知调度层工具已完整就绪，使 UI
+能在流式未完全结束前提前渲染“准备运行”态。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>StreamDoneEvent</code></strong></td>
+<td style="text-align: left;"><code>message: Message</code><br><code>usage: dict[str, int]</code></td>
+<td style="text-align: left;">底层网络流正常完型</td>
+<td style="text-align: left;">交付合法定型的完整
+<code>Message</code>，并携带真实 Token
+<code>usage</code>，为上下文压缩提供权威校准锚点。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>StreamErrorEvent</code></strong></td>
+<td style="text-align: left;"><code>error: Message</code><br><code>stop_reason: str</code><br><code>exc: Exception</code></td>
+<td style="text-align: left;">网络中断、超时、429
+或主动取消（<code>signal</code>）</td>
+<td style="text-align: left;"><strong>Never-Throw
+保证</strong>：异常不崩溃，转化为带
+<code>stop_reason="error"/"cancelled"</code>
+的合法消息，驱动后续自愈。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="二端到端数据流转全景从用户输入到工具执行">二、端到端数据流转全景（从用户输入到工具执行）</h2>
+<p>我们以一次真实的<strong>“模型先思考 ➔ 吐正文 ➔
+发起工具调用”</strong>为例，展示事件与数据在 <strong>应用层 ➔ 框架微内核
+➔ 模型边界层 ➔ 底层物理网络 ➔ 回流调度</strong>
+中的完整自上而下运转全景：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 1: 用户发起交互与轮次初始化                                           │</span><br><span class="line">│ ├─ [应用层 / Agent] 用户提问：&quot;帮我分析代码并查询北京天气&quot;                   │</span><br><span class="line">│ ├─ [微内核 run_agent_loop] 生成 user Message 并准备当前轮次 view 视图       │</span><br><span class="line">│ └─ [微内核 _assistant_turn] 调用: async for ev in llm.astream_events(...)   │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 2: 建立网络连接，读到首包 (StreamStartEvent)                           │</span><br><span class="line">│ ├─ [底层网卡] 收到首个 SSE Chunk                                            │</span><br><span class="line">│ ├─ [模型层 StreamAccumulator] 识别 started=False                            │</span><br><span class="line">│ │   └─► 触发 yield StreamStartEvent(partial)                                │</span><br><span class="line">│ ├─ [微内核 _assistant_turn] 接收并转译                                      │</span><br><span class="line">│ │   └─► 转译 yield MessageStart(assistant)                                  │</span><br><span class="line">│ └─ [终端 UI / 前端]                                                         │</span><br><span class="line">│     └─► 立即弹出空白助手消息气泡，挂起转圈动画与光标                         │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 3: 吐出思维链碎片 (ThinkingDeltaEvent，如 DeepSeek-R1 / Claude 3.7)   │</span><br><span class="line">│ ├─ [底层网卡] 吐出 reasoning_content: &quot;正在分析用户的查询意图...&quot;           │</span><br><span class="line">│ ├─ [模型层 StreamAccumulator] 累加至 metadata[&quot;reasoning_content&quot;]          │</span><br><span class="line">│ │   └─► 触发 yield ThinkingDeltaEvent(delta, partial)                       │</span><br><span class="line">│ ├─ [微内核 _assistant_turn] 接收并转译                                      │</span><br><span class="line">│ │   └─► 转译 yield MessageUpdate(message=partial)                           │</span><br><span class="line">│ └─ [终端 UI / 前端]                                                         │</span><br><span class="line">│     └─► 前端在独立折叠框中实时打字滚动显示思考过程                           │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 4: 吐出正文打字机增量 (TextDeltaEvent)                                 │</span><br><span class="line">│ ├─ [底层网卡] 吐出 content: &quot;我来帮您查询北京今天的天气：&quot;                   │</span><br><span class="line">│ ├─ [模型层 StreamAccumulator] 累加至 self.content                           │</span><br><span class="line">│ │   └─► 触发 yield TextDeltaEvent(delta, partial)                           │</span><br><span class="line">│ ├─ [微内核 _assistant_turn] 接收并转译                                      │</span><br><span class="line">│ │   └─► 转译 yield MessageUpdate(message=partial)                           │</span><br><span class="line">│ └─ [终端 UI / 前端]                                                         │</span><br><span class="line">│     └─► 打字机丝滑逐字打出正文                                               │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 5: 工具参数拼接与完型就绪 (ToolCallDoneEvent)                          │</span><br><span class="line">│ ├─ [底层网卡] 吐出 tool_calls 碎片 (name, arguments JSON)                    │</span><br><span class="line">│ ├─ [模型层 StreamAccumulator] 完成 JSON 反序列化为原生 Python 字典          │</span><br><span class="line">│ │   └─► 触发 yield ToolCallDoneEvent(tool_call, partial)                    │</span><br><span class="line">│ ├─ [微内核 _assistant_turn] 接收并转译                                      │</span><br><span class="line">│ │   └─► 转译 yield MessageUpdate(tool_calls=...)                            │</span><br><span class="line">│ └─ [终端 UI / 前端]                                                         │</span><br><span class="line">│     └─► 界面高亮提示：“工具 get_weather 即将调用...”                         │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 6: 网络流正常完型与定型交付 (StreamDoneEvent)                          │</span><br><span class="line">│ ├─ [底层网卡] 流式结束，附带官方真实 Usage 开销                             │</span><br><span class="line">│ ├─ [模型层 StreamAccumulator] 一键 to_message() 封装终态实体                │</span><br><span class="line">│ │   └─► 触发 yield StreamDoneEvent(message, usage)                          │</span><br><span class="line">│ ├─ [微内核 _assistant_turn] 接收并终结                                      │</span><br><span class="line">│ │   ├─► context_manager.record_usage(usage) (锚定真实 Token 计费)           │</span><br><span class="line">│ │   └─► 转译 yield MessageEnd(message)                                      │</span><br><span class="line">│ └─ [终端 UI / 前端]                                                         │</span><br><span class="line">│     └─► 关闭打字机光标，固化 Markdown 渲染结果与代码高亮                     │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 7: 进入工具批处理执行流水线 (_execute_tools_turn)                      │</span><br><span class="line">│ ├─ 拿到合法的完整 assistant: Message 实体                                   │</span><br><span class="line">│ ├─ [Preflight 阶段] 率先广播 ToolExecutionStart (供 UI 渲染执行态)          │</span><br><span class="line">│ ├─ [审批阶段] before_tool_call (ToolCallHook) 安全改参或审批放行            │</span><br><span class="line">│ ├─ [执行阶段] ToolRegistry.execute_batch 并发批执行原生字典工具             │</span><br><span class="line">│ ├─ [改写阶段] after_tool_call (ToolResultHook) 篡改出参或捕获异常           │</span><br><span class="line">│ └─ [闭环阶段] 广播 ToolExecutionEnd ➔ 产出 role=&quot;tool&quot; 消息 ➔ 闭环 TurnEnd  │</span><br><span class="line">└─────────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<hr>
+<h3 id="三意外与中断自愈流转例如用户中途按-ctrlc-取消">三、意外与中断自愈流转（例如用户中途按
+Ctrl+C 取消）</h3>
+<p>如果在流式生成的任何一刻发生意外中断（如用户按
+Ctrl+C、或网络超时断开），系统通过显式取消信号（<code>CancellationToken</code>）实现自上而下的绝对优雅闭环：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 1: 外部触发取消                                                        │</span><br><span class="line">│ └─► 外部调用 agent.abort() 或捕获 SIGINT ➔ CancellationToken.cancel() = True │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 2: 模型层 StreamAccumulator 协作感知与安全打断                         │</span><br><span class="line">│ ├─ Accumulator 在下一个 Chunk 循环中检测到 is_cancelled() == True           │</span><br><span class="line">│ ├─ 立即安全 break 跳出底层 HTTP 连接接收，不挂起僵尸连接                    │</span><br><span class="line">│ ├─ 保留打断前已经生成出来的半截残句 (partial.content)                        │</span><br><span class="line">│ └─ 给消息打上元数据标签 metadata=&#123;&quot;stop_reason&quot;: &quot;cancelled&quot;&#125;               │</span><br><span class="line">│    (若为底层网络抛异常，则标记为 &quot;error&quot; 并附带异常信息)                     │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 3: 模型层向微内核发射 StreamErrorEvent                                 │</span><br><span class="line">│ └─► yield StreamErrorEvent(error=error_msg, stop_reason=&quot;cancelled&quot;)        │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 4: 微内核 _assistant_turn 接收并闭环消息                               │</span><br><span class="line">│ └─► 优雅转译 yield MessageEnd(error_msg)，绝不向上抛出未捕获异常打崩主程序! │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 步骤 5: 调度微内核 run_agent_loop 捕获并启动转录本自愈                      │</span><br><span class="line">│ ├─ 发现 assistant 消息携带 stop_reason=&quot;cancelled&quot;                          │</span><br><span class="line">│ ├─ 检查到该消息带有尚未执行的 tool_calls                                     │</span><br><span class="line">│ ├─ [核心自愈]: 触发 _synthesize_interrupted_tool_calls                      │</span><br><span class="line">│ │   └─► 100% 自动为悬空调用合成 role=&quot;tool&quot;,                                │</span><br><span class="line">│ │       content=&quot;Tool call interrupted by user&quot;, is_error=True              │</span><br><span class="line">│ └─ 写入 Session 树持久化落盘，严格闭环发射配对的 TurnEnd                     │</span><br><span class="line">└──────────────────────────────────────┬──────────────────────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                                       ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 终态结果: 系统安全退出，且会话拓扑时刻合法！                                │</span><br><span class="line">│ └─► 彻底杜绝下一次用户提问时触发大模型 API 400 校验死锁！                   │</span><br><span class="line">└─────────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<hr>
+<h1 id="llm-门面类-client.py">LLM 门面类 (<code>client.py</code>)</h1>
+<p>在吸纳了 Tau 的无多余包装思想后，<code>LLM</code>
+门面类被重构为纯粹、对称且强类型的统一入口：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">LLM</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;统一 LLM 客户端门面：严格接收强类型 Config 配置，多态路由至具体 Provider。&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, config: Config</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;标准工程构造：严格接收 Config 实例，彻底废除 kwargs 散参构造。&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> <span class="built_in">isinstance</span>(config, Config):</span><br><span class="line">            <span class="keyword">raise</span> TypeError(<span class="string">f&quot;LLM expects a Config instance, got <span class="subst">&#123;<span class="built_in">type</span>(config).__name__&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> config.provider <span class="keyword">not</span> <span class="keyword">in</span> PROVIDER_REGISTRY:</span><br><span class="line">            <span class="keyword">raise</span> ValueError(<span class="string">f&quot;Unknown provider &#x27;<span class="subst">&#123;config.provider&#125;</span>&#x27;...&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> config.api_key:</span><br><span class="line">            <span class="keyword">raise</span> ValueError(<span class="string">f&quot;No API key for provider: <span class="subst">&#123;config.provider&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">        provider_cls = PROVIDER_REGISTRY[config.provider]</span><br><span class="line">        <span class="variable language_">self</span>._provider: Provider = provider_cls(config)</span><br><span class="line">        <span class="variable language_">self</span>.config = config</span><br><span class="line"></span><br><span class="line"><span class="meta">    @property</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">model</span>(<span class="params">self</span>) -&gt; <span class="built_in">str</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_resolve_kwargs</span>(<span class="params">self, kwargs: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]</span>) -&gt; <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;集中收敛参数级联回退：调用传参 &gt; Config 默认值，彻底消灭分散的 if-else。&quot;&quot;&quot;</span></span><br><span class="line">        opts = <span class="built_in">dict</span>(kwargs)</span><br><span class="line">        <span class="keyword">if</span> <span class="variable language_">self</span>.config.temperature <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">            opts.setdefault(<span class="string">&quot;temperature&quot;</span>, <span class="variable language_">self</span>.config.temperature)</span><br><span class="line">        <span class="keyword">if</span> <span class="variable language_">self</span>.config.max_tokens <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">            opts.setdefault(<span class="string">&quot;max_tokens&quot;</span>, <span class="variable language_">self</span>.config.max_tokens)</span><br><span class="line">        <span class="keyword">return</span> opts</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 1. 经典同步/异步接口（全部保持高度对称的干净签名）</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">chat</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs: <span class="type">Any</span></span>) -&gt; Response: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">stream</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs: <span class="type">Any</span></span>) -&gt; Iterator[StreamChunk]: ...</span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">achat</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs: <span class="type">Any</span></span>) -&gt; Response: ...</span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">achat_stream</span>(<span class="params">self, messages: <span class="built_in">list</span>[Message], *, tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>, model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>, **kwargs: <span class="type">Any</span></span>) -&gt; AsyncIterator[StreamChunk]: ...</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 2. Tau 对齐高阶事件流接口</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">astream_events</span>(<span class="params"></span></span><br><span class="line"><span class="params">        self,</span></span><br><span class="line"><span class="params">        messages: <span class="built_in">list</span>[Message],</span></span><br><span class="line"><span class="params">        *,</span></span><br><span class="line"><span class="params">        tools: <span class="built_in">list</span>[<span class="built_in">dict</span>] | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        model: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        signal: <span class="type">Any</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        **kwargs: <span class="type">Any</span>,</span></span><br><span class="line"><span class="params">    </span>) -&gt; AsyncIterator[StreamEvent]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;异步高阶流式事件流：直接产出 StreamStart/TextDelta/ThinkingDelta/StreamDone/StreamError。&quot;&quot;&quot;</span></span><br><span class="line">        opts = <span class="variable language_">self</span>._resolve_kwargs(kwargs)</span><br><span class="line">        <span class="keyword">async</span> <span class="keyword">for</span> ev <span class="keyword">in</span> <span class="variable language_">self</span>._provider.astream_events(</span><br><span class="line">            messages, model=model <span class="keyword">or</span> <span class="variable language_">self</span>.model, tools=tools, signal=signal, **opts</span><br><span class="line">        ):</span><br><span class="line">            <span class="keyword">yield</span> ev</span><br></pre></td></tr></table></figure>
+<hr>
+<h1 id="深度剖析工业级标杆tau-官方模型层的架构设计与实现精髓">深度剖析工业级标杆：Tau
+官方模型层的架构设计与实现精髓</h1>
+<p>在 Python 智能体生态中，<strong>Tau (<code>tau-ai</code> /
+<code>tau_agent</code>)</strong>
+的模型边界层被公认为架构设计最优雅、工业级成熟度最高的范本之一。</p>
+<p>通过研读 Tau
+的官方源码实现，我们可以系统性地总结出其四个极具启发性的核心设计：</p>
+<h2 id="分层拓扑与包边界解耦tau_ai-vs-tau_agent">1.
+分层拓扑与包边界解耦（<code>tau_ai</code> vs
+<code>tau_agent</code>）</h2>
+<p>Tau 在物理结构上将模型能力和智能体运行时做了绝对的物理拆分： -
+<strong><code>tau_ai</code>（模型通信与协议翻译 SDK）</strong>：专职处理
+HTTP 建连、SSE 解析、各家模型私有协议转换（OpenAI Responses API /
+ChatCompletions API、Anthropic Blocks、Google REST
+等）、指数退避重试（Jitter）、Token 计费与首包延迟（TTFT）统计； -
+<strong><code>tau_agent</code>（便携运行时）</strong>：完全感知不到 HTTP
+和底层
+SDK，只对接供应商中立的高阶事件流（<code>AssistantMessageEvent</code>）。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【底层适配器】tau_ai/openai_compatible.py / anthropic.py / google.py   │</span><br><span class="line">│   • 建立 HTTP / SSE 网络连接，处理各家私有协议                         │</span><br><span class="line">│   • 内部发射原始轻量内部事件：ProviderTextDelta, ProviderToolCall 等   │</span><br><span class="line">└───────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                    │ 原始 ProviderEvent 流</span><br><span class="line">                                    ▼</span><br><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【中央规范化流水线】tau_ai/stream.py: canonicalize_provider_stream     │</span><br><span class="line">│   • 维护单一事实来源：partial: AssistantMessage (有序块级内容)         │</span><br><span class="line">│   • 自动管理多通道（文本通道、思维通道、工具通道）                     │</span><br><span class="line">│   • 拦截网络异常与取消信号，Never-Throw 封装为 AssistantErrorEvent    │</span><br><span class="line">│   • 终态自动组装 Usage、耗时统计（TTFT）与合法 Message                 │</span><br><span class="line">└───────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                    │ 交付供应商中立的高阶事件流</span><br><span class="line">                                    ▼</span><br><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【上层调度微内核】tau_agent/loop.py: _assistant_events                  │</span><br><span class="line">│   • 极其干净的 30 行转译逻辑：                                         │</span><br><span class="line">│     StartEvent ➔ MessageStart, DoneEvent ➔ MessageEnd, Delta ➔ Update  │</span><br><span class="line">│   • 核心循环零累加、零拼装、零异常处理！                               │</span><br><span class="line">└────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h2 id="tau-模型层的四大核心精妙设计">2. Tau
+模型层的四大核心精妙设计</h2>
+<h3 id="双层事件管道机制private-providerevent-public-canonical-event">(1)
+双层事件管道机制（Private ProviderEvent ➔ Public Canonical Event）</h3>
+<ul>
+<li><strong>痛点</strong>：底层各大供应商（OpenAI、Anthropic、Google、DeepSeek）的流式返回千奇百怪，有的甚至存在多个并发通道（例如
+OpenAI 同时吐思维链和文本，Anthropic 带有 content_block 索引）。</li>
+<li><strong>Tau 解法</strong>：
+<ul>
+<li><strong>内层事件（<code>_provider_events.py</code>）</strong>：适配器只需发射简单的
+<code>ProviderTextDeltaEvent</code>、<code>ProviderThinkingDeltaEvent</code>、<code>ProviderToolCallEvent</code>；</li>
+<li><strong>外层事件（<code>provider_events.py</code>）</strong>：由中央状态机
+<code>canonicalize_provider_stream</code>
+统一转译为高阶公共事件（<code>AssistantStartEvent</code>,
+<code>TextDeltaEvent</code>, <code>ThinkingDeltaEvent</code>,
+<code>AssistantDoneEvent</code>,
+<code>AssistantErrorEvent</code>）。</li>
+</ul></li>
+<li><strong>收益</strong>：接入新模型时，适配器只需要写一个几十行的最简解析器，剩下的重试、打字机事件、取消与状态累加全部由中央流水线自动赋能。</li>
+</ul>
+<h3 id="随路快照投影snapshot-in-delta-events">(2) 随路快照投影（Snapshot
+in Delta Events）</h3>
+<p>在 Tau 中，所有增量事件都同时携带了累加快照： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">TextDeltaEvent</span>(<span class="title class_ inherited__">WireModel</span>):</span><br><span class="line">    delta: <span class="built_in">str</span>                      <span class="comment"># 增量文本：&quot;world&quot;</span></span><br><span class="line">    partial: AssistantMessage       <span class="comment"># 【精妙之处】：当前完整累积的消息快照！</span></span><br></pre></td></tr></table></figure> -
+<strong>收益</strong>：<strong>下游观察者零计算负担</strong>。如果终端打字机想打印，只看
+<code>delta</code>；如果 Web
+气泡或安全审核插件需要实时检查完整句子，直接读取
+<code>partial.text</code>，绝不需要自己在下游开缓冲区累加字符串，实现<strong>单一数据源（Single
+Source of Truth）</strong>。</p>
+<h3 id="有序块级内容数据模型ordered-content-blocks">(3)
+有序块级内容数据模型（Ordered Content Blocks）</h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">AssistantMessage</span>(<span class="title class_ inherited__">WireModel</span>):</span><br><span class="line">    content: <span class="built_in">list</span>[TextContent | ThinkingContent | ToolCall]</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>收益</strong>：真实前沿模型（DeepSeek-R1、Claude
+3.7、GPT-5）的行为是交替的：<strong>先思考 ➔ 吐一部分字 ➔ 调工具 ➔
+拿到结果再思考 ➔ 输出最终答案</strong>。纯文本 <code>content: str</code>
+无法表达这种时间因果序列，而块级列表原生还原了模型的认知流，将 Thinking
+与 ToolCall 升格为一等公民。</li>
+</ul>
+<h3 id="模型层自闭环容错与错误即数据never-throw-failures-as-data">(4)
+模型层自闭环容错与“错误即数据”（Never-Throw &amp; Failures as
+Data）</h3>
+<ul>
+<li><strong>设计</strong>：网络抖动、限流（429）、网关超时（504）由底层指数退避重试；重试耗尽或中途取消时，<strong>模型层绝不上抛崩溃异常</strong>，而是构建一条合法的
+<code>AssistantMessage(stop_reason="error" 或 "aborted", error_message="...")</code>，包装在
+<code>AssistantErrorEvent</code> 中传递给调度层。</li>
+<li><strong>收益</strong>：异常不打崩程序，而是转化为结构化数据，供下游转录本自愈模块（<code>tool_history.py</code>）识别并自动补齐断头调用，彻底终结
+API 400 校验死锁。</li>
+</ul>
+<h2 id="架构收益全景对比表">3. 架构收益全景对比表</h2>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">核心维度</th>
+<th style="text-align: left;">传统 Agent 框架（低阶 Chunk 模式）</th>
+<th style="text-align: left;">Tau 架构（高阶事件流与累加自闭环）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>微内核体量</strong></td>
+<td style="text-align: left;">调度微内核充当包工头，处理首字、累加字符串、捕获异常，膨胀到
+<strong>120~200 行</strong> 意大利面条代码。</td>
+<td style="text-align: left;">微内核 <code>_assistant_events</code> 仅
+<strong>20~30 行</strong>，只有纯粹的 <code>if isinstance</code>
+事件转译，一眼见底。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>状态一致性</strong></td>
+<td style="text-align: left;">微内核在累加、UI
+在累加、中间件在暂存，极易发生状态不一致或时序颠倒。</td>
+<td style="text-align: left;"><strong>单一权威来源</strong>，模型层是唯一的装配车间，随路广播
+<code>partial</code> 快照。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>思维链支持</strong></td>
+<td style="text-align: left;">只能用各种 <code>metadata</code>
+临时补丁到处拼接，展示与存储逻辑别扭。</td>
+<td style="text-align: left;">原生支持 <code>ThinkingDeltaEvent</code>
+与有序块，思维链是一等公民。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>新模型接入</strong></td>
+<td style="text-align: left;">每个 Provider
+都要考虑如何累加、如何处理异常与中断。</td>
+<td style="text-align: left;">适配器只需抛出最简内部
+delta，中央累加器自动赋能全量事件。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>系统稳定性</strong></td>
+<td style="text-align: left;">网络波动或取消信号直接引发未捕获异常击穿
+ReAct 循环。</td>
+<td style="text-align: left;"><strong>Never-Throw
+保证</strong>，失败与取消下沉为带规范 <code>stop_reason</code>
+的实体，驱动后续自愈。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="核心设计原则与架构不变式总结">核心设计原则与架构不变式总结</h1>
+<ol type="1">
+<li><strong>Never-Throw Guarantee（模型层崩溃免疫）</strong>：
+网络断开、超时或大模型产出畸形格式时，模型层绝不抛出未捕获异常打崩主程序，统一就地封装为带
+<code>stop_reason="error"</code> 的
+<code>StreamErrorEvent</code>，引导上层自愈或安全闭环；</li>
+<li><strong>Strict Timing Order Invariant（严密生命周期时序）</strong>：
+流式事件严格遵循
+<code>StreamStartEvent ➔ *DeltaEvent... ➔ StreamDoneEvent / StreamErrorEvent</code>
+的不可逆确定性时序，彻底消灭首字延迟前提前发射或结束消息倒置的时序
+Bug；</li>
+<li><strong>Structured First-Class
+Citizens（结构化实体一等公民）</strong>：
+参数在模型层完成反序列化，彻底消除 4 重 JSON 编解码死循环（4x JSON
+Ping-Pong），直连微内核调度与工具执行。</li>
+</ol>
 
     </div>
 
