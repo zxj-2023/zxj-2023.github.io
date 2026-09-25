@@ -33,7 +33,7 @@
 <meta property="og:image" content="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F/image-20260731214119395.png">
 <meta property="og:image" content="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F/image-20260731221318443.png">
 <meta property="article:published_time" content="2026-07-30T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-12T08:34:25.015Z">
+<meta property="article:modified_time" content="2026-09-25T00:57:07.288Z">
 <meta property="article:author" content="张熙浚">
 <meta property="article:tag" content="agent">
 <meta name="twitter:card" content="summary">
@@ -151,7 +151,10 @@
 动态建模工具参数</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%8A%A8%E6%80%81"><span class="nav-number">3.3.1.</span> <span class="nav-text">为什么必须动态？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9E%E7%8E%B0"><span class="nav-number">3.3.2.</span> <span class="nav-text">实现</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#schema-%E5%9C%A8%E5%AE%8C%E6%95%B4%E9%97%AD%E7%8E%AF%E9%87%8C%E7%9A%84%E8%A7%92%E8%89%B2"><span class="nav-number">4.</span> <span class="nav-text">schema 在完整闭环里的角色</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%9C%80%E7%BB%88%E5%AE%9E%E7%8E%B0"><span class="nav-number">5.</span> <span class="nav-text">最终实现</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#packagesmy-agent-coresrcmy_agent_coretoolscore.py"><span class="nav-number">5.1.</span> <span class="nav-text">packages&#x2F;my-agent-core&#x2F;src&#x2F;my_agent_core&#x2F;tools&#x2F;core.py</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#my_agent_coreregistry.py"><span class="nav-number">5.2.</span> <span class="nav-text">my_agent_core&#x2F;registry.py</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%B0%83%E5%BA%A6%E6%9C%BA%E5%88%B6%E4%B8%80%E7%A5%A8%E5%90%A6%E5%86%B3%E5%9B%A0%E6%9E%9C%E4%BF%9D%E5%BA%8F%E5%B9%B6%E5%8F%91unanimous-parallel"><span class="nav-number">5.2.1.</span> <span class="nav-text">核心调度机制：一票否决因果保序并发（Unanimous
 Parallel）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B%E5%B1%95%E6%9C%9B%E5%AF%B9%E6%A0%87-tau-%E7%9A%84-agenttoolresult-%E5%8D%8F%E8%AE%AE%E5%8D%87%E7%BA%A7"><span class="nav-number">5.2.2.</span> <span class="nav-text">架构演进展望：对标
 Tau 的 AgentToolResult 协议升级</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%86%85%E9%83%A8%E5%B7%A5%E5%85%B7"><span class="nav-number">6.</span> <span class="nav-text">内部工具</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%A4%E4%B8%AA%E5%85%B1%E5%90%8C%E7%9A%84%E5%85%B3%E9%94%AE%E7%82%B9"><span class="nav-number">6.1.</span> <span class="nav-text">两个共同的关键点</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#bash-%E7%9A%84%E9%A2%9D%E5%A4%96%E4%B8%A4%E9%81%93%E9%98%B2%E6%8A%A4"><span class="nav-number">6.2.</span> <span class="nav-text">bash 的额外两道防护</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%B7%A5%E5%8E%82%E5%87%BD%E6%95%B0%E8%80%8C%E4%B8%8D%E6%98%AF%E7%9B%B4%E6%8E%A5%E4%B8%80%E4%B8%AA%E5%B7%A5%E5%85%B7"><span class="nav-number">6.3.</span> <span class="nav-text">为什么是「工厂函数」而不是「直接一个工具」</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%B0%B8%E4%B8%8D%E6%8A%9B%E5%87%BA%E5%B7%A5%E5%85%B7%E5%87%BA%E9%94%99%E4%B9%9F%E6%98%AF%E4%B8%80%E6%9D%A1%E6%B6%88%E6%81%AF"><span class="nav-number">7.</span> <span class="nav-text">永不抛出：工具出错也是一条消息</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%8F%E5%85%B8%E5%AF%B9%E6%AF%94%E7%9C%8B%E7%9C%8B-pi-%E6%98%AF%E6%80%8E%E4%B9%88%E5%86%99%E7%AC%AC%E4%B8%80%E5%B1%82%E7%9A%84"><span class="nav-number">7.1.</span> <span class="nav-text">经典对比（看看 Pi
-是怎么写第一层的）：</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%82%E5%B8%B8-%E6%B6%88%E6%81%AF%E7%BC%96%E7%A0%81%E5%89%8D%E5%90%8E%E5%AF%B9%E6%AF%94"><span class="nav-number">7.2.</span> <span class="nav-text">异常 → 消息：编码前后对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%86%99%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B7%A5%E5%85%B7%E6%97%B6%E7%9A%84%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="nav-number">7.3.</span> <span class="nav-text">写自定义工具时的最佳实践</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%BB%88%E6%9E%81%E9%98%B2%E7%BA%BF%E5%B7%A5%E5%85%B7%E5%B0%9A%E6%9C%AA%E6%89%A7%E8%A1%8C%E5%B0%B1%E8%A2%AB%E4%B8%AD%E9%80%94%E4%B8%AD%E6%96%AD%E5%AF%B9%E6%A0%87-tau-%E7%9A%84-tool_history-%E4%B8%89%E9%98%B6%E6%AE%B5%E8%87%AA%E6%84%88%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-number">8.</span> <span class="nav-text">终极防线：工具尚未执行就被中途中断？——对标
+是怎么写第一层的）：</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%82%E5%B8%B8-%E6%B6%88%E6%81%AF%E7%BC%96%E7%A0%81%E5%89%8D%E5%90%8E%E5%AF%B9%E6%AF%94"><span class="nav-number">7.2.</span> <span class="nav-text">异常 → 消息：编码前后对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89-%E5%BC%82%E5%B8%B8%E6%B5%81%E5%8A%A8%E7%9A%84%E5%85%A8%E6%99%AF%E6%8B%93%E6%89%91%E5%9B%BE%E4%BB%8E%E5%BA%95%E5%B1%82%E6%8A%A5%E9%94%99%E5%88%B0%E5%8F%8C%E8%BD%A8%E6%B5%81%E5%90%91%E4%B8%8E%E5%89%8D%E7%AB%AF%E8%A1%A8%E7%8E%B0"><span class="nav-number">7.3.</span> <span class="nav-text">三、
+异常流动的全景拓扑图：从底层报错到双轨流向与前端表现</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%83%E5%B1%82%E8%AF%A6%E7%BB%86%E6%B5%81%E5%8A%A8%E8%BF%87%E7%A8%8B%E6%8B%86%E8%A7%A3"><span class="nav-number">7.3.1.</span> <span class="nav-text">七层详细流动过程拆解</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B-%E9%81%BF%E5%9D%91%E9%99%B7%E9%98%B1%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B7%A5%E5%85%B7%E8%A8%80%E8%A1%8C%E4%B8%8D%E4%B8%80%E4%BC%9A%E5%AF%BC%E8%87%B4%E5%89%8D%E7%AB%AF%E7%94%BB%E7%BB%BF%E5%8B%BE%E7%9C%9F%E5%AE%9E%E4%BA%8B%E6%95%85%E5%A4%8D%E7%9B%98"><span class="nav-number">7.4.</span> <span class="nav-text">四、
+避坑陷阱：为什么工具“言行不一”会导致前端画绿勾？（真实事故复盘）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%87%B4%E5%91%BD%E7%9A%84%E9%9A%90%E5%BC%8F%E5%81%87%E6%88%90%E5%8A%9F"><span class="nav-number">7.4.1.</span> <span class="nav-text">1. 致命的隐式假成功</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%89%8D%E7%AB%AF%E6%98%AF%E6%97%A0%E8%BE%9C%E4%B8%94%E4%B8%A5%E8%B0%A8%E7%9A%84"><span class="nav-number">7.4.2.</span> <span class="nav-text">2. 前端是“无辜且严谨”的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B9%E6%B2%BB%E6%B3%95%E5%88%99"><span class="nav-number">7.4.3.</span> <span class="nav-text">3. 根治法则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%B7%B1%E6%80%9D%E5%89%8D%E7%AB%AF%E9%9D%A0%E4%BA%8B%E4%BB%B6%E6%A8%A1%E5%9E%8B%E9%9D%A0%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8F%8C%E8%BD%A8%E6%AD%A3%E4%BA%A4%E8%A7%A3%E8%80%A6"><span class="nav-number">7.4.4.</span> <span class="nav-text">4.
+核心深思：前端靠事件，模型靠上下文（双轨正交解耦）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94-%E5%86%99%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B7%A5%E5%85%B7%E6%97%B6%E7%9A%84%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="nav-number">7.5.</span> <span class="nav-text">五、 写自定义工具时的最佳实践</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%BB%88%E6%9E%81%E9%98%B2%E7%BA%BF%E5%B7%A5%E5%85%B7%E5%B0%9A%E6%9C%AA%E6%89%A7%E8%A1%8C%E5%B0%B1%E8%A2%AB%E4%B8%AD%E9%80%94%E4%B8%AD%E6%96%AD%E5%AF%B9%E6%A0%87-tau-%E7%9A%84-tool_history-%E4%B8%89%E9%98%B6%E6%AE%B5%E8%87%AA%E6%84%88%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-number">8.</span> <span class="nav-text">终极防线：工具尚未执行就被中途中断？——对标
 Tau 的 tool_history 三阶段自愈状态机</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%B4%E5%91%BD%E7%9A%84%E6%96%AD%E5%A4%B4%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8dangling-tool-call"><span class="nav-number">8.1.</span> <span class="nav-text">1.
 致命的“断头工具调用（Dangling Tool Call）”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%8E%B0%E5%AE%9E%E6%A1%88%E4%BE%8B%E5%89%96%E6%9E%90%E4%B8%80%E4%B8%AA%E6%96%AD%E5%A4%B4%E5%A6%82%E4%BD%95%E8%AE%A9%E4%BC%9A%E8%AF%9D%E5%BD%BB%E5%BA%95%E8%84%91%E6%AD%BB%E4%BA%A1"><span class="nav-number">8.1.1.</span> <span class="nav-text">现实案例剖析：一个“断头”如何让会话彻底脑死亡？</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%8E%A5%E4%B8%8B%E6%9D%A5%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88%E6%82%B2%E5%89%A7"><span class="nav-number">8.1.1.1.</span> <span class="nav-text">接下来会发生什么悲剧？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#tool_history.py-%E6%98%AF%E5%A6%82%E4%BD%95%E5%8C%96%E8%A7%A3%E8%BF%99%E5%9C%BA%E6%82%B2%E5%89%A7%E7%9A%84"><span class="nav-number">8.1.1.2.</span> <span class="nav-text">tool_history.py
 是如何化解这场悲剧的？</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%AE%80%E5%8D%95%E7%9A%84%E9%81%8D%E5%8E%86%E8%A1%A5%E9%BD%90%E6%90%9E%E4%B8%8D%E5%AE%9A"><span class="nav-number">8.2.</span> <span class="nav-text">2. 为什么简单的遍历补齐搞不定？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AF%B9%E6%A0%87-tau-%E7%9A%84%E4%B8%89%E9%98%B6%E6%AE%B5%E7%A1%AE%E5%AE%9A%E6%80%A7%E6%8B%93%E6%89%91%E8%87%AA%E6%84%88%E7%AE%97%E6%B3%95"><span class="nav-number">8.3.</span> <span class="nav-text">3. 对标 Tau
@@ -174,7 +177,18 @@ def）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href=
 1：宏观批处理调度（并发还是串行？）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%B4%E5%BA%A6-2%E5%8D%95%E5%B7%A5%E5%85%B7%E5%86%85%E9%83%A8%E6%89%A7%E8%A1%8C%E5%BC%82%E6%AD%A5%E5%8D%8F%E7%A8%8B%E8%BF%98%E6%98%AF%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="nav-number">8.7.2.</span> <span class="nav-text">2. 维度
 2：单工具内部执行（异步协程还是线程池？）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%80%8E%E4%B9%88%E5%88%A4%E6%96%AD%E5%B7%A5%E5%85%B7%E8%AF%A5%E5%86%99%E6%88%90%E5%BC%82%E6%AD%A5%E5%B7%A5%E5%85%B7async-def%E8%BF%98%E6%98%AF%E5%90%8C%E6%AD%A5%E5%B7%A5%E5%85%B7%E6%99%AE%E9%80%9A-def"><span class="nav-number">8.7.2.1.</span> <span class="nav-text">怎么判断工具该写成【异步工具（async def）】还是【同步工具（普通
 def）】？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%A4%E5%A5%97%E6%9C%BA%E5%88%B6%E4%BA%A4%E7%BB%87%E7%A2%B0%E6%92%9E%E5%BC%82%E6%AD%A5%E9%98%9F%E5%88%97%E4%B8%8E%E8%B7%A8%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8"><span class="nav-number">8.7.3.</span> <span class="nav-text">3.
-两套机制交织碰撞：异步队列与跨线程安全</span></a></li></ol></li></ol></li></ol></div>
+两套机制交织碰撞：异步队列与跨线程安全</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%B7%B1%E5%BA%A6%E8%BF%9B%E9%98%B6%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E4%B8%AD%E6%96%AD%E6%9C%BA%E5%88%B6%E4%B8%8E-steering-%E8%BD%AC%E5%90%91%E6%97%B6%E5%BA%8F%E5%93%B2%E5%AD%A6"><span class="nav-number">9.</span> <span class="nav-text">深度进阶：工具调用中断机制与
+Steering 转向时序哲学</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80-%E5%B7%A5%E5%85%B7%E4%B8%AD%E9%80%94%E4%B8%AD%E6%96%AD%E5%85%A8%E6%99%AF%E6%B5%81%E5%8A%A8%E4%B8%8E%E6%81%A2%E5%A4%8D%E5%A4%84%E7%90%86%E7%BB%93%E5%90%88%E5%AE%9E%E6%88%98%E6%97%A5%E5%BF%97"><span class="nav-number">9.1.</span> <span class="nav-text">一、
+工具中途中断全景流动与恢复处理（结合实战日志）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%AD%E6%96%AD%E4%BF%A1%E5%8F%B7%E7%9A%84%E5%85%A8%E6%99%AF%E6%B5%81%E5%8A%A8%E9%93%BE%E8%B7%AF%E4%BB%8E%E4%BA%BA%E7%B1%BB%E6%89%8B%E6%8C%87%E5%88%B0%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%BF%9B%E7%A8%8B%E6%A0%91%E5%BC%BA%E6%9D%80"><span class="nav-number">9.1.1.</span> <span class="nav-text">1.
+中断信号的全景流动链路：从人类手指到操作系统进程树强杀</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%A3%E5%AF%86%E6%AD%A3%E5%9C%A8%E8%B7%91%E7%9A%84%E5%B7%A5%E5%85%B7-vs-%E8%BF%98%E6%B2%A1%E8%B7%91%E7%9A%84%E5%B7%A5%E5%85%B7%E5%88%86%E5%88%AB%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86"><span class="nav-number">9.1.2.</span> <span class="nav-text">2.
+核心解密：正在跑的工具 vs 还没跑的工具，分别如何处理？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9C%9F%E5%AE%9E%E6%97%A5%E5%BF%97%E7%8E%B0%E5%9C%BA%E5%A4%8D%E7%9B%98%E4%BC%9A%E8%AF%9D-01a0d14f"><span class="nav-number">9.1.3.</span> <span class="nav-text">3. 真实日志现场复盘（会话
+01a0d14f）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%9A%E8%AF%9D%E6%81%A2%E5%A4%8D%E6%97%B6%E5%89%A9%E4%B8%8B%E7%9A%84%E5%B7%A5%E5%85%B7%E6%98%AF%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86%E4%B8%8E%E6%99%BA%E8%83%BD%E6%8E%A5%E7%BB%AD%E7%9A%84"><span class="nav-number">9.1.4.</span> <span class="nav-text">4.
+会话恢复时：剩下的工具是如何处理与智能接续的？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C-steering%E5%8D%B3%E6%97%B6%E8%BD%AC%E5%90%91%E7%9A%84%E6%97%B6%E5%BA%8F%E8%BE%B9%E7%95%8C%E6%9C%AC%E8%B4%A8%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%9C%A8%E6%95%B4%E8%BD%AE-turn-%E7%BB%93%E6%9D%9F%E5%90%8E%E6%8F%92%E5%85%A5"><span class="nav-number">9.2.</span> <span class="nav-text">二、
+Steering（即时转向）的时序边界本质：为什么必须在整轮 Turn
+结束后插入？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%87%B4%E5%91%BD%E5%9C%BA%E6%99%AF%E5%A6%82%E6%9E%9C%E6%9F%90%E4%B8%AA%E5%8D%95%E9%A1%B9%E5%B7%A5%E5%85%B7%E4%B8%80%E7%BB%93%E6%9D%9F%E5%B0%B1%E6%8F%92%E5%85%A5%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88"><span class="nav-number">9.2.1.</span> <span class="nav-text">1.
+致命场景：如果“某个单项工具一结束就插入”会发生什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%9C%A8%E6%95%B4%E8%BD%AE-turn-%E7%BB%93%E6%9D%9Fturn-boundary%E6%8F%92%E5%85%A5"><span class="nav-number">9.2.2.</span> <span class="nav-text">2.
+为什么必须在“整轮 Turn 结束（Turn Boundary）”插入？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9C%9F%E5%AE%9E%E6%97%A5%E5%BF%97%E5%AF%B9%E6%AF%94%E4%BC%9A%E8%AF%9D-01a0d0f5"><span class="nav-number">9.2.3.</span> <span class="nav-text">3. 真实日志对比（会话
+01a0d0f5）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%80%BB%E7%BB%93%E5%AF%B9%E6%AF%94"><span class="nav-number">9.2.4.</span> <span class="nav-text">总结对比</span></a></li></ol></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -189,7 +203,7 @@ def）】？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class=
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">213</span>
+          <span class="site-state-item-count">215</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -286,7 +300,7 @@ def）】？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class=
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-09-12 16:34:25" itemprop="dateModified" datetime="2026-09-12T16:34:25+08:00">2026-09-12</time>
+      <time title="修改时间：2026-09-25 08:57:07" itemprop="dateModified" datetime="2026-09-25T08:57:07+08:00">2026-09-25</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -620,7 +634,133 @@ ToolResultMessage，因此主循环的 while
 </ul>
 <h2 id="异常-消息编码前后对比">异常 → 消息：编码前后对比</h2>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">工具抛出的原始异常（except 之前）：       编码后的 ToolResultMessage（except 之后）：</span><br><span class="line">FileNotFoundError: [Errno 2] No such     &#123;</span><br><span class="line">  → 一路穿透管道                            role: &quot;toolResult&quot;,</span><br><span class="line">  → 打断 Agent Loop                         toolCallId: &quot;call_abc&quot;,</span><br><span class="line">  → 事件序列不完整，UI 卡死                  toolName: &quot;read&quot;,</span><br><span class="line">                                            content: [&#123;</span><br><span class="line">                                              type: &quot;text&quot;,</span><br><span class="line">                                              text: &quot;[Errno 2] No such file or directory&quot;</span><br><span class="line">                                            &#125;],</span><br><span class="line">                                            isError: True   ← 唯一标记</span><br><span class="line">                                          &#125;</span><br><span class="line">                                          → 追加到对话历史</span><br><span class="line">                                          → 下一轮发给模型</span><br><span class="line">                                          → 模型看到后自己决定怎么办</span><br></pre></td></tr></table></figure>
-<h2 id="写自定义工具时的最佳实践">写自定义工具时的最佳实践</h2>
+<h2 id="三-异常流动的全景拓扑图从底层报错到双轨流向与前端表现">三、
+异常流动的全景拓扑图：从底层报错到双轨流向与前端表现</h2>
+<p>在传统的单体或普通 Web 开发中，一段代码抛出 <code>Exception</code>
+会顺着调用栈向上穿透，如果没有 <code>try...catch</code>
+兜底，整个进程直接崩溃退出。 但在 ReAct
+智能体架构中，<strong>异常绝不是程序的灾难，异常是大模型获取反馈、进行自我修正的最宝贵数据！</strong></p>
+<p>因此，当一个工具调用发生意外时，异常会经历完整的 7
+层流转、蜕变与分流：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 1. 工具执行层 (Tools: bash, read, edit...)                             │</span><br><span class="line">│    抛出 Python 异常 (FileNotFoundError) 或 非零退出码 (exit_code != 0)    │</span><br><span class="line">└───────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                    │ 原始异常 / 失败对象</span><br><span class="line">                                    ▼</span><br><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 2. 装饰器门禁层 (@tool / ToolRegistry)                                 │</span><br><span class="line">│    【Never-Throw 不变式拦截】: 捕获一切 Exception ➔ 包装为结构化对象      │</span><br><span class="line">│    ToolResult(ok=False, error=&quot;...&quot;, data=None)                        │</span><br><span class="line">└───────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                    │ 标准 ToolResult(ok=False)</span><br><span class="line">                                    ▼</span><br><span class="line">┌────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 3. ReAct 微内核流水线 (loop.py: _execute_tools_turn)                    │</span><br><span class="line">│    - res.serialize() ➔ 提取错误字符串                                   │</span><br><span class="line">│    - is_err = not res.ok ➔ 标记 is_error=True                          │</span><br><span class="line">│    - 广播事件 1: yield ToolExecutionEnd(is_error=True, result=obs)     │</span><br><span class="line">│    - 广播事件 2: 生成 Message(role=&quot;tool&quot;, is_error=True) ➔ 写入内存    │</span><br><span class="line">└───────────────────┬───────────────────────────────┬────────────────────┘</span><br><span class="line">                    │                               │</span><br><span class="line">       强类型事件流  │                               │ Tool 消息追加</span><br><span class="line">                    ▼                               ▼</span><br><span class="line">┌──────────────────────────────────────┐  ┌──────────────────────────────┐</span><br><span class="line">│ 4. 表现层流向 (RPC ➔ TUI)            │  │ 5. 大脑层流向 (LLM 自愈闭环)  │</span><br><span class="line">│  - RpcServer 序列化为 JSON-RPC 发送   │  │  - Session 原子写盘 (.jsonl) │</span><br><span class="line">│  - tracer 记录 [TOOL_CALL_END] ERROR │  │  - 次轮 LLM 看到报错信息     │</span><br><span class="line">│  - TUI 变红底、打红叉 ✗、显示 (失败)  │  │  - 模型反思并自我修正重试    │</span><br><span class="line">└──────────────────────────────────────┘  └──────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h3 id="七层详细流动过程拆解">七层详细流动过程拆解</h3>
+<ol type="1">
+<li><strong>第 1 层：工具层暴雷</strong>
+<ul>
+<li><strong>参数畸形</strong>：大模型生成了非法的入参（如
+<code>read</code> 漏传 <code>path</code>），Pydantic 入口抛出
+<code>ValidationError</code>；</li>
+<li><strong>系统级硬异常</strong>：目标文件不存在抛出
+<code>FileNotFoundError</code>，或权限拒绝抛出
+<code>PermissionError</code>；</li>
+<li><strong>外部进程失败</strong>：<code>bash</code>
+执行命令由于命令不存在或环境不合规，返回非零退出码（如 exit code 1 或
+255）。</li>
+</ul></li>
+<li><strong>第 2 层：装饰器拦截（Never-Throw
+保证：把“灾难”变成“数据”）</strong>
+<ul>
+<li><code>Tool.execute()</code>
+将整个工具执行包裹在安全沙箱中，<strong>绝不上抛任何未捕获异常</strong>；</li>
+<li>任何硬异常均被转化为统一数据载体：<code>ToolResult(ok=False, error="...")</code>。</li>
+</ul></li>
+<li><strong>第 3 层：微内核加工（状态判定与事件解耦）</strong>
+<ul>
+<li><code>loop.py</code> 接过 <code>ToolResult</code>：
+<ul>
+<li>计算 <code>is_err = not res.ok</code>（因为
+<code>ok=False</code>，所以 <code>is_err=True</code>）；</li>
+<li>提取 <code>obs = res.serialize()</code>（提取出详细报错文本）；</li>
+<li>派发 <code>ToolExecutionEnd(is_error=True, result=obs)</code>
+事件通知宿主与终端；</li>
+<li>构建
+<code>Message(role="tool", content=obs, metadata=&#123;"tool_call_id": call.id, "is_error": True&#125;)</code>。</li>
+</ul></li>
+</ul></li>
+<li><strong>第 4 层：会话持久化（原子落盘）</strong>
+<ul>
+<li>外层 <code>Agent.prompt_stream</code> 捕捉到
+<code>MessageEnd</code>，将带有 <code>is_error: True</code> 的 tool
+消息原子写盘至 <code>sessions/.../&lt;id&gt;.jsonl</code>；</li>
+<li>保证会话转录本严格遵守<strong>双向配对不变式</strong>（每一个
+tool_call 都有对应的 tool 回复，哪怕它是报错）。</li>
+</ul></li>
+<li><strong>第 5 层：可观察性与日志记录（时序存档）</strong>
+<ul>
+<li><code>tracer.py</code> 在 <code>.debug.log</code> 中记录
+<code>[TOOL_CALL_END] tool=bash status=ERROR duration=...ms</code>；</li>
+<li>在 <code>.events.jsonl</code> 中如实写入
+<code>&#123;"type": "tool_execution_end", "isError": true, "result": "..."&#125;</code>。</li>
+</ul></li>
+<li><strong>第 6 层：TUI 终端渲染（红叉视觉反馈）</strong>
+<ul>
+<li>前端接收到 <code>tool_execution_end</code> 事件：
+<ul>
+<li>终止正在旋转的 Braille 转圈动效；</li>
+<li>依据权威字段 <code>if (event.isError)</code> 立即渲染亮红色的
+<strong><code>✗</code> 与 <code>(失败)</code></strong>；</li>
+<li>卡片背景切换为警告底色
+<code>toolErrorBg</code>，向人类开发者如实警示。</li>
+</ul></li>
+</ul></li>
+<li><strong>第 7 层：大模型自我修正闭环（ReAct 的灵魂）</strong>
+<ul>
+<li>内核将失败的 <code>tool_msg</code> 喂入次轮 ReAct 循环；</li>
+<li>大模型在上下文里看到了上一步的详细报错，触发自我反思（Reasoning），自动修改参数重试或改变解决策略。</li>
+</ul></li>
+</ol>
+<hr>
+<h2 id="四-避坑陷阱为什么工具言行不一会导致前端画绿勾真实事故复盘">四、
+避坑陷阱：为什么工具“言行不一”会导致前端画绿勾？（真实事故复盘）</h2>
+<p>在实际工程落地中，我们曾踩过一个极具教育意义的深坑：<strong>工具明明执行失败了，终端上却赫然画出了一个成功的绿色对勾
+<code>✓</code>！</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">事故现场：</span><br><span class="line">✓ bash (command=find src -name &quot;*.py&quot; | head -100) (0.0s)</span><br><span class="line">Command failed with exit code 255: ...</span><br></pre></td></tr></table></figure>
+<h3 id="致命的隐式假成功">1. 致命的隐式假成功</h3>
+<p>当时 <code>bash.py</code> 内部写下了这样一段代码： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> exit_code != <span class="number">0</span>:</span><br><span class="line">    <span class="comment"># 开发者直觉：命令挂了，我返回一段说明失败的文本</span></span><br><span class="line">    <span class="keyword">return</span> <span class="string">f&quot;Command failed with exit code <span class="subst">&#123;exit_code&#125;</span>:\n<span class="subst">&#123;output&#125;</span>&quot;</span></span><br></pre></td></tr></table></figure>
+开发者认为：“我都返回了 <code>Command failed</code>
+了，这显然是报错了”。</p>
+<p>但框架层（<code>@tool</code>）的判定规则是极度严谨的： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    result = <span class="keyword">await</span> func(...)</span><br><span class="line"><span class="keyword">except</span> Exception <span class="keyword">as</span> exc:</span><br><span class="line">    <span class="keyword">return</span> ToolResult(ok=<span class="literal">False</span>, error=<span class="built_in">str</span>(exc))</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只要你的 Python 函数平平安安 return 了一个普通字符串，没有抛出 Exception：</span></span><br><span class="line"><span class="comment"># 框架一律判定为：执行成功！</span></span><br><span class="line"><span class="keyword">return</span> ToolResult(ok=<span class="literal">True</span>, data=result)</span><br></pre></td></tr></table></figure>
+紧接着，调度微内核将 <code>res.ok</code> 转成了事件字段：
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">is_err = <span class="keyword">not</span> res.ok  <span class="comment"># 因为 ok=True，所以 is_err = False！</span></span><br><span class="line"><span class="keyword">yield</span> ToolExecutionEnd(is_error=is_err, ...)</span><br></pre></td></tr></table></figure></p>
+<h3 id="前端是无辜且严谨的">2. 前端是“无辜且严谨”的</h3>
+<p>前端 TUI 组件的渲染规则遵循严格的协议解耦： <figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (<span class="variable language_">this</span>.<span class="property">isError</span>) &#123;</span><br><span class="line">    icon = theme.<span class="title function_">fg</span>(<span class="string">&quot;error&quot;</span>, <span class="string">&quot;✗&quot;</span>); <span class="comment">// 红叉</span></span><br><span class="line">&#125; <span class="keyword">else</span> &#123;</span><br><span class="line">    icon = theme.<span class="title function_">fg</span>(<span class="string">&quot;success&quot;</span>, <span class="string">&quot;✓&quot;</span>); <span class="comment">// 绿勾</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+前端<strong>绝不能用正则去嗅探正文字符串</strong>（比如去搜里面有没有
+<code>"failed"</code> 或 <code>"error"</code>
+单词，因为某些正常命令的输出文本里完全可能含有 <code>"error"</code>
+单词）。前端只认权威的 <code>isError</code> 布尔值。既然后端给出了
+<code>isError: false</code>，前端就必须老老实实画上绿勾。</p>
+<h3 id="根治法则">3. 根治法则</h3>
+<p><strong>在工具实现中，任何业务失败或非零退出码，绝不能只返回普通错误字符串，必须显式返回
+<code>ToolResult(ok=False, error=msg)</code></strong>，保持类型系统判定与业务内容的高度统一，让绿勾准确蜕变为红叉！</p>
+<h3 id="核心深思前端靠事件模型靠上下文双轨正交解耦">4.
+核心深思：前端靠事件，模型靠上下文（双轨正交解耦）</h3>
+<blockquote>
+<p><strong>思考题</strong>：前端是依靠 <code>ToolExecutionEnd</code>
+这个事件，而自适应纠错则是把报错信息存入 <code>messages</code>
+里面对吗？</p>
+<p><strong>回答：完全正确！这是 Agent Harness
+架构中至关重要的关注点分离（Separation of Concerns）：</strong></p>
+</blockquote>
+<ul>
+<li><strong><code>ToolExecutionEnd</code> 是“给人类看的”</strong>：负责
+TUI
+终端界面的视觉反馈。前端是一个纯粹事件驱动的状态机，它不关心也不应该去解析几十万
+Token 的庞大历史树，只认 <code>ToolExecutionEnd</code> 里的
+<code>isError</code> 布尔值，以毫秒级响应决定画绿勾 <code>✓</code>
+还是红叉 <code>✗</code>，避免遍历消息历史带来的卡顿与闪烁；</li>
+<li><strong><code>messages</code> 里的 Tool
+消息是“给大模型看的”</strong>：负责 ReAct
+循环的推理闭环。大模型看不到屏幕，它反思与自我纠偏的唯一依据，就是下一轮发给它的
+<code>messages</code> 列表中包含的
+<code>role: "tool", content: "报错详情...", is_error: True</code>。</li>
+</ul>
+<p>在微内核 <code>loop.py</code>
+中，工具执行完毕后会<strong>同时向左（发射事件给人类）和向右（追加消息给模型）一分为二</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 向左走：通过事件流发射给人类与 TUI (纯表现层)</span></span><br><span class="line"><span class="keyword">yield</span> ToolExecutionEnd(tool_call_id=call.<span class="built_in">id</span>, tool_name=call.name, result=obs, is_error=is_err)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 向右走：封装成消息追加进 messages 供给下一轮大模型 (纯推理层)</span></span><br><span class="line"><span class="keyword">yield</span> MessageStart(tool_msg)</span><br><span class="line"><span class="keyword">yield</span> MessageEnd(tool_msg)</span><br></pre></td></tr></table></figure>
+<p>这使得人类交互体验（UX）与大模型认知流（Cognitive
+Loop）彻底正交解耦、互不干扰。</p>
+<hr>
+<h2 id="五-写自定义工具时的最佳实践">五、 写自定义工具时的最佳实践</h2>
 <p>借鉴 Bash 工具的写法，自定义工具的 execute 应该长这样：</p>
 <p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">execute_custom_tool</span>(<span class="params">params: MyArgs</span>) -&gt; ToolResult:</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        <span class="comment"># 1. 正常业务逻辑</span></span><br><span class="line">        result_data = <span class="keyword">await</span> do_some_io(params)</span><br><span class="line">        <span class="keyword">return</span> ToolResult(ok=<span class="literal">True</span>, data=result_data)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">except</span> KnownBusinessErrorA <span class="keyword">as</span> err:</span><br><span class="line">        <span class="comment"># 2. 主动识别错误 A：给出具体的线索与修复建议</span></span><br><span class="line">        <span class="keyword">return</span> ToolResult(</span><br><span class="line">            ok=<span class="literal">False</span>,</span><br><span class="line">            error=<span class="string">f&quot;Resource &#x27;<span class="subst">&#123;params.<span class="built_in">id</span>&#125;</span>&#x27; not found. Available IDs are: <span class="subst">&#123;get_available_ids()&#125;</span>&quot;</span></span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    <span class="keyword">except</span> KnownBusinessErrorB <span class="keyword">as</span> err:</span><br><span class="line">        <span class="comment"># 3. 主动识别错误 B：给出范围限制</span></span><br><span class="line">        <span class="keyword">return</span> ToolResult(</span><br><span class="line">            ok=<span class="literal">False</span>,</span><br><span class="line">            error=<span class="string">f&quot;Timeout after <span class="subst">&#123;params.timeout&#125;</span>s. Try increasing timeout or splitting query.&quot;</span></span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    <span class="keyword">except</span> Exception <span class="keyword">as</span> err:</span><br><span class="line">        <span class="comment"># 4. 未知异常：尽量带上原始异常细节，交给框架</span></span><br><span class="line">        <span class="keyword">return</span> ToolResult(ok=<span class="literal">False</span>, error=<span class="string">f&quot;Unexpected failure: <span class="subst">&#123;<span class="built_in">type</span>(err).__name__&#125;</span>: <span class="subst">&#123;err&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure></p>
 <hr>
@@ -1135,6 +1275,198 @@ UI 动画瞬间冻结！</td>
 都能通过 <code>threading.get_ident() == loop_thread_id</code>
 自动识别，丝滑抹平线程边界，保证事件安全、保序地呈现在用户眼前！</li>
 </ul>
+<hr>
+<h1 id="深度进阶工具调用中断机制与-steering-转向时序哲学">深度进阶：工具调用中断机制与
+Steering 转向时序哲学</h1>
+<p>在掌握了七阶段执行流水线与转录本自愈后，我们必须面对真实交互环境中最考验架构内功的两大“深水区”场景：
+1.
+<strong>中途中断（Interrupt）</strong>：如果一个工具跑到一半被用户强行喊停（按
+Esc），剩余没跑的工具怎么办？恢复对话时大模型如何自愈接续？ 2.
+<strong>即时转向（Steering）</strong>：如果用户在工具执行中途打字插话，插入时机到底应该在“单项工具结束后”还是“整轮
+Turn 结束后”？</p>
+<hr>
+<h2 id="一-工具中途中断全景流动与恢复处理结合实战日志">一、
+工具中途中断全景流动与恢复处理（结合实战日志）</h2>
+<h3 id="中断信号的全景流动链路从人类手指到操作系统进程树强杀">1.
+中断信号的全景流动链路：从人类手指到操作系统进程树强杀</h3>
+<p>当你按下 <code>Escape</code>（或 Ctrl+C，或通过 API 调用
+<code>abort()</code>）的瞬间，信号会在微秒级内沿着以下链路向下传递并瞬时斩断：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">1. 人类操作: 终端按下 Escape</span><br><span class="line">     │</span><br><span class="line">     ▼</span><br><span class="line">2. 前端 TUI (interactive-mode.ts):</span><br><span class="line">   - 发起 JSON-RPC: &#123;&quot;method&quot;: &quot;abort&quot;&#125;</span><br><span class="line">   - 立即清理流式助手组件 (chatContainer.removeChild)</span><br><span class="line">   - 撤回待发消息回输入框</span><br><span class="line">     │</span><br><span class="line">     ▼</span><br><span class="line">3. 后端网关 (rpc_server.py) ➔ Agent 门面 (agent.py):</span><br><span class="line">   - 设置 self._aborted = True</span><br><span class="line">   - 触发取消令牌: self._current_signal.cancel()</span><br><span class="line">     │</span><br><span class="line">     ▼ 广播给所有注册了回调的子系统</span><br><span class="line">4. 正在执行的工具进程 (bash.py / tools):</span><br><span class="line">   - signal.add_callback 触发!</span><br><span class="line">   - 1ms 内调用操作系统原生 taskkill /F /T 杀死完整子进程树!</span><br><span class="line">     │</span><br><span class="line">     ▼ 正在等待的 await proc.wait() 瞬间解冻并退出</span><br><span class="line">5. 微内核工具车间 (_execute_tools_turn):</span><br><span class="line">   - 捕获到 signal.is_cancelled()</span><br><span class="line">   - 【核心操作】: 将当前中断的和剩下没跑的工具，全部填入 &quot;Tool call interrupted by user&quot;</span><br><span class="line">     │</span><br><span class="line">     ▼</span><br><span class="line">6. 状态闭环:</span><br><span class="line">   - 补齐发射所有配对的 Tool 消息并原子落盘至 .jsonl</span><br><span class="line">   - 发射 AgentEnd(stop_reason=&quot;cancelled&quot;) 优雅停机</span><br></pre></td></tr></table></figure>
+<h3 id="核心解密正在跑的工具-vs-还没跑的工具分别如何处理">2.
+核心解密：正在跑的工具 vs 还没跑的工具，分别如何处理？</h3>
+<p>假设大模型在单轮中并发发起了 3 个工具工单： - <code>call_01</code>:
+<code>read("file1.py")</code>（耗时短，已完成） - <code>call_02</code>:
+<code>bash("npm test")</code>（正在后台执行，耗时长） -
+<code>call_03</code>:
+<code>read("file2.py")</code>（排在队尾，尚未开始执行）</p>
+<p>此时用户按下
+<code>Escape</code>。如果系统处理不当直接粗暴掐死，磁盘里就会留下残缺的
+<code>call_02</code> 和 <code>call_03</code>，导致下一次发消息时大模型
+API 报 400 死锁。</p>
+<p>微内核（<code>src/my_agent_core/loop.py</code>）的处理策略如下：</p>
+<table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">工具对象</th>
+<th style="text-align: left;">案发时状态</th>
+<th style="text-align: left;">系统处理方案</th>
+<th style="text-align: left;">写入会话历史的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>call_01</code></strong></td>
+<td style="text-align: left;"><strong>已经跑完</strong></td>
+<td style="text-align: left;">保留胜利果实，结果不受中断影响</td>
+<td style="text-align: left;">保留其读取到的真实内容（<code>is_error=False</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>call_02</code></strong></td>
+<td style="text-align: left;"><strong>正在运行被打断</strong></td>
+<td style="text-align: left;">1ms 内 <code>taskkill</code>
+杀掉后台进程树，释放资源</td>
+<td style="text-align: left;">写入
+<code>Tool call interrupted by user</code>（<code>is_error=True</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>call_03</code></strong></td>
+<td style="text-align: left;"><strong>排队中尚未开始</strong></td>
+<td style="text-align: left;">发现信号已取消，<strong>直接跳过物理执行</strong></td>
+<td style="text-align: left;">同样补充写入
+<code>Tool call interrupted by user</code>（<code>is_error=True</code>）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>关键原则</strong>：为什么未执行的 <code>call_03</code>
+也必须写一条结果？<br>
+因为大模型的 API 规则是绝对铁律：<strong>只要 Assistant 的
+<code>tool_calls</code> 里出现了 <code>call_03</code>，后面就必须有一条
+<code>role="tool"</code> 带上匹配的
+<code>call_03</code>。哪怕写的是“被用户中断”，也绝不能缺席！</strong></p>
+</blockquote>
+<h3 id="真实日志现场复盘会话-01a0d14f">3. 真实日志现场复盘（会话
+<code>01a0d14f</code>）</h3>
+<p>在真实日志 <code>01a0d14f</code> 中，大模型在第 1 阶段第 3
+轮同时发起了两个读文件工具： - <code>call_00</code>:
+<code>read(path="PROGRESS.md")</code> - <code>call_01</code>:
+<code>read(path="src/my_agent_core/loop.py")</code></p>
+<p>用户在此刻按下 Escape 中断。查看当时的事件流
+<code>01a0d14f.events.jsonl</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">35: type=turn_start</span><br><span class="line">36: type=message_start role=assistant</span><br><span class="line">37: type=message_end   role=assistant (发起了 call_00 和 call_01)</span><br><span class="line"></span><br><span class="line">═══════════════════════【中断收割与虚构补齐】═══════════════════════</span><br><span class="line">38: type=message_start role=tool  (call_00)</span><br><span class="line">39: type=message_end   role=tool  content=&quot;Tool call interrupted by user&quot;</span><br><span class="line">40: type=message_start role=tool  (call_01)</span><br><span class="line">41: type=message_end   role=tool  content=&quot;Tool call interrupted by user&quot;</span><br><span class="line">══════════════════════════════════════════════════════════════════</span><br><span class="line"></span><br><span class="line">42: type=turn_end</span><br><span class="line">43: type=agent_end     stop_reason=&quot;cancelled&quot;</span><br></pre></td></tr></table></figure>
+<p>再看磁盘持久化文件 <code>01a0d14f.jsonl</code>： <figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;role&quot;</span><span class="punctuation">:</span> <span class="string">&quot;assistant&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;tool_calls&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="punctuation">&#123;</span><span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_00&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;read&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span> <span class="punctuation">&#123;</span><span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_01&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;read&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">]</span><span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;role&quot;</span><span class="punctuation">:</span> <span class="string">&quot;tool&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;content&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Tool call interrupted by user&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;metadata&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="attr">&quot;tool_call_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_00&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;is_error&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">&#125;</span><span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;role&quot;</span><span class="punctuation">:</span> <span class="string">&quot;tool&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;content&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Tool call interrupted by user&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;metadata&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span><span class="attr">&quot;tool_call_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_01&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;is_error&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">&#125;</span><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+两个工具无论执行到了哪一步，都被微内核以最合规的姿态“平滑着陆”，整齐划一地合成了配对结果并写入磁盘，会话树完好无损。</p>
+<h3 id="会话恢复时剩下的工具是如何处理与智能接续的">4.
+会话恢复时：剩下的工具是如何处理与智能接续的？</h3>
+<p>任务被打断后终端回到等待输入状态。过了几分钟，用户在终端输入新指令（例如说
+<code>"继续刚才的读取"</code> 或单纯说 <code>"你好"</code>）。</p>
+<p>系统在恢复时，经历了 <strong>“转录本自愈防护 ➔ 大模型心智理解 ➔
+智能接续”</strong> 三个阶段：</p>
+<ol type="1">
+<li><strong>第一道安全网：转录本自愈状态机
+(<code>tool_history.py</code>)</strong><br>
+若发生电脑断电或进程强杀等极端意外，导致上面的补齐逻辑没跑完，磁盘里留下断头
+ToolCall；下一次会话启动时，<code>repair_tool_history</code>
+状态机会先在内存中自动补齐 <code>Tool call interrupted by user</code>
+替身，确保发往大模型网关的请求绝不报 400！</li>
+<li><strong>第二道自愈：大模型的心智认知</strong><br>
+在恢复后的新一轮中，大模型在上下文里看到了完整的因果链条：
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[上一轮 Assistant]: 我决定调用 call_01 (读 file1), call_02 (跑测试), call_03 (读 file2)</span><br><span class="line">[上一轮 Tool 01]: file1 的代码内容 (成功)</span><br><span class="line">[上一轮 Tool 02]: Tool call interrupted by user (被用户中断)</span><br><span class="line">[上一轮 Tool 03]: Tool call interrupted by user (被用户中断)</span><br><span class="line">─────────────────────────────────────────────────────────────────</span><br><span class="line">[用户最新输入]: &quot;继续&quot; (或者提了别的新问题)</span><br></pre></td></tr></table></figure> 大模型具有上下文推理能力：
+<ul>
+<li><strong>如果用户说“继续”</strong>：模型看懂了“<code>call_01</code>
+已经拿到数据，但 <code>call_02</code> 和 <code>call_03</code>
+上次被人类喊停”，于是<strong>自动重新派发 <code>call_02</code> 和
+<code>call_03</code></strong>，不会傻傻去重跑已经成功的
+<code>call_01</code>；</li>
+<li><strong>如果用户问了新问题（例如“你好”）</strong>：模型理解“上一轮已被取消，现在开启新话题”，顺畅承接对话，绝不精神分裂。</li>
+</ul></li>
+</ol>
+<hr>
+<h2 id="二-steering即时转向的时序边界本质为什么必须在整轮-turn-结束后插入">二、
+Steering（即时转向）的时序边界本质：为什么必须在整轮 Turn
+结束后插入？</h2>
+<h3 id="致命场景如果某个单项工具一结束就插入会发生什么">1.
+致命场景：如果“某个单项工具一结束就插入”会发生什么？</h3>
+<p>现代大模型支持并发工具调用（Parallel Tool
+Calling）。假设模型单轮发起了 3 个工具： - <code>call_01</code>:
+<code>read("file1.py")</code>（耗时 5ms） - <code>call_02</code>:
+<code>read("file2.py")</code>（耗时 10ms） - <code>call_03</code>:
+<code>bash("npm test")</code>（耗时 200ms）</p>
+<p>如果按照直觉“某个工具一结束就插入用户转向消息”： -
+<code>call_01</code> 跑完（5ms），系统发现用户打入了转向指令
+<code>"不要跑测试了，换个写法"</code>，立刻插进对话历史； - 此时
+<code>call_02</code> 和 <code>call_03</code> 还在后头陆续完成返回。</p>
+<p>发往大模型 API 的历史记录变成了这种<strong>畸形序列</strong>：
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">1. [Assistant]: 发起了 3 个工具调用 [call_01, call_02, call_03]</span><br><span class="line">2. [Tool 消息]: call_01 的结果</span><br><span class="line">3. [User 消息]: &quot;不要跑测试了，换个写法&quot;  &lt;─── 💥 灾难发生了！插在了工具结果中间！</span><br><span class="line">4. [Tool 消息]: call_02 的结果</span><br><span class="line">5. [Tool 消息]: call_03 的结果</span><br></pre></td></tr></table></figure></p>
+<p><strong>后果是毁灭性的</strong>：各大模型网关（OpenAI、Anthropic、DeepSeek）会<strong>直接抛出
+HTTP 400 校验死锁</strong>： &gt; ❌ <strong>API 报错原文</strong>：
+&gt; <em>“Invalid message sequence: Messages with role ‘tool’ must be a
+response to a preceding message with ‘tool_calls’. Found ‘user’ message
+in between.”</em></p>
+<p>会话当场报废。</p>
+<h3 id="为什么必须在整轮-turn-结束turn-boundary插入">2.
+为什么必须在“整轮 Turn 结束（Turn Boundary）”插入？</h3>
+<p>微内核 <code>src/my_agent_core/loop.py</code> 严格遵循了 <strong>Turn
+边界契约</strong>： 1.
+<strong>模型推理</strong>：大模型吐出本轮要调用的所有
+<code>tool_calls</code>； 2.
+<strong>工具车间批处理</strong>：<code>_execute_tools_turn</code>
+并发把这批工具全部执行完毕； 3.
+<strong>配对落盘</strong>：把每一个工具结果按顺序封装为
+<code>role: "tool"</code> 消息追加进上下文； 4. <strong>发射
+<code>turn_end</code></strong>：宣告本轮所有工具事实已闭环形成稳态！</p>
+<p><strong>只有在此时，才是唯一的安全插入窗口（Safe
+Point）！</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ── 1. 执行整轮工具批处理（必须等它全部跑完）</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> ev <span class="keyword">in</span> _execute_tools_turn(tool_calls=tool_calls, ...):</span><br><span class="line">    <span class="keyword">yield</span> ev</span><br><span class="line"></span><br><span class="line"><span class="comment"># ── 2. 本轮工具全部结束，发射 Turn 结束事件</span></span><br><span class="line"><span class="keyword">yield</span> TurnEnd()</span><br><span class="line"></span><br><span class="line"><span class="comment"># ── 3. 此时才安全检查 Steering 队列并提取！</span></span><br><span class="line"><span class="keyword">if</span> message_queue.has_steering():</span><br><span class="line">    pending_messages = message_queue.get_steering_messages()</span><br><span class="line">    <span class="comment"># 带着这批转向指令，安全进入下一轮 Turn 的大模型推理！</span></span><br></pre></td></tr></table></figure>
+<p>此时大模型在下一轮看到的历史记录是<strong>完美合法</strong>的：
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">1. [Assistant]: 发起了 3 个工具调用 [call_01, call_02, call_03]</span><br><span class="line">2. [Tool 消息]: call_01 的结果</span><br><span class="line">3. [Tool 消息]: call_02 的结果</span><br><span class="line">4. [Tool 消息]: call_03 的结果</span><br><span class="line">────────────────────────────【一整轮 Turn 结束的合法边界】</span><br><span class="line">5. [User 消息]: &quot;不要跑测试了，换个写法&quot;  &lt;─── 稳稳当当插在最后！</span><br></pre></td></tr></table></figure></p>
+<h3 id="真实日志对比会话-01a0d0f5">3. 真实日志对比（会话
+<code>01a0d0f5</code>）</h3>
+<p>在会话日志 <code>01a0d0f5.events.jsonl</code> 中，真实记录了【有
+Steering】与【无 Steering】的事件差异：</p>
+<ul>
+<li><strong>【有 Steering 时】</strong>： <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">14: type=turn_end                            &lt;--- 第 1 轮结束</span><br><span class="line">15: type=message_start role=user content=&quot;暂停一下&quot;   &lt;--- 紧随 turn_end 插入！</span><br><span class="line">16: type=message_end   role=user content=&quot;暂停一下&quot;</span><br><span class="line">17: type=turn_start    iteration=2           &lt;--- 第 2 轮带转向启动</span><br><span class="line">18: type=message_start role=assistant</span><br><span class="line">19: type=message_end   role=assistant content=&quot;好的，已暂停 ⏸ ...&quot;</span><br></pre></td></tr></table></figure></li>
+<li><strong>【无 Steering 时】</strong>： <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">36: type=turn_end                            &lt;--- 第 1 轮结束</span><br><span class="line">37: type=turn_start    iteration=2           &lt;--- 无 user 消息，直接开第 2 轮！</span><br><span class="line">38: type=message_start role=assistant (模型自主决定继续发起新的工具调用)</span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="总结对比">总结对比</h3>
+<table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">机制</th>
+<th style="text-align: left;">触发条件</th>
+<th style="text-align: left;">插入时机</th>
+<th style="text-align: left;">核心防护手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>中断 (Interrupt)</strong></td>
+<td style="text-align: left;">用户按 Esc / Ctrl+C / 调用 abort</td>
+<td style="text-align: left;">任何时刻瞬时掐断</td>
+<td style="text-align: left;">1ms taskkill 杀进程树 + 虚构合成
+<code>Tool call interrupted by user</code> 闭合所有未完工单</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>转向 (Steering)</strong></td>
+<td style="text-align: left;">运行态用户打字敲回车</td>
+<td style="text-align: left;">严格等整轮 Turn 结束（Turn Boundary）</td>
+<td style="text-align: left;">待发区缓冲（Pending Dock） + Turn
+边界插入，杜绝破坏并发工具调用序列</td>
+</tr>
+</tbody>
+</table>
 
     </div>
 
@@ -1169,13 +1501,13 @@ UI 动画瞬间冻结！</td>
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="prev" title="my-pi-agent--架构设计">
-                  <i class="fa fa-angle-left"></i> my-pi-agent--架构设计
+                <a href="/2026/07/29/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB%E2%80%94%E2%80%94KVCOMM/" rel="prev" title="论文阅读——KVCOMM">
+                  <i class="fa fa-angle-left"></i> 论文阅读——KVCOMM
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--agent%E7%B1%BB%E4%B8%8Ehook%E7%B3%BB%E7%BB%9F/" rel="next" title="my-pi-agent--agent类与hook系统">
-                  my-pi-agent--agent类与hook系统 <i class="fa fa-angle-right"></i>
+                <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="next" title="my-pi-agent--架构设计">
+                  my-pi-agent--架构设计 <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>

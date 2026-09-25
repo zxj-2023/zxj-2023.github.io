@@ -155,7 +155,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">213</span>
+          <span class="site-state-item-count">215</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -206,6 +206,481 @@
     </div>
 
     <div class="main-inner index posts-expand">
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/05/28/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/kvcache/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/kvcache/" class="post-title-link" itemprop="url">kvcache</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-05-28 00:00:00 / 修改时间：13:15:41" itemprop="dateCreated datePublished" datetime="2026-05-28T00:00:00+08:00">2026-05-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/" itemprop="url" rel="index"><span itemprop="name">大模型算法</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1 id="简单回顾attention流程">简单回顾attention流程</h1>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">【输入向量 X】(来自上一层或Embedding)</span><br><span class="line">       │</span><br><span class="line">       ├─── 步骤①：解耦分裂 ───&gt; 动态乘以 Wq, Wk, Wv 权重，生成 Q, K, V 矩阵</span><br><span class="line">       │                          (此时 V 矩阵诞生了，和 FFN 还毫无关系)</span><br><span class="line">       │</span><br><span class="line">       ├─── 步骤②：注意力对齐 ─&gt; 计算 Q 乘以 K 的转置 (Q·K^T)，得到亲疏得分矩阵</span><br><span class="line">       │                          </span><br><span class="line">       ├─── 步骤③：归一化 ─────&gt; 经过 Softmax 激活，把得分变成加起来等于 1 的权重</span><br><span class="line">       │                          </span><br><span class="line">       ├─── 步骤④：财富提取 ─────&gt; 用 Softmax 的权重去乘以 V 矩阵 (Softmax·V)</span><br><span class="line">       │                          </span><br><span class="line">       ▼</span><br><span class="line">【Attention 层的最终输出】 ───&gt; 这时，一次完整的 Attention 计算宣告结束！</span><br></pre></td></tr></table></figure>
+<h1 id="qkv矩阵的含义是怎样的">qkv矩阵的含义是怎样的</h1>
+<p>我觉得可以从他们本身的名字入手</p>
+<h2 id="q-query---查询">1. Q (Query - 查询)</h2>
+<ul>
+<li><strong>含义</strong>：当前词“试图去关注（或询问）其他词”的向量表示。</li>
+<li><strong>角色</strong>：它是主动方。在 Self-Attention
+中，每个词都会轮流作为 <span class="math inline"><em>Q</em></span>，去询问句子里的所有词（包括它自己）：“你们谁和我有关系？关系有多大？”</li>
+</ul>
+<h2 id="k-key---键">2. K (Key - 键)</h2>
+<ul>
+<li><strong>含义</strong>：当前词“被其他词关注时的特征（或身份标签）”的向量表示。</li>
+<li><strong>角色</strong>：它是被动方。它存在的意义就是和 <span class="math inline"><em>Q</em></span> 做点积（Dot
+Product），来计算两个词之间的相关性或相似度。</li>
+</ul>
+<h2 id="v-value---值">3. V (Value - 值)</h2>
+<ul>
+<li><strong>含义</strong>：当前词“本身所包含的、最核心的内容信息”。</li>
+<li><strong>角色</strong>：一旦 <span class="math inline"><em>Q</em></span> 和 <span class="math inline"><em>K</em></span>
+算出了注意力权重（即谁和谁更相关），这些权重就会乘到对应的 <span class="math inline"><em>V</em></span> 上。最终把这些加权后的 <span class="math inline"><em>V</em></span>
+累加起来，就得到了该词融合了上下文信息后的新表示。</li>
+</ul>
+<p>我的理解：</p>
+<p>q可以理解成新词关注历史字符的向量，也就是query，k则是历史字符被关注时的向量，两者相乘可以获得关联度</p>
+<p>v可以代表每一个词在进入这一层时，通过与权重矩阵相乘，提取出了它最核心的、未经污染的<strong>语义特征</strong>（比如“苹果”包含了：水果、甜的、红的、科技公司、iPhone
+等属性）。这个 <strong>V</strong> 就是这个词的“属性本体”。</p>
+<h1 id="kvcache是什么">kvcache是什么</h1>
+<p>在多次对话的过程中，前面的历史字完全没变，它们算出来的 <span class="math inline"><em>K</em></span>（身份标签）和 <span class="math inline"><em>V</em></span>（词本身的属性）也就是固定不变的。那<strong>算过一次之后，直接把它们存在内存（显存）里，后面就可以直接拿来用</strong>，因此降低了计算量，提高了响应的速度</p>
+<h1 id="那为什么不存q矩阵呢">那为什么不存q矩阵呢</h1>
+<p>这个问题的关键还是要理解qkv矩阵的含义和kvcache的流程</p>
+<p>q矩阵代表着<strong>最新字符</strong>对于历史字符关注的向量，而新字符是不对吐出来实时变化的，所以存储q矩阵没有意义</p>
+<p>而这里要区分一下大模型生成的两个阶段：</p>
+<h2 id="阶段一prefill预填充阶段-读懂你的-prompt">阶段一：Prefill（预填充阶段
+—— 读懂你的 Prompt）</h2>
+<p>当你把一句话（比如“请问什么是Attention”）发给模型时，模型会<strong>一次性</strong>把这几个字全部输入进去。</p>
+<ul>
+<li>这个时候，所有词都要互相看。所以<strong>每个词的 <span class="math inline"><em>Q</em>、<em>K</em>、<em>V</em></span>
+全都要计算</strong>，以此来捕捉整个句子的上下文语义。</li>
+<li>计算完后，模型会把这些历史词的 <span class="math inline"><em>K</em></span> 和 <span class="math inline"><em>V</em></span> 老老实实地存进内存里。这就是
+<strong>KV Cache 的初始化</strong>。</li>
+</ul>
+<h2 id="阶段二decoding解码阶段-逐字生成">阶段二：Decoding（解码阶段 ——
+逐字生成）</h2>
+<p>这就是你刚才描述的绝妙场景。假设模型现在吐出了一个新词：<strong>“它”</strong>。</p>
+<ul>
+<li><p><strong><span class="math inline"><em>Q</em></span>
+是实时的、一次性的</strong>：</p>
+<p>“它”这个新词作为当前的唯一主角，会产生一个崭新的 <span class="math inline"><em>Q</em><sub><em>它</em></sub></span>。它需要拿着这个
+<span class="math inline"><em>Q</em><sub><em>它</em></sub></span>
+去跟前面所有的历史词进行比对。</p>
+<blockquote>
+<p>💡 <strong>为什么不用缓存 <span class="math inline"><em>Q</em></span>？</strong>
+因为当“它”这个词处理完、吐出下一个词（比如“是”）之后，主导权就交给了“是”的
+<span class="math inline"><em>Q</em></span>。旧的 <span class="math inline"><em>Q</em><sub><em>它</em></sub></span>
+在未来的生成中<strong>永远都不会再被用到</strong>了。它是一次性的消耗品。</p>
+</blockquote></li>
+<li><p><strong><span class="math inline"><em>K</em></span> 和 <span class="math inline"><em>V</em></span> 必须死死存住</strong>：</p>
+<p>为了算出“它”和历史词的关联度，你需要历史词的 <span class="math inline"><em>K</em></span>；为了融合出“它”的新向量，你需要历史词的
+<span class="math inline"><em>V</em></span>。</p>
+<ul>
+<li>如果我们<strong>不缓存</strong> <span class="math inline"><em>K</em></span> 和 <span class="math inline"><em>V</em></span>，每生成一个新词，模型就得把前面所有的历史词重新做一遍矩阵乘法，去重新算一遍它们的
+<span class="math inline"><em>K</em></span> 和 <span class="math inline"><em>V</em></span>。</li>
+<li>随着生成的句子越来越长，这种重复计算会呈爆炸式增长（计算量 <span class="math inline"><em>O</em>(<em>N</em><sup>2</sup>)</span>），模型会越写越卡。</li>
+<li><strong>有了 KV Cache</strong>：历史词的 <span class="math inline"><em>K</em></span> 和 <span class="math inline"><em>V</em></span>
+已经在内存里躺着了。新词“它”算完自己的 <span class="math inline"><em>Q</em>、<em>K</em>、<em>V</em></span>
+后，拿自己的 <span class="math inline"><em>Q</em></span>
+去和内存里的一大推历史 <span class="math inline"><em>K</em></span>
+做乘法，算完后，再顺手把自己的 <span class="math inline"><em>K</em><sub><em>它</em></sub></span> 和 <span class="math inline"><em>V</em><sub><em>它</em></sub></span>
+也追加到缓存的末尾，供下一个词使用。</li>
+</ul></li>
+</ul>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/" class="post-title-link" itemprop="url">多模态模型</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-05-28 00:00:00" itemprop="dateCreated datePublished" datetime="2026-05-28T00:00:00+08:00">2026-05-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-06-02 10:54:22" itemprop="dateModified" datetime="2026-06-02T10:54:22+08:00">2026-06-02</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E7%A7%91%E7%A0%94/" itemprop="url" rel="index"><span itemprop="name">科研</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1 id="vitvision-transformer">ViT（Vision Transformer）</h1>
+<p><strong>ViT（Vision Transformer）</strong> 是谷歌在 2020
+年提出的突破性图像识别模型（论文名：《An Image is Worth 16x16
+Words》）。</p>
+<p>它的核心贡献在于：<strong>打破了计算机视觉（CV）领域由卷积神经网络（CNN）绝对统治的局面，直接将原本用于自然语言处理（NLP）的
+Transformer
+架构生搬硬套（几乎一字未改）地应用到了图像分类任务上</strong>，并且取得了超越经典
+CNN 的效果。</p>
+<h2 id="vit-的核心架构与工作流程">ViT 的核心架构与工作流程</h2>
+<p>为了让擅长处理一维文本序列的 Transformer 理解二维图像，ViT
+将图像进行了“文本化”处理。整个前向传播的流程如下：</p>
+<figure>
+<img src="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/image-20260601210911553.png" alt="image-20260601210911553">
+<figcaption aria-hidden="true">image-20260601210911553</figcaption>
+</figure>
+<p><strong>1.图像切块与展平 (Patch Partition &amp;
+Flattening)：</strong>Step 1。</p>
+<p>输入图像无法像文本那样直接输入。ViT 首先将一张宽高为 <span class="math inline"><em>H</em> × <em>W</em></span>
+的图像，切分成一个个固定大小的图像块（Patches），比如 <span class="math inline">16 × 16</span> 像素。如果图像是 <span class="math inline">224 × 224</span>，就会被切成 <span class="math inline">14 × 14 = 196</span>
+个块。每个块被展平成一个一维向量。</p>
+<p><strong>2.线性映射与标量化 (Linear Projection of Flattened
+Patches)：</strong>Step 2。</p>
+<p>展平后的图像块通过一个线性变换层（Linear
+Layer），映射到指定的特征维度（Embedding Dimension），这一步就相当于 NLP
+中的 Word Embedding，把图像块变成了 <strong>Visual Tokens</strong>。</p>
+<p><strong>3.引入 Class Token 与位置编码 (Position
+Embedding)：</strong>Step 3。</p>
+<ul>
+<li><strong>[class] Token</strong>：参考了 BERT 的做法，在所有图像 Token
+最前面拼一个可学习的分类 Token。经过多层 Attention 交互后，该 Token
+沉淀出的特征将直接用于最后的分类预测。</li>
+<li><strong>Position
+Embedding</strong>：因为标准自注意力机制是“词序无关”的，ViT 为每个 Token
+加上了一维的、可学习的位置编码，以此保留图像块之间的空间相对位置关系。</li>
+</ul>
+<p><strong>4.Transformer 编码器堆叠 (Transformer Encoder)：</strong>Step
+4。</p>
+<p>拼好位置编码的 Token 序列进入标准的 Transformer
+Encoder。内部包含<strong>多头自注意力机制（Multi-Head
+Attention）</strong>和 <strong>MLP
+块</strong>。由于自注意力机制的存在，任意两个图像块之间都可以直接计算相关性，具备全局视场。</p>
+<p><strong>5.MLP Head 分类输出：</strong>Step 5。</p>
+<p>经过多层 Encoder 交互后，提取出第一个位置（即
+<code>[class] Token</code>）对应的输出特征，送入全连接层（MLP
+Head），最终预测出图像所属的类别（如 Bird, Ball, Car）。</p>
+<h2 id="为什么使用编码器而不是解码器">为什么使用编码器而不是解码器</h2>
+<p>在 Transformer 架构中，选择使用 <strong>Encoder（编码器）</strong>
+还是
+<strong>Decoder（解码器）</strong>，本质上是由注意力机制的方向性（Attention
+Directionality）<strong>和</strong>任务的本质（Task Nature）决定的。</p>
+<h3 id="双向注意力-vs.-单向因果注意力">1. 双向注意力
+vs. 单向因果注意力</h3>
+<p>这是最根本的技术差异：</p>
+<ul>
+<li><strong>Encoder 采用“双向自注意力”（Bi-directional
+Attention）</strong>：序列中的任意一个 Token
+都可以看到其他<strong>所有</strong>位置的
+Token。对于图像而言，左上角的“猫头”和右下角的“猫尾”在空间上是并存的，它们之间需要进行自由的相互双向感知。</li>
+<li><strong>Decoder 采用“因果掩码自注意力”（Masked/Causal
+Attention）</strong>：为了能够预测下一个词，Decoder
+强制引入了掩码，使得第 <span class="math inline"><em>i</em></span>
+个位置的 Token <strong>只能看到它前面的
+Token</strong>，绝对不能“偷看”后面的 Token。</li>
+</ul>
+<blockquote>
+<p><strong>如果在 ViT 中使用 Decoder 会发生什么？</strong></p>
+<p>图像块（Patches）是被强行拉成一维序列输入的。如果使用
+Decoder，排在序列前面的图像块（如图像顶部）就无法感知排在后面的图像块（如图像底部）。因为<strong>图像是一个二维的、并行的整体，它不具备文本那种天然的、从左到右的时间先后顺序（因果律）</strong>。强制使用单向掩码会人为地割裂图像的全局空间联系。</p>
+</blockquote>
+<h3 id="特征理解understanding-vs.-自回归生成generation">2.
+特征理解（Understanding） vs. 自回归生成（Generation）</h3>
+<p>两者的架构设计是为了服务完全不同的使命：</p>
+<ul>
+<li><p><strong>Encoder 的使命是“压缩与理解”</strong>：</p>
+<p>它的目标是将输入的完整信息（如整张图片或整段话）进行深度的特征抽取与融合，最终在顶层沉淀出一个高质量的特征向量（例如
+ViT 中的 <code>[CLS]</code>
+Token）。这个向量包含了全局的上下文信息，非常适合下游的<strong>分类、检测、分割</strong>等“理解型”任务。</p></li>
+<li><p><strong>Decoder 的使命是“预测与生成”</strong>：</p>
+<p>它的设计是为了自回归（Autoregressive）地输出一个序列——根据已有的信息，一个词一个词地往后“吐”（如
+LLM
+的文本生成）。它不需要一次性理解全部输入来做单次分类，而是需要维持“前因后果”的生成闭环。</p></li>
+</ul>
+<h3 id="图像的高冗余性需要全局视野">3. 图像的高冗余性需要全局视野</h3>
+<p>文本是高度人工抽象化的符号，信息密度极高；而图像是高维、高冗余的信号（比如连续好几个图像块可能都是同一片蓝天）。</p>
+<p>处理图像时，模型迫切需要<strong>大刀阔斧地进行全局对比和信息凝练</strong>。Encoder
+的全局无死角注意力机制，能够用最短的路径（只需一层
+Attention）建立起全图任意两点之间的关联，从而高效地剔除冗余，把整张图的能量集中到核心目标特征上。</p>
+<h1 id="多模态大模型的来时路">多模态大模型的来时路</h1>
+<p>原生多模态 vs 拼接多模态</p>
+<h2 id="拼接流派代表llavaqwen-vlinternlm-xcomposer">❶
+拼接流派（代表：LLaVA、Qwen-VL、InternLM-XComposer）</h2>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[图片] ┐</span><br><span class="line">        ├──&gt; [统一分词器 Unified Tokenizer] ──&gt; [统一多模态主干网络 Unified Backbone]──&gt;输出</span><br><span class="line">[文本] ┘</span><br></pre></td></tr></table></figure>
+<p>1.图片经过一个<strong>独立</strong>的“Vision
+Encoder”（视觉编码器，通常用 CLIP，参数量约 3B
+左右）提取出视觉特征。</p>
+<p>2.这些特征穿过中间那个黄色的“Connector”（连接器/投影层，通常就是一个简单的
+MLP 线性层），被强行翻译成文本大模型能听懂的“视觉代号（Visual
+Tokens）”。</p>
+<p>3.随后，这些视觉代号和你的文字提示词（Text
+Tokens）<strong>拼在同一排</strong>，一起送进最后那个巨大的“Large
+Language Model”（大语言模型，如 Llama，参数量通常为 7B、13B
+或更大）。</p>
+<p><strong>为什么这种架构天生容易产生“物体幻觉”？</strong></p>
+<ul>
+<li><strong>地位不对等：</strong> 在这个架构里，最后的 LLM
+是绝对的主宰，它拥有 90% 以上的参数量和绝对的“话语权”。</li>
+<li><strong>信息的深层稀释：</strong>
+视觉信号只在最开始输入时露了个脸。当模型自回归地一个字一个字往下生成时，随着文本越写越长，自注意力机制（Self-Attention）的焦点会不可避免地向左移——也就是疯狂关注自己前面刚说过的文字（<strong>Over-Trust
+偏置</strong>），而最左边的视觉代号在层层传递中被严重稀释。最终，模型体内的语言先验（肌肉记忆）战胜了视觉，导致闭眼瞎编。</li>
+</ul>
+<h2 id="原生流派代表gpt-4ogoogle-geminichameleon">❷
+原生流派（代表：GPT-4o、Google Gemini、Chameleon）</h2>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[图片] ┐</span><br><span class="line">        ├──&gt; [统一分词器 Unified Tokenizer] ──&gt; [统一多模态主干网络 Unified Backbone]──&gt;输出</span><br><span class="line">[文本] ┘</span><br></pre></td></tr></table></figure>
+<p>注意看输入端，它没有相互独立的“视觉视觉编码器”和“文本编码器”，而是图片和文本在最底层就一起进了一个“Unified
+Tokenizer（统一分词器）”。</p>
+<p>在这里，图片不再是被提取特征后“嫁接”过来的外来物。像素信号和文字信号在出生（<strong>预训练</strong>）的第一天起，就被切成了同等地位的代号，手拉手一起送进底部的“Unified
+Backbone（统一主干网络）”。</p>
+<h1 id="qwen3vl与qwenvl">qwen3vl与qwenvl</h1>
+<p>Qwen-VL 更像是 CLIP式视觉编码器 + 一个浅桥接层 + 文本LLM； Qwen3-VL
+已经变成了
+原生长上下文/视频友好的统一多模态架构，视觉侧和语言侧耦合得更深。</p>
+<figure>
+<img src="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/image-20260528155058834.png" alt="image-20260528155058834">
+<figcaption aria-hidden="true">image-20260528155058834</figcaption>
+</figure>
+<p>Qwen3-VL 属于“组合式架构”（Compositional Architecture），而非通过单一
+Transformer
+从零训练的“原生”模型；但从能力表现和训练深度上看，它实现了“原生级”的融合体验。Qwen3-VL
+采用了经典的三模块架构：</p>
+<p>• <strong>视觉编码器</strong> (Vision Encoder)：基于 SigLIP-2。 ▪ We
+utilize the SigLIP-2 architecture ▪ NaViT: native resolution</p>
+<p>• <strong>视觉-语言融合层</strong> (Merger)：基于 MLP（多层感知机）。
+▪ As in Qwen2.5-VL, we use a two-layer MLP to compress 2 × 2 visual
+features from the vision encoder into a single visual token, aligned
+with the LLM’s hidden dimension. ▪ 16 * 16 =&gt; 32 * 32</p>
+<p>• <strong>大语言模型</strong> (LLM)：基于 Qwen3。</p>
+<p>虽然架构是组合的，但报告中提到它“原生支持交错上下文（natively
+supports interleaved
+contexts）”。这里的“原生”更多是指功能层面——它能够像处理文本一样自然地处理图文混排、视频流，并支持
+256K 超长上下文）。</p>
+<p>Qwen3-VL 的团队明确提出了一种<strong><em>“分而治之
+(divide-and-conquer)”</em></strong> 的策略。</p>
+<p>•
+先<strong>分别开发最强的视觉感知能力（SigLIP-2）和语言推理能力（Qwen3）</strong>。
+•
+然后再通过协同的方式将它们集成。这与“从零开始就在一起训练”的原生路径在理念上有本质区别。</p>
+<p>Qwen3-VL
+意识到了“组合式架构”的潜在弱点：如果只把视觉编码器的最终输出给
+LLM，可能会丢失细节。（不同于以往将所有视觉 token 仅输入到 LLM
+输入层的做法，Qwen3-VL 的 DeepStack
+抽取视觉编码器（ViT）的中间层特征，并将其注入到 LLM 的特定层中。）</p>
+<p>• <strong>解决方案（DeepStack）</strong>：它不只是“看”一眼（only
+input），而是把视觉编码器不同层级（从浅层纹理到深层语义）的特征都提取出来，注入到
+LLM 的不同层中。 ▪ DeepStack 采用的是<strong>残差连接（Residual
+Connections）</strong>的方式。 ▪ 它将视觉特征直接“加”到 LLM
+内部隐藏状态（Hidden
+States）上，而不是拼接到序列的开头或结尾。因此，对于 LLM 来说，处理的
+Seq Length 保持不变。</p>
+<h2 id="视觉编码器"><strong>视觉编码器</strong></h2>
+<p>Qwen-VL：</p>
+<ul>
+<li>视觉编码器直接用的是 OpenCLIP ViT-bigG
+初始化，属于比较典型的“拿一个现成强视觉塔接到 LLM 上”的路线。</li>
+<li>论文写得很明确：图像先被 resize 到固定分辨率，ViT 以 stride 14 切
+patch，再输出视觉特征；随后通过一个<strong>单层、随机初始化的
+cross-attention adapter</strong>，把整张图的视觉序列压到<strong>固定 256
+个 token</strong>，再送进 LLM。</li>
+</ul>
+<p>Qwen3-VL：</p>
+<ul>
+<li><strong>Qwen3-VL 的视觉编码器，不只是“把图变成 token”的普通
+ViT，而是一个原生支持 image +
+video、动态分辨率、并且能导出多层视觉特征的视觉前端。</strong></li>
+<li>重点有 4 个。
+<ul>
+<li><strong>它原生支持视频，不只是图片。</strong> 官方配置里有
+temporal_patch_size=2，实现里整个视觉网格都按 grid_thw 处理，也就是 time
+/ height / width 三维，而不是传统单图的二维网格。
+这说明它的视觉编码器从一开始就是按“时空输入”设计的。</li>
+<li><strong>它支持动态分辨率，不走“固定 256 视觉
+token”那种老路。</strong> 官方 README 直接写了：Qwen3-VL 的单图视觉
+token 预算可以在 256-1280 之间，并提到 compression ratio is 32。
+配置里还有 spatial_merge_size=2，说明它会在视觉侧做空间合并来控制 token
+数量。 这和 Qwen-VL 那种“adapter 固定压成 256 个 token”差别很大。</li>
+<li><strong>它不是只用最后一层视觉特征，而是显式保留多层特征。</strong>
+配置里有 deepstack_visual_indexes = [8, 16,
+24]；实现里会在这些层取特征，再经过额外的 deepstack_merger 输出。
+这意味着视觉编码器不是“最后吐一层 hidden state
+就完事”，而是把中层、深层信息都保留下来，供后面 DeepStack 融合。</li>
+<li><strong>它的视觉位置建模也更复杂，适合变分辨率输入。</strong>
+从实现看，视觉编码器里同时用了：
+<ul>
+<li>基于网格的可插值 pos_embed</li>
+<li>基于 position_ids 的视觉 rotary embedding 这不是简单“固定尺寸图片 +
+固定位置表”的做法，而是为了适配不同 T/H/W 网格。</li>
+</ul></li>
+</ul></li>
+<li>README 里还写了 DeepStack 会融合多层 ViT 特征；视觉 token 也不是固定
+256，而是按分辨率动态分配，单图 token 预算可在 256-1280
+之间，视频还会有额外时间压缩。</li>
+</ul>
+<h2 id="多模态架构"><strong>多模态架构</strong></h2>
+<p>Qwen-VL 的多模态架构特点：</p>
+<ul>
+<li>结构是三段式：LLM + Visual Encoder + Position-aware Adapter。</li>
+<li>视觉信息先被单独编码，再被 adapter 压成固定长度，最后以 <img> …
+ 形式插到语言序列里。</li>
+<li>它支持多图交错输入，但从架构本质上看，还是“先视觉编码，再注入语言模型”的老式桥接范式。</li>
+<li>位置建模主要是 adapter 里加了 2D absolute positional
+encoding，重点是别在压缩时把位置信息丢太多。</li>
+</ul>
+<p>Qwen3-VL 的多模态架构特点：</p>
+<ul>
+<li>它把“交错多模态上下文”当成一等公民，原生支持 text + image + video
+的统一长上下文，论文里给的是 256K。</li>
+</ul>
+<h1 id="kimivl">kimivl</h1>
+<p><strong>Kimi-VL 的 MLP（看新图中的
+<code>Vision Encoder -&gt; MLP -&gt; LLM</code> 链路）：</strong>
+它是位于<strong>大语言模型（LLM）之外</strong>的。它扮演的是<strong>跨模态适配器（Connector）*<em>的角色。
+视觉编码器（Vision Encoder）提取出的图像特征维度（例如 1024
+维），大语言模型根本无法直接识别。这个 MLP
+的物理位置处于视觉模块与语言模块的交界处，其作用是进行*</em>模态间的对齐与维度转换</strong>（将视觉空间几何映射到文本
+Token 嵌入空间）。</p>
+<figure>
+<img src="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/image-20260528155205926.png" alt="image-20260528155205926">
+<figcaption aria-hidden="true">image-20260528155205926</figcaption>
+</figure>
+<h1 id="gemini">gemini</h1>
+<p>▪
+没有分阶段：Gemini不是先训练一个纯文本的LLM，再用多模态数据进行第二阶段的微调。而是从预训练的第一天开始，就在同时学习所有模态。</p>
+<p>▪
+统一的Transformer核心：如图2所示，所有模态的输入（文本token、图像帧、音频特征）都被转换成一个统一的向量序列，然后被送入同一个Transformer解码器进行处理。</p>
+<p>▪ 联合训练带来的深远影响 ○ 统一的内部表示空间 (Unified Representation
+Space)：由于从头开始联合训练，Gemini的神经网络权重被迫去学习不同模态之间的深层关联。它不是为图像信息在已有的文本“世界观”里“找个位”，而是构建了一个统一的、可以同时容纳和关联视觉、听觉、语言概念的内部世界。
+○ 实现真正的跨模态推理 (Deep Cross-modal
+Reasoning)：因为底层表示是统一的，Gemini可以进行更复杂的推理。</p>
+<figure>
+<img src="/2026/05/28/%E5%AD%A6%E4%B9%A0/%E7%A7%91%E7%A0%94/%E5%A4%9A%E6%A8%A1%E6%80%81%E6%A8%A1%E5%9E%8B/image-20260528153603649.png" alt="image-20260528153603649">
+<figcaption aria-hidden="true">image-20260528153603649</figcaption>
+</figure>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
 
     
 
@@ -9905,393 +10380,6 @@ SSH 隧道回到本地电脑的 <code>127.0.0.1:3000</code>。</li>
 <li><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1gNcUzMEKs?spm_id_from=333.788.videopod.sections&amp;vd_source=bacf29bd4bb51f2ecf08a1ac7c7d8f11">SSH隧道的原理和实操
 | 本地隧道、远程隧道、动态隧道_哔哩哔哩_bilibili</a></li>
 </ul>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2026/03/17/%E5%AD%A6%E4%B9%A0/%E5%90%8E%E7%AB%AF%E7%9B%B8%E5%85%B3/%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zxjavatar.gif">
-      <meta itemprop="name" content="张熙浚">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhang XiJun">
-      <meta itemprop="description" content="zxj Blogs">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | Zhang XiJun">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/03/17/%E5%AD%A6%E4%B9%A0/%E5%90%8E%E7%AB%AF%E7%9B%B8%E5%85%B3/%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" class="post-title-link" itemprop="url">服务器内网穿透（ssh远程隧道）</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-
-      <time title="创建时间：2026-03-17 00:00:00" itemprop="dateCreated datePublished" datetime="2026-03-17T00:00:00+08:00">2026-03-17</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-07-11 21:25:09" itemprop="dateModified" datetime="2026-07-11T21:25:09+08:00">2026-07-11</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E5%90%8E%E7%AB%AF%E7%9B%B8%E5%85%B3/" itemprop="url" rel="index"><span itemprop="name">后端相关</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <p>没问题，这个方法叫 <strong>SSH 远程端口转发（SSH Remote Port
-Forwarding）</strong>。它是绕过校园网/公司内网限制、借用本地网络最安全且最高效的“基操”。</p>
-<p>以下是为你整理的完整流程手册，你可以直接收藏：</p>
-<hr>
-<h2 id="学校服务器借网出海手册">🛠️ 学校服务器“借网”出海手册</h2>
-<h3 id="第一步在本地电脑开启隧道">第一步：在本地电脑开启隧道</h3>
-<p>在<strong>你自己电脑</strong>的终端（Windows PowerShell 或 Mac
-Terminal）中运行，不要在 VS Code 的内置终端里运行。</p>
-<p>Bash</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"># 命令格式：ssh -R [远程端口]:127.0.0.1:[本地代理端口] [用户名]@[服务器IP]</span><br><span class="line">ssh -R 7897:127.0.0.1:7897 wjw@223.2.18.229</span><br><span class="line">wjw19230415</span><br><span class="line">ssh -R 7890:127.0.0.1:7890 zxj@223.2.18.229</span><br><span class="line">cd MLLM_pre </span><br><span class="line">npx @anthropic-ai/claude-code</span><br><span class="line">export ANTHROPIC_MODEL=deepseek-v4-pro[1m]</span><br><span class="line">export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro[1m]</span><br><span class="line">export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro[1m]</span><br><span class="line">export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4-flash</span><br><span class="line">export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-v4-flash</span><br><span class="line">export CLAUDE_CODE_EFFORT_LEVEL=max</span><br></pre></td></tr></table></figure>
-<ul>
-<li><strong><code>-R</code></strong>: 开启远程转发模式。</li>
-<li><strong><code>7890</code></strong>:
-这里的两个数字必须对应。前一个是服务器上开启的口子，后一个是你本地梯子的监听端口。</li>
-</ul>
-<hr>
-<h3 id="第二步在服务器终端挂载代理">第二步：在服务器终端挂载代理</h3>
-<p>连接成功进入服务器后，在弹出的黑色窗口中输入以下命令，告诉系统“指路牌”：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">export https_proxy=http://127.0.0.1:7897</span><br><span class="line">export http_proxy=http://127.0.0.1:7897</span><br><span class="line">export all_proxy=http://127.0.0.1:7897</span><br></pre></td></tr></table></figure>
-<blockquote>
-<p><strong>注意</strong>：这几行命令只对<strong>当前</strong>这个窗口有效。如果你关掉窗口重新连，需要重新输入。</p>
-</blockquote>
-<hr>
-<h3 id="第三步验证联网状态">第三步：验证联网状态</h3>
-<p>输入测试命令，观察是否返回 <code>HTTP/2 200</code>：</p>
-<p>Bash</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -I https://www.google.com</span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="第四步启动-copilot-cli">第四步：启动 Copilot CLI</h3>
-<p>联网成功后，直接运行你安装好的工具：</p>
-<p>Bash</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx @github/copilot /login</span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="避坑指南如果失败请检查这里">⚠️
-避坑指南（如果失败请检查这里）</h3>
-<ol type="1">
-<li><p><strong>本地梯子设置</strong>：</p>
-<p>必须打开梯子软件（Clash/v2ray/Surfboard 等）中的
-<strong>“允许局域网连接 (Allow LAN)”</strong>
-开关。即使是在同一台电脑通过隧道回传，软件有时也会拦截非本地请求。</p></li>
-<li><p><strong>端口匹配</strong>：</p>
-<p>如果你的梯子端口不是 <code>7890</code>（比如是 <code>10809</code> 或
-<code>1080</code>），请把上面所有步骤中的 <code>7890</code>
-替换成你的实际端口。</p></li>
-<li><p><strong>VS Code 侧边栏同步</strong>：</p>
-<p>如果你想让 VS Code 的 Chat 插件也通，请在 VS Code 的
-<code>settings.json</code> 中添加：</p>
-<p><code>"http.proxy": "http://127.0.0.1:7890"</code>。</p>
-<p>由于你已经开了 SSH 隧道，此时远程服务器会认为
-<code>127.0.0.1:7890</code> 就是它的出口。</p></li>
-</ol>
-<hr>
-<h3 id="进阶如何不用每次都打-export">💡 进阶：如何不用每次都打
-<code>export</code>？</h3>
-<p>你可以把代理命令写入服务器的个人配置文件中：</p>
-<ol type="1">
-<li><p>输入 <code>vim ~/.bashrc</code>。</p></li>
-<li><p>在文件最后添加：</p>
-<p><code>alias proxyon="export https_proxy=http://127.0.0.1:7890 http_proxy=http://127.0.0.1:7890 all_proxy=http://127.0.0.1:7890"</code></p></li>
-<li><p>保存退出后，下次连上服务器只需输入 <code>proxyon</code>
-即可一键开启。</p></li>
-</ol>
-<p><strong>这个流程存好了吗？如果你准备好尝试在服务器上直接安装一个永久“梯子”（不需要本地电脑一直开着），我们可以开始讲解
-Tailscale 的方案。</strong></p>
-<p><a target="_blank" rel="noopener" href="https://github.com/tailscale/tailscale">tailscale/tailscale:
-The easiest, most secure way to use WireGuard and 2FA.</a></p>
-<p><a target="_blank" rel="noopener" href="https://github.com/search?q=singbox&amp;type=repositories">Repository
-search results</a></p>
-<p><a target="_blank" rel="noopener" href="https://github.com/MetaCubeX/mihomo/releases">Releases ·
-MetaCubeX/mihomo</a></p>
-<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1gNcUzMEKs?spm_id_from=333.788.videopod.sections&amp;vd_source=bacf29bd4bb51f2ecf08a1ac7c7d8f11">SSH隧道的原理和实操
-| 本地隧道、远程隧道、动态隧道_哔哩哔哩_bilibili</a></p>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zxjavatar.gif">
-      <meta itemprop="name" content="张熙浚">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhang XiJun">
-      <meta itemprop="description" content="zxj Blogs">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | Zhang XiJun">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/" class="post-title-link" itemprop="url">openclaw——记忆</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-02-04 00:00:00 / 修改时间：17:28:08" itemprop="dateCreated datePublished" datetime="2026-02-04T00:00:00+08:00">2026-02-04</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E4%BA%A7%E5%93%81/" itemprop="url" rel="index"><span itemprop="name">产品</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E4%BA%A7%E5%93%81/openclaw/" itemprop="url" rel="index"><span itemprop="name">openclaw</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h2 id="常用命令">常用命令</h2>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">openclaw gateway restart</span><br><span class="line">openclaw gateway start</span><br><span class="line">openclaw gateway stop</span><br><span class="line"></span><br><span class="line">openclaw dashboard</span><br><span class="line">openclaw onboard</span><br><span class="line">openclaw gateway status</span><br><span class="line">openclaw models auth login --provider openai-codex</span><br></pre></td></tr></table></figure>
-<h2 id="长期记忆">长期记忆</h2>
-<h3 id="方式">方式</h3>
-<p>OpenClaw 记忆是<strong>智能体工作空间中的纯 Markdown
-文件</strong>。这些文件是唯一的事实来源；模型只”记住”写入磁盘的内容。</p>
-<p>这里面的记忆又分为两种，分别是用户级的记忆和日志记忆，memory文件夹中存放的是日志记忆，记录每天对话的需要长期存储的内容</p>
-<p><strong>新对话长期记忆的读取：</strong>1.读取<strong>日志记忆中</strong>今天和昨天的内容。2.读取<strong>用户级记忆</strong></p>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204150129994.png" alt="image-20260204150129994">
-<figcaption aria-hidden="true">image-20260204150129994</figcaption>
-</figure>
-<p>还可以通过配置，设定额外的记忆空间</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">agents: &#123;</span><br><span class="line">  defaults: &#123;</span><br><span class="line">    memorySearch: &#123;</span><br><span class="line">      extraPaths: [&quot;../team-docs&quot;, &quot;/srv/shared-notes/overview.md&quot;]</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>除了对话和用户的记忆，openclaw本身的功能文件也是markdown存储</p>
-<ol type="1">
-<li><strong>本地文档路径</strong>：<code>C:\Users\ASUS\AppData\Roaming\npm\node_modules\openclaw\docs</code></li>
-<li><strong>技能（skills）路径：</strong><code>C:\Users\ASUS\AppData\Roaming\npm\node_modules\openclaw\skills\</code></li>
-</ol>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204153018870.png" alt="image-20260204153018870">
-<figcaption aria-hidden="true">image-20260204153018870</figcaption>
-</figure>
-<h3 id="何时写入记忆">何时写入记忆</h3>
-<p>对于何时写入记忆分为两种：</p>
-<p>1.当用户谈及决策、偏好和持久性事实，写入 <code>MEMORY.md</code>。</p>
-<p>2.日常笔记和运行上下文写入
-<code>memory/YYYY-MM-DD.md</code>。当会话达到上下文限制时，会触发压缩，将当前会话记忆存储于<code>memory/YYYY-MM-DD.md</code></p>
-<p>用户同样可以通过对话进行记忆的存储</p>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204151029801.png" alt="image-20260204151029801">
-<figcaption aria-hidden="true">image-20260204151029801</figcaption>
-</figure>
-<h3 id="记忆的压缩">记忆的压缩</h3>
-<p>当会话<strong>接近自动压缩</strong>时，OpenClaw
-会询问agent是否需要型在上下文被压缩<strong>之前</strong>写入持久记忆。</p>
-<p>这由 <code>agents.defaults.compaction.memoryFlush</code> 控制：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  agents: &#123;</span><br><span class="line">    defaults: &#123;</span><br><span class="line">      compaction: &#123;</span><br><span class="line">        reserveTokensFloor: 20000,</span><br><span class="line">        memoryFlush: &#123;</span><br><span class="line">          enabled: true,</span><br><span class="line">          softThresholdTokens: 4000,</span><br><span class="line">          systemPrompt: &quot;Session nearing compaction. Store durable memories now.&quot;,</span><br><span class="line">          prompt: &quot;Write any lasting notes to memory/YYYY-MM-DD.md; reply with NO_REPLY if nothing to store.&quot;,</span><br><span class="line">        &#125;,</span><br><span class="line">      &#125;,</span><br><span class="line">    &#125;,</span><br><span class="line">  &#125;,</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p><code>reserveTokensFloor: 20000</code>代表必须要在还剩20000tokens前进行压缩（最后底线）</p>
-<p><code>softThresholdTokens: 4000</code>代表一个缓冲空间，当会话 token
-估计超过
-<code>contextWindow - reserveTokensFloor - softThresholdTokens</code>
-时触发压缩提醒</p>
-<h3 id="记忆的搜索">记忆的搜索</h3>
-<p>openclaw分为两种记忆搜索的方式</p>
-<p>1.使用向量索引构建小型的rag，需要配置向量模型的api或本地部署向量模型（默认方式）</p>
-<p>2.如果没有配置向量模型，openclaw会选择直接遍历查看markdown文件进行记忆搜索</p>
-<h4 id="向量搜索">向量搜索</h4>
-<p>OpenClaw 可以在 <code>MEMORY.md</code> 和
-<code>memory/*.md</code>上构建小型向量索引，以便语义查询可以找到相关笔记</p>
-<p>流程如下：</p>
-<ul>
-<li>默认使用远程嵌入。如果未设置
-<code>memorySearch.provider</code>，OpenClaw 自动选择：
-<ol type="1">
-<li>如果配置了 <code>memorySearch.local.modelPath</code>
-且文件存在，则使用 <code>local</code>。</li>
-<li>如果可以解析 OpenAI 密钥，则使用 <code>openai</code>。</li>
-<li>如果可以解析 Gemini 密钥，则使用 <code>gemini</code>。</li>
-<li>否则记忆搜索保持禁用状态直到配置完成。</li>
-</ol></li>
-<li>本地模式使用 node-llama-cpp，可能需要运行
-<code>pnpm approve-builds</code>。</li>
-<li>使用 sqlite-vec（如果可用）在 SQLite 中加速向量搜索。</li>
-</ul>
-<p><strong>为什么 OpenAI 批处理快速又便宜：</strong></p>
-<ul>
-<li>对于大型回填，OpenAI
-通常是我们支持的最快选项，因为我们可以在单个批处理作业中提交许多嵌入请求，让
-OpenAI 异步处理它们。</li>
-<li>OpenAI 为 Batch API
-工作负载提供折扣定价，因此大型索引运行通常比同步发送相同请求更便宜。</li>
-<li>详情参见 OpenAI Batch API 文档和定价：
-<ul>
-<li>https://platform.openai.com/docs/api-reference/batch</li>
-<li>https://platform.openai.com/pricing</li>
-</ul></li>
-</ul>
-<blockquote>
-<p><strong>批处理模式
-(Batch)</strong>：你把几千个、几万个请求打包成一个文件塞给
-OpenAI，并告诉它：“我不急，你 <strong>24 小时内</strong>给我就行。”</p>
-<p><strong>原理</strong>：OpenAI
-会利用服务器的<strong>闲置时段</strong>（比如凌晨）来处理这些任务。因为你帮它平摊了服务器压力，所以它给你
-<strong>50% 甚至更多的折扣</strong>。</p>
-</blockquote>
-<h3 id="记忆工具">记忆工具</h3>
-<p>openclaw提供了两种记忆工具</p>
-<p><code>memory_search</code> 从 <code>MEMORY.md</code> +
-<code>memory/**/*.md</code> <strong>语义搜索 Markdown
-块</strong>。它<strong>返回片段文本、文件路径、行范围、分数</strong>，以及我们是否从本地回退到远程嵌入。<strong>不返回完整文件内容</strong>。</p>
-<p><code>memory_get</code> <strong>读取特定的记忆 Markdown
-文件（工作空间相对路径）</strong>，可选从起始行开始读取 N 行。</p>
-<p>两个工具仅在智能体的 <code>memorySearch.enabled</code> 解析为 true
-时启用。</p>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204155222237.png" alt="image-20260204155222237">
-<figcaption aria-hidden="true">image-20260204155222237</figcaption>
-</figure>
-<h3 id="搜索方式">搜索方式</h3>
-<p>OpenClaw 结合：</p>
-<ul>
-<li><strong>向量相似度</strong>（语义匹配，措辞可以不同）</li>
-<li><strong>BM25 关键词相关性</strong>（精确令牌如
-ID、环境变量、代码符号）</li>
-</ul>
-<h3 id="构建索引">构建索引</h3>
-<p>索引存储：每个智能体的 SQLite 位于
-<code>~/.openclaw/memory/&lt;agentId&gt;.sqlite</code></p>
-<p>配置向量模型</p>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204160814962.png" alt="image-20260204160814962">
-<figcaption aria-hidden="true">image-20260204160814962</figcaption>
-</figure>
-<p>查看构建结果</p>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204161159014.png" alt="image-20260204161159014">
-<figcaption aria-hidden="true">image-20260204161159014</figcaption>
-</figure>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204161150230.png" alt="image-20260204161150230">
-<figcaption aria-hidden="true">image-20260204161150230</figcaption>
-</figure>
-<h2 id="会话记忆">会话记忆</h2>
-<ul>
-<li>在 <strong>Gateway 网关主机</strong>上：
-<ul>
-<li>存储文件：<code>~/.openclaw/agents/&lt;agentId&gt;/sessions/sessions.json</code>（每个智能体）。</li>
-</ul></li>
-<li>对话记录：<code>~/.openclaw/agents/&lt;agentId&gt;/sessions/&lt;SessionId&gt;.jsonl</code>（Telegram
-话题会话使用
-<code>.../&lt;SessionId&gt;-topic-&lt;threadId&gt;.jsonl</code>）。</li>
-</ul>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204162005555.png" alt="image-20260204162005555">
-<figcaption aria-hidden="true">image-20260204162005555</figcaption>
-</figure>
-<figure>
-<img src="/2026/02/04/%E5%AD%A6%E4%B9%A0/%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C/openclaw/image-20260204161956796.png" alt="image-20260204161956796">
-<figcaption aria-hidden="true">image-20260204161956796</figcaption>
-</figure>
-<h2 id="参考资料">参考资料</h2>
-<p><a target="_blank" rel="noopener" href="https://github.com/openclaw/openclaw">openclaw/openclaw:
-Your own personal AI assistant. Any OS. Any Platform. The lobster way.
-🦞</a></p>
-<p><a target="_blank" rel="noopener" href="https://docs.openclaw.ai/concepts/memory">Gateway Runbook -
-OpenClaw</a></p>
-<p>【Clawdbot为什么能记住你说过的话? AI记忆系统拆解】
-https://www.bilibili.com/video/BV1fv61B4EQ5/?share_source=copy_web&amp;vd_source=5e54f7845fd2cf2828efb1bae2286590</p>
 
       
     </div>
