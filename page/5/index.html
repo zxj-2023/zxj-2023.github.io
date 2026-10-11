@@ -166,7 +166,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">72</span>
+        <span class="site-state-item-count">75</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -4604,6 +4604,200 @@ UNDO-LIST 移到 <strong>REDO-LIST</strong>。
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2025/12/20/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9F%A5%E8%AF%86%E6%9F%A5%E6%BC%8F%E8%A1%A5%E7%BC%BA/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2025/12/20/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9F%A5%E8%AF%86%E6%9F%A5%E6%BC%8F%E8%A1%A5%E7%BC%BA/" class="post-title-link" itemprop="url">深度学习知识查漏补缺</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2025-12-20 00:00:00 / 修改时间：19:18:25" itemprop="dateCreated datePublished" datetime="2025-12-20T00:00:00+08:00">2025-12-20</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/" itemprop="url" rel="index"><span itemprop="name">大模型算法</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h2 id="梯度消失和梯度爆炸">梯度消失和梯度爆炸</h2>
+<p>梯度消失（Gradient Vanishing）和梯度爆炸（Gradient
+Exploding）是深度学习（尤其是深度神经网络和循环神经网络
+RNN）训练中常见的两个核心问题。它们都会导致模型<strong>无法有效训练</strong>，但表现形式相反。</p>
+<p>简单来说，这两个问题都源于<strong>反向传播（Backpropagation）*<em>中的*</em>连乘效应</strong>。</p>
+<hr>
+<h3 id="核心机制为什么会出现这个问题">1.
+核心机制：为什么会出现这个问题？</h3>
+<p>在神经网络中，我们通过<strong>反向传播算法</strong>来更新参数。为了计算靠近输入层（浅层）参数的梯度，需要利用<strong>链式法则（Chain
+Rule）</strong>，将后面所有层的梯度乘起来。</p>
+<p><span class="math display">$$\frac{\partial Loss}{\partial w_1} =
+\frac{\partial Loss}{\partial y} \cdot \frac{\partial y}{\partial h_n}
+\cdot ... \cdot \frac{\partial h_2}{\partial h_1} \cdot \frac{\partial
+h_1}{\partial w_1}$$</span></p>
+<p>想象你有一长串数字相乘：</p>
+<ul>
+<li><strong>梯度消失</strong>：如果这些数字大部分都<strong>小于
+1</strong>（例如 0.9），乘得越多，结果越接近 <strong>0</strong>。</li>
+<li><strong>梯度爆炸</strong>：如果这些数字大部分都<strong>大于
+1</strong>（例如 1.1），乘得越多，结果就会趋向
+<strong>无穷大</strong>。</li>
+</ul>
+<hr>
+<h3 id="梯度消失-gradient-vanishing">2. 梯度消失 (Gradient
+Vanishing)</h3>
+<h4 id="现象"><strong>现象</strong></h4>
+<ul>
+<li>在深层网络中，<strong>靠近输入层（浅层）的参数几乎不更新</strong>，而靠近输出层的参数更新正常。</li>
+<li>模型看起来在训练，但实际上前几层只是在做随机特征提取，导致整体模型无法收敛或性能很差。</li>
+</ul>
+<h4 id="主要原因"><strong>主要原因</strong></h4>
+<ol type="1">
+<li><strong>激活函数选择不当</strong>：使用了 <strong>Sigmoid</strong>
+或 <strong>Tanh</strong> 函数。
+<ul>
+<li>Sigmoid 的导数最大值只有
+<strong>0.25</strong>。当网络很深时，多个小于 0.25
+的数相乘，梯度会以指数级衰减。</li>
+</ul></li>
+<li><strong>网络太深</strong>：层数越多，连乘链条越长，衰减越严重。</li>
+</ol>
+<h4 id="解决方法"><strong>解决方法</strong></h4>
+<ul>
+<li><strong>更换激活函数</strong>：使用 <strong>ReLU (Rectified Linear
+Unit)</strong> 及其变体（Leaky ReLU）。ReLU 在正区间的导数恒为
+1，解决了连乘导致的衰减问题。</li>
+<li><strong>Batch Normalization
+(BN)</strong>：通过规范化每一层的输入，强行将数据拉回到激活函数的敏感区间，防止梯度变小。</li>
+<li><strong>残差结构 (ResNet)</strong>：引入 “Shortcut
+Connection”（捷径），让梯度可以通过“高速公路”直接传到浅层，不再完全依赖层层相乘。</li>
+</ul>
+<hr>
+<h3 id="梯度爆炸-gradient-exploding">3. 梯度爆炸 (Gradient
+Exploding)</h3>
+<h4 id="现象-1"><strong>现象</strong></h4>
+<ul>
+<li><strong>Loss 震荡</strong>：损失函数（Loss）忽大忽小，甚至变成
+<code>NaN</code>（非数字）。</li>
+<li><strong>权重剧变</strong>：模型参数更新幅度过大，直接飞出合理范围。</li>
+<li>多见于 <strong>RNN (循环神经网络)</strong> 处理长序列数据时。</li>
+</ul>
+<h4 id="主要原因-1"><strong>主要原因</strong></h4>
+<ol type="1">
+<li><strong>权重初始化过大</strong>：初始参数值太大，导致每一层的输出和梯度都成倍放大。</li>
+<li><strong>网络结构问题</strong>：在 RNN
+中，同一个权重矩阵在时间步上被反复相乘，极易导致数值溢出。</li>
+</ol>
+<h4 id="解决方法-1"><strong>解决方法</strong></h4>
+<ul>
+<li><strong>梯度裁剪 (Gradient
+Clipping)</strong>：简单粗暴但有效。如果梯度的范数（Norm）超过某个阈值（比如
+5），就强行把它截断（缩放）到这个阈值以内。</li>
+<li><strong>改善权重初始化</strong>：使用 <strong>Xavier</strong> 或
+<strong>He
+Initialization</strong>，根据每层的神经元数量科学地设置初始权重的范围。</li>
+<li><strong>使用 LSTM/GRU</strong>：在处理序列数据时，LSTM
+通过“门控机制”专门设计了梯度的传输通道，缓解了长序列中的梯度问题。</li>
+</ul>
+<hr>
+<h3 id="总结对比">总结对比</h3>
+<table>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 45%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr>
+<th><strong>特性</strong></th>
+<th><strong>梯度消失 (Vanishing)</strong></th>
+<th><strong>梯度爆炸 (Exploding)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>本质</strong></td>
+<td>连乘项 &lt; 1，梯度趋近于 0</td>
+<td>连乘项 &gt; 1，梯度趋近于无穷</td>
+</tr>
+<tr>
+<td><strong>后果</strong></td>
+<td>浅层参数不更新，模型学不到东西</td>
+<td>权重数值溢出 (NaN)，无法收敛</td>
+</tr>
+<tr>
+<td><strong>高发场景</strong></td>
+<td>深层网络 (Deep CNN/MLP)，使用 Sigmoid</td>
+<td>循环神经网络 (RNN)，深层网络</td>
+</tr>
+<tr>
+<td><strong>核心解法</strong></td>
+<td><strong>ReLU</strong>, BatchNorm, ResNet</td>
+<td><strong>Gradient Clipping</strong>, 权重正则化</td>
+</tr>
+</tbody>
+</table>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
     <link itemprop="mainEntityOfPage" href="http://example.com/2025/12/20/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/pytorch/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -4883,200 +5077,6 @@ x + b_1)}_{\text{第一层的输出}} + b_2$$</span></p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">import torch                                                                          </span><br><span class="line">                                                                                    </span><br><span class="line">model = MnistModel()                                                                  </span><br><span class="line">model.load_state_dict(torch.load(&quot;mnist_model.pth&quot;, map_location=&quot;cpu&quot;))              </span><br><span class="line">model.eval()                                                                          </span><br><span class="line">                                                                                    </span><br><span class="line"># 取一个样本                                                                          </span><br><span class="line">image, label = mnist[0]  # image 已经是 784 维张量（你的 transform 里展平了）         </span><br><span class="line">                                                                                    </span><br><span class="line">with torch.no_grad():                                                                 </span><br><span class="line">    logits = model(image.unsqueeze(0))  # [1, 784]                                    </span><br><span class="line">    pred = logits.argmax(dim=1).item()                                                </span><br><span class="line">                                                                                    </span><br><span class="line">print(&quot;pred:&quot;, pred, &quot;label:&quot;, label)   </span><br></pre></td></tr></table></figure>
 <h2 id="参考资料">参考资料</h2>
 <p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1ypUkB7Eki?spm_id_from=333.788.videopod.sections&amp;vd_source=bacf29bd4bb51f2ecf08a1ac7c7d8f11">从零搭建神经网络，识别手写数字【PyTorch】【Transformer结构拆解】_哔哩哔哩_bilibili</a></p>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2025/12/20/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9F%A5%E8%AF%86%E6%9F%A5%E6%BC%8F%E8%A1%A5%E7%BC%BA/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zxjavatar.gif">
-      <meta itemprop="name" content="张熙浚">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhang XiJun">
-      <meta itemprop="description" content="zxj Blogs">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | Zhang XiJun">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2025/12/20/%E5%AD%A6%E4%B9%A0/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9F%A5%E8%AF%86%E6%9F%A5%E6%BC%8F%E8%A1%A5%E7%BC%BA/" class="post-title-link" itemprop="url">深度学习知识查漏补缺</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2025-12-20 00:00:00 / 修改时间：19:18:25" itemprop="dateCreated datePublished" datetime="2025-12-20T00:00:00+08:00">2025-12-20</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/" itemprop="url" rel="index"><span itemprop="name">大模型算法</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h2 id="梯度消失和梯度爆炸">梯度消失和梯度爆炸</h2>
-<p>梯度消失（Gradient Vanishing）和梯度爆炸（Gradient
-Exploding）是深度学习（尤其是深度神经网络和循环神经网络
-RNN）训练中常见的两个核心问题。它们都会导致模型<strong>无法有效训练</strong>，但表现形式相反。</p>
-<p>简单来说，这两个问题都源于<strong>反向传播（Backpropagation）*<em>中的*</em>连乘效应</strong>。</p>
-<hr>
-<h3 id="核心机制为什么会出现这个问题">1.
-核心机制：为什么会出现这个问题？</h3>
-<p>在神经网络中，我们通过<strong>反向传播算法</strong>来更新参数。为了计算靠近输入层（浅层）参数的梯度，需要利用<strong>链式法则（Chain
-Rule）</strong>，将后面所有层的梯度乘起来。</p>
-<p><span class="math display">$$\frac{\partial Loss}{\partial w_1} =
-\frac{\partial Loss}{\partial y} \cdot \frac{\partial y}{\partial h_n}
-\cdot ... \cdot \frac{\partial h_2}{\partial h_1} \cdot \frac{\partial
-h_1}{\partial w_1}$$</span></p>
-<p>想象你有一长串数字相乘：</p>
-<ul>
-<li><strong>梯度消失</strong>：如果这些数字大部分都<strong>小于
-1</strong>（例如 0.9），乘得越多，结果越接近 <strong>0</strong>。</li>
-<li><strong>梯度爆炸</strong>：如果这些数字大部分都<strong>大于
-1</strong>（例如 1.1），乘得越多，结果就会趋向
-<strong>无穷大</strong>。</li>
-</ul>
-<hr>
-<h3 id="梯度消失-gradient-vanishing">2. 梯度消失 (Gradient
-Vanishing)</h3>
-<h4 id="现象"><strong>现象</strong></h4>
-<ul>
-<li>在深层网络中，<strong>靠近输入层（浅层）的参数几乎不更新</strong>，而靠近输出层的参数更新正常。</li>
-<li>模型看起来在训练，但实际上前几层只是在做随机特征提取，导致整体模型无法收敛或性能很差。</li>
-</ul>
-<h4 id="主要原因"><strong>主要原因</strong></h4>
-<ol type="1">
-<li><strong>激活函数选择不当</strong>：使用了 <strong>Sigmoid</strong>
-或 <strong>Tanh</strong> 函数。
-<ul>
-<li>Sigmoid 的导数最大值只有
-<strong>0.25</strong>。当网络很深时，多个小于 0.25
-的数相乘，梯度会以指数级衰减。</li>
-</ul></li>
-<li><strong>网络太深</strong>：层数越多，连乘链条越长，衰减越严重。</li>
-</ol>
-<h4 id="解决方法"><strong>解决方法</strong></h4>
-<ul>
-<li><strong>更换激活函数</strong>：使用 <strong>ReLU (Rectified Linear
-Unit)</strong> 及其变体（Leaky ReLU）。ReLU 在正区间的导数恒为
-1，解决了连乘导致的衰减问题。</li>
-<li><strong>Batch Normalization
-(BN)</strong>：通过规范化每一层的输入，强行将数据拉回到激活函数的敏感区间，防止梯度变小。</li>
-<li><strong>残差结构 (ResNet)</strong>：引入 “Shortcut
-Connection”（捷径），让梯度可以通过“高速公路”直接传到浅层，不再完全依赖层层相乘。</li>
-</ul>
-<hr>
-<h3 id="梯度爆炸-gradient-exploding">3. 梯度爆炸 (Gradient
-Exploding)</h3>
-<h4 id="现象-1"><strong>现象</strong></h4>
-<ul>
-<li><strong>Loss 震荡</strong>：损失函数（Loss）忽大忽小，甚至变成
-<code>NaN</code>（非数字）。</li>
-<li><strong>权重剧变</strong>：模型参数更新幅度过大，直接飞出合理范围。</li>
-<li>多见于 <strong>RNN (循环神经网络)</strong> 处理长序列数据时。</li>
-</ul>
-<h4 id="主要原因-1"><strong>主要原因</strong></h4>
-<ol type="1">
-<li><strong>权重初始化过大</strong>：初始参数值太大，导致每一层的输出和梯度都成倍放大。</li>
-<li><strong>网络结构问题</strong>：在 RNN
-中，同一个权重矩阵在时间步上被反复相乘，极易导致数值溢出。</li>
-</ol>
-<h4 id="解决方法-1"><strong>解决方法</strong></h4>
-<ul>
-<li><strong>梯度裁剪 (Gradient
-Clipping)</strong>：简单粗暴但有效。如果梯度的范数（Norm）超过某个阈值（比如
-5），就强行把它截断（缩放）到这个阈值以内。</li>
-<li><strong>改善权重初始化</strong>：使用 <strong>Xavier</strong> 或
-<strong>He
-Initialization</strong>，根据每层的神经元数量科学地设置初始权重的范围。</li>
-<li><strong>使用 LSTM/GRU</strong>：在处理序列数据时，LSTM
-通过“门控机制”专门设计了梯度的传输通道，缓解了长序列中的梯度问题。</li>
-</ul>
-<hr>
-<h3 id="总结对比">总结对比</h3>
-<table>
-<colgroup>
-<col style="width: 14%">
-<col style="width: 45%">
-<col style="width: 40%">
-</colgroup>
-<thead>
-<tr>
-<th><strong>特性</strong></th>
-<th><strong>梯度消失 (Vanishing)</strong></th>
-<th><strong>梯度爆炸 (Exploding)</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>本质</strong></td>
-<td>连乘项 &lt; 1，梯度趋近于 0</td>
-<td>连乘项 &gt; 1，梯度趋近于无穷</td>
-</tr>
-<tr>
-<td><strong>后果</strong></td>
-<td>浅层参数不更新，模型学不到东西</td>
-<td>权重数值溢出 (NaN)，无法收敛</td>
-</tr>
-<tr>
-<td><strong>高发场景</strong></td>
-<td>深层网络 (Deep CNN/MLP)，使用 Sigmoid</td>
-<td>循环神经网络 (RNN)，深层网络</td>
-</tr>
-<tr>
-<td><strong>核心解法</strong></td>
-<td><strong>ReLU</strong>, BatchNorm, ResNet</td>
-<td><strong>Gradient Clipping</strong>, 权重正则化</td>
-</tr>
-</tbody>
-</table>
 
       
     </div>
