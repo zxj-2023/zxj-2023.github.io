@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha256-XOqroi11tY4EFQMR9ZYwZWKj5ZXiftSx36RRuC3anlA=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-bounce.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous"></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="HTTP 全流程（从输入 URL 到页面呈现） 12345678910[浏览器输入URL]     ↓ (1) URL解析与本地缓存检查 (ServiceWorker&#x2F;Memory&#x2F;Disk Cache)     ↓ (2) DNS 递归与迭代解析 (浏览器缓存 -&gt; OS hosts -&gt; Local DNS -&gt; 根&#x2F;顶级&#x2F;权威DNS)     ↓ (3) 协议栈封装与下一跳">
+<meta property="og:type" content="article">
+<meta property="og:title" content="面经-计网">
+<meta property="og:url" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/index.html">
+<meta property="og:site_name" content="Zhang XiJun">
+<meta property="og:description" content="HTTP 全流程（从输入 URL 到页面呈现） 12345678910[浏览器输入URL]     ↓ (1) URL解析与本地缓存检查 (ServiceWorker&#x2F;Memory&#x2F;Disk Cache)     ↓ (2) DNS 递归与迭代解析 (浏览器缓存 -&gt; OS hosts -&gt; Local DNS -&gt; 根&#x2F;顶级&#x2F;权威DNS)     ↓ (3) 协议栈封装与下一跳">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261020124132138.png">
+<meta property="og:image" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261018140538255.png">
+<meta property="og:image" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261018143044459.png">
+<meta property="og:image" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261020141846187.png">
+<meta property="article:published_time" content="2026-10-11T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-10-20T06:33:30.841Z">
+<meta property="article:author" content="张熙浚">
+<meta property="article:tag" content="八股">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261020124132138.png">
+
+
+<link rel="canonical" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/">
+
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/","path":"2026/10/12/实习/面试/面经-计网/","title":"面经-计网"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>面经-计网 | Zhang XiJun</title>
+  
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Zhang XiJun</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">BLOGS</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#HTTP-%E5%85%A8%E6%B5%81%E7%A8%8B%EF%BC%88%E4%BB%8E%E8%BE%93%E5%85%A5-URL-%E5%88%B0%E9%A1%B5%E9%9D%A2%E5%91%88%E7%8E%B0%EF%BC%89"><span class="nav-number">1.</span> <span class="nav-text">HTTP 全流程（从输入 URL 到页面呈现）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#URL-%E7%9A%84%E6%A0%87%E5%87%86%E8%A7%A3%E6%9E%84%EF%BC%9ARFC-3986-%E8%A7%84%E8%8C%83"><span class="nav-number">1.1.</span> <span class="nav-text">URL 的标准解构：RFC 3986 规范</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#DNS-%E9%80%92%E5%BD%92%E4%B8%8E%E8%BF%AD%E4%BB%A3%E8%A7%A3%E6%9E%90"><span class="nav-number">1.2.</span> <span class="nav-text">DNS 递归与迭代解析</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%A8%E9%93%BE%E8%B7%AF%E8%A7%A3%E6%9E%90%E6%97%B6%E5%BA%8F%E5%9B%BE%EF%BC%88%E9%80%92%E5%BD%92-%E8%BF%AD%E4%BB%A3%EF%BC%89%EF%BC%9A"><span class="nav-number">1.2.1.</span> <span class="nav-text">全链路解析时序图（递归 + 迭代）：</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%8F%E8%AE%AE%E6%A0%88%E5%B0%81%E8%A3%85%E4%B8%8E%E4%B8%8B%E4%B8%80%E8%B7%B3%E5%AF%BB%E5%9D%80%EF%BC%88TCP-%E2%9E%94-IP-%E2%9E%94-ARP-%E8%8E%B7%E5%8F%96%E7%BD%91%E5%85%B3-MAC%EF%BC%89"><span class="nav-number">1.3.</span> <span class="nav-text">协议栈封装与下一跳寻址（TCP ➔ IP ➔ ARP 获取网关 MAC）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#UDP%EF%BC%88User-Datagram-Protocol%EF%BC%89%E7%94%A8%E6%88%B7%E6%95%B0%E6%8D%AE%E6%8A%A5%E5%8D%8F%E8%AE%AE"><span class="nav-number">2.</span> <span class="nav-text">UDP（User Datagram Protocol）用户数据报协议</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E7%89%B9%E7%82%B9"><span class="nav-number">2.1.</span> <span class="nav-text">核心特点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="nav-number">2.2.</span> <span class="nav-text">典型应用场景</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B7%B1%E5%BA%A6%E6%80%9D%E8%80%83%EF%BC%9AUDP-%E6%8A%A5%E6%96%87%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%BE%88%E5%B0%8F%EF%BC%9F%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E4%B8%A2%E4%BA%86%E4%B9%9F%E6%B2%A1%E5%85%B3%E7%B3%BB%E2%80%9D%EF%BC%9F"><span class="nav-number">2.3.</span> <span class="nav-text">深度思考：UDP 报文为什么必须很小？为什么“丢了也没关系”？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TCP%EF%BC%88Transmission-Control-Protocol%EF%BC%89%E4%BC%A0%E8%BE%93%E6%8E%A7%E5%88%B6%E5%8D%8F%E8%AE%AE"><span class="nav-number">3.</span> <span class="nav-text">TCP（Transmission Control Protocol）传输控制协议</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E7%89%B9%E7%82%B9-1"><span class="nav-number">3.1.</span> <span class="nav-text">核心特点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF-1"><span class="nav-number">3.2.</span> <span class="nav-text">典型应用场景</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6%EF%BC%88Flow-Control%EF%BC%89"><span class="nav-number">3.3.</span> <span class="nav-text">流量控制（Flow Control）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8B%A5%E5%A1%9E%E6%8E%A7%E5%88%B6%EF%BC%88Congestion-Control%EF%BC%89"><span class="nav-number">3.4.</span> <span class="nav-text">拥塞控制（Congestion Control）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B7%B1%E5%BA%A6%E6%80%9D%E8%80%83%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-TCP-%E5%BF%85%E9%A1%BB%E6%98%AF%E5%AD%97%E8%8A%82%E6%B5%81%EF%BC%8C%E8%80%8C%E4%B8%8D%E8%83%BD%E6%98%AF%E6%8A%A5%E6%96%87%EF%BC%9F"><span class="nav-number">3.5.</span> <span class="nav-text">深度思考：为什么 TCP 必须是字节流，而不能是报文？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A5%97%E6%8E%A5%E5%AD%97-Socket"><span class="nav-number">4.</span> <span class="nav-text">套接字 Socket</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9C%AC%E8%B4%A8"><span class="nav-number">4.1.</span> <span class="nav-text">1. 概念与本质</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-Socket-%E7%9A%84%E4%B8%89%E5%A4%A7%E5%85%B3%E9%94%AE%E8%A6%81%E7%B4%A0"><span class="nav-number">4.2.</span> <span class="nav-text">2. Socket 的三大关键要素</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-TCP-Socket-%E9%80%9A%E4%BF%A1%E6%97%B6%E5%BA%8F%E4%B8%8E-API-%E6%8B%86%E8%A7%A3"><span class="nav-number">4.3.</span> <span class="nav-text">3. TCP Socket 通信时序与 API 拆解</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%88%86%E5%B1%82%E6%A8%A1%E5%9E%8B"><span class="nav-number">5.</span> <span class="nav-text">分层模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%A5%E6%96%87"><span class="nav-number">6.</span> <span class="nav-text">报文</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%A0%E8%BE%93%E5%90%84%E5%B1%82%E7%9A%84%E2%80%9C%E6%95%B0%E6%8D%AE%E5%8D%95%E4%BD%8D%E2%80%9D%E5%8F%AB%E4%BB%80%E4%B9%88%EF%BC%9F%EF%BC%88%E6%9C%AF%E8%AF%AD%E9%81%BF%E5%9D%91%EF%BC%89"><span class="nav-number">6.1.</span> <span class="nav-text">传输各层的“数据单位”叫什么？（术语避坑）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#HTTPS%EF%BC%88HyperText-Transfer-Protocol-Secure%EF%BC%89%E8%B6%85%E6%96%87%E6%9C%AC%E4%BC%A0%E8%BE%93%E5%AE%89%E5%85%A8%E5%8D%8F%E8%AE%AE"><span class="nav-number">7.</span> <span class="nav-text">HTTPS（HyperText Transfer Protocol Secure）超文本传输安全协议</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%EF%BC%88Symmetric-Encryption%EF%BC%89"><span class="nav-number">7.1.</span> <span class="nav-text">对称加密（Symmetric Encryption）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%EF%BC%88Asymmetric-Encryption%EF%BC%89"><span class="nav-number">7.2.</span> <span class="nav-text">非对称加密（Asymmetric Encryption）</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="张熙浚"
+      src="/images/zxjavatar.gif">
+  <p class="site-author-name" itemprop="name">张熙浚</p>
+  <div class="site-description" itemprop="description">zxj Blogs</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">222</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">70</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">78</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/zxj-2023" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zxj-2023" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="http://wpa.qq.com/msgrd?v=3&uin=2902065320&site=qq&menu=yes" title="QQ → http:&#x2F;&#x2F;wpa.qq.com&#x2F;msgrd?v&#x3D;3&amp;uin&#x3D;2902065320&amp;site&#x3D;qq&amp;menu&#x3D;yes" rel="noopener me" target="_blank"><i class="fab fa-qq fa-fw"></i>QQ</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://zxj-2023.github.io/" title="https:&#x2F;&#x2F;zxj-2023.github.io" rel="noopener" target="_blank">Zhang XiJun</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://theme-next.js.org/" title="https:&#x2F;&#x2F;theme-next.js.org" rel="noopener" target="_blank">NexT</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="面经-计网 | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          面经-计网
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-10-12 00:00:00" itemprop="dateCreated datePublished" datetime="2026-10-12T00:00:00+08:00">2026-10-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-10-20 14:33:30" itemprop="dateModified" datetime="2026-10-20T14:33:30+08:00">2026-10-20</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/" itemprop="url" rel="index"><span itemprop="name">面试</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/%E5%85%AB%E8%82%A1/" itemprop="url" rel="index"><span itemprop="name">八股</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="本文总阅读量 far fa-eye 次"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="HTTP-全流程（从输入-URL-到页面呈现）"><a href="#HTTP-全流程（从输入-URL-到页面呈现）" class="headerlink" title="HTTP 全流程（从输入 URL 到页面呈现）"></a>HTTP 全流程（从输入 URL 到页面呈现）</h2> <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">[浏览器输入URL]</span><br><span class="line">     ↓ (1) URL解析与本地缓存检查 (ServiceWorker/Memory/Disk Cache)</span><br><span class="line">     ↓ (2) DNS 递归与迭代解析 (浏览器缓存 -&gt; OS hosts -&gt; Local DNS -&gt; 根/顶级/权威DNS)</span><br><span class="line">     ↓ (3) 协议栈封装与下一跳寻址 (TCP -&gt; IP -&gt; ARP获取网关MAC)</span><br><span class="line">     ↓ (4) TCP 三次握手 (SYN -&gt; SYN+ACK -&gt; ACK, ISN同步)</span><br><span class="line">     ↓ (5) TLS 安全加密握手 (TLS 1.2 2-RTT vs TLS 1.3 1-RTT ECDHE)</span><br><span class="line">     ↓ (6) 发送 HTTP 请求并接收响应 (Nginx反向代理/网关路由/数据返回)</span><br><span class="line">     ↓ (7) 浏览器渲染管线 (DOM+CSSOM -&gt; Render Tree -&gt; Layout回流 -&gt; Paint重绘 -&gt; Composite合成)</span><br><span class="line">     ↓ (8) 连接复用或 TCP 四次挥手 (Keep-Alive 或 FIN/ACK/2MSL TIME_WAIT)</span><br><span class="line">[页面完成呈现]</span><br></pre></td></tr></table></figure>
+<h3 id="URL-的标准解构：RFC-3986-规范"><a href="#URL-的标准解构：RFC-3986-规范" class="headerlink" title="URL 的标准解构：RFC 3986 规范"></a>URL 的标准解构：RFC 3986 规范</h3><p>URL（Uniform Resource Locator，统一资源定位符）是 URI 的子集。标准通用格式如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">scheme:[//[user:password@]host[:port]][/]path[?query][#fragment]</span><br></pre></td></tr></table></figure>
+<p>我们以一个复杂的企业级 URL 为例：<br><code>https://admin:123456@api.example.com:8443/v1/models/chat?model=qwen&amp;stream=true#token-usage</code></p>
+<p>浏览器内核解析器会将其严格拆解为 7 个核心组件：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">组件名称</th>
+<th style="text-align:left">示例中的内容</th>
+<th style="text-align:left">底层语义与作用</th>
+<th style="text-align:left">面试硬核考点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. Scheme (协议方案)</strong></td>
+<td style="text-align:left"><code>https</code></td>
+<td style="text-align:left">告诉客户端采用何种应用层及传输层协议与服务端交互（如 <code>http</code>, <code>https</code>, <code>ftp</code>, <code>ws</code>, <code>file</code> 等）。</td>
+<td style="text-align:left">决定了后续是走普通 Socket 还是先进行 TLS 握手，并确定默认端口（http 默认为 80，https 默认为 443）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. Userinfo (身份凭据)</strong></td>
+<td style="text-align:left"><code>admin:123456@</code></td>
+<td style="text-align:left">用户名和密码（早期 HTTP Basic Auth 规范）。</td>
+<td style="text-align:left">⚠️ <strong>安全弃用</strong>：明文直接暴露在 URL 中极度不安全，现代浏览器基本已被废弃或发出强警告，但规范解析器仍需兼容。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. Host (主机名)</strong></td>
+<td style="text-align:left"><code>api.example.com</code></td>
+<td style="text-align:left">标识目标服务器的网络逻辑地址。可为域名、IPv4 地址（如 <code>192.168.1.1</code>）或 IPv6 地址（必须用方括号包围，如 <code>[::1]</code>）。</td>
+<td style="text-align:left">这一步提取的值将作为接下来的 DNS 解析目标，并在随后的 HTTP 请求头中作为 <code>Host:</code> 标头发送（虚拟主机路由的核心依据）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. Port (端口号)</strong></td>
+<td style="text-align:left"><code>8443</code></td>
+<td style="text-align:left">标识目标服务器操作系统上的具体网络进程/服务。</td>
+<td style="text-align:left">若 URL 中未显式指定，解析器会根据 Scheme 隐式自动补齐默认端口（HTTP 补 80，HTTPS 补 443）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>5. Path (资源路径)</strong></td>
+<td style="text-align:left"><code>/v1/models/chat</code></td>
+<td style="text-align:left">标识服务器内部的具体逻辑资源或路由映射。</td>
+<td style="text-align:left">由 <code>/</code> 分隔的层级路径，服务端反向代理（如 Nginx <code>location</code>）与后端路由框架（如 FastAPI、Spring）据此分发请求。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>6. Query (查询字符串)</strong></td>
+<td style="text-align:left"><code>?model=qwen&amp;stream=true</code></td>
+<td style="text-align:left">客户端传递给服务端的动态键值对参数，以 <code>?</code> 引导，<code>&amp;</code> 分隔。</td>
+<td style="text-align:left">必须遵循百分号编码；解析后会转化为键值对映射表供后端读取。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>7. Fragment (片段标识符 / Hash)</strong></td>
+<td style="text-align:left"><code>#token-usage</code></td>
+<td style="text-align:left">页面内部的位置锚点或客户端路由状态。</td>
+<td style="text-align:left">🚨 <strong>极高频必考点</strong>：Fragment 绝对不会随 HTTP 请求发送给服务端！它完全停留在客户端浏览器内部。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="DNS-递归与迭代解析"><a href="#DNS-递归与迭代解析" class="headerlink" title="DNS 递归与迭代解析"></a>DNS 递归与迭代解析</h3><p>互联网的域名体系是自顶向下的树状层次结构：</p>
+<ul>
+<li><strong>根域名 (Root Domain)</strong>：<code>.</code>（通常在 URL 中被省略）</li>
+<li><strong>顶级域名 (TLD, Top-Level Domain)</strong>：<code>.com</code>、<code>.cn</code>、<code>.net</code>、<code>.org</code> 等</li>
+<li><strong>二级域名 (Second-Level Domain)</strong>：<code>example.com</code>、<code>github.com</code></li>
+<li><strong>三级/子域名 (Subdomain)</strong>：<code>api.example.com</code>、<code>www.github.com</code></li>
+</ul>
+<h4 id="全链路解析时序图（递归-迭代）："><a href="#全链路解析时序图（递归-迭代）：" class="headerlink" title="全链路解析时序图（递归 + 迭代）："></a>全链路解析时序图（递归 + 迭代）：</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">[浏览器]</span><br><span class="line">   │ (1) 查浏览器 DNS 缓存</span><br><span class="line">   │ (2) 查操作系统 DNS 缓存 (OS Cache)</span><br><span class="line">   │ (3) 查操作系统 hosts 文件</span><br><span class="line">   ▼</span><br><span class="line">[本地递归 DNS (Local DNS / LDNS)] &lt;─── (这一段是【递归查询】：你帮我查到底，直接给我最终 IP)</span><br><span class="line">   │</span><br><span class="line">   ├─► (4) 问【根域名服务器 (.)】: &quot;请问 api.example.com 的 IP？&quot;</span><br><span class="line">   │   ◄── 答: &quot;我不知道具体 IP，但这是负责 .com 的【顶级域名服务器】地址，你去问它&quot;</span><br><span class="line">   │</span><br><span class="line">   ├─► (5) 问【顶级域名服务器 (.com)】: &quot;请问 api.example.com 的 IP？&quot;</span><br><span class="line">   │   ◄── 答: &quot;我不知道具体 IP，但这是负责 example.com 的【权威域名服务器】地址&quot;</span><br><span class="line">   │</span><br><span class="line">   └─► (6) 问【权威域名服务器 (example.com)】: &quot;请问 api.example.com 的 IP？&quot;</span><br><span class="line">       ◄── 答: &quot;它的 A 记录是 192.0.2.1，TTL=600秒，拿去吧！&quot;</span><br><span class="line">   ▼</span><br><span class="line">[Local DNS] 缓存该记录 ───► (7) 返回真实 IP ───► [浏览器] 开始发起 TCP 建连</span><br><span class="line"> (上面 4/5/6 这一段是【迭代查询】：一步步指引下一个去处，由 Local DNS 自己跑腿)</span><br></pre></td></tr></table></figure>
+<h3 id="协议栈封装与下一跳寻址（TCP-➔-IP-➔-ARP-获取网关-MAC）"><a href="#协议栈封装与下一跳寻址（TCP-➔-IP-➔-ARP-获取网关-MAC）" class="headerlink" title="协议栈封装与下一跳寻址（TCP ➔ IP ➔ ARP 获取网关 MAC）"></a>协议栈封装与下一跳寻址（TCP ➔ IP ➔ ARP 获取网关 MAC）</h3><p>拿到目标服务器 IP 后，数据在真正被网卡物理发射出去之前，需要经过<strong>逐层协议封装</strong>与<strong>下一跳路由寻址</strong>。</p>
+<ol>
+<li><strong>IP 与 MAC 地址的核心分工</strong>：<ul>
+<li><strong>IP 地址（网络层 / 逻辑地址）</strong>：标定通信的<strong>终极目的地</strong>（如目标服务器公网 IP），在整个公网传输中<strong>全程保持不变</strong>。</li>
+<li><strong>MAC 地址（数据链路层 / 物理地址）</strong>：标定局域网内物理设备之间的<strong>下一跳交接棒</strong>，每经过一次路由器转发，<strong>下一跳的 MAC 地址都在不断被替换</strong>。</li>
+<li><strong>核心物理现实</strong>：主机网卡只能与局域网内的直连设备通信，物理上无法直接将电信号发射给千里之外的目标服务器网卡，因此第一跳必须发给身边的<strong>默认网关（路由器）</strong>。</li>
+</ul>
+</li>
+<li><strong>自顶向下的协议栈封装（穿马甲）</strong>：<ul>
+<li><strong>传输层（TCP 首部 20 字节）</strong>：封装源端口（内核分配的临时随机端口）和目的端口（80/443），加上序列号 Seq 和确认号 Ack，形成 <strong>TCP 报文段 (Segment)</strong>。</li>
+<li><strong>网络层（IP 首部 20 字节）</strong>：封装源 IP（本机内网 IP）和目的 IP（服务器终极公网 IP），加上协议号 6 (TCP)，形成 <strong>IP 数据报 (Packet)</strong>。</li>
+</ul>
+</li>
+<li><strong>下一跳路由决策与 ARP 寻址</strong>：<ul>
+<li><strong>跨网段判定</strong>：操作系统拿目标 IP 与本机子网掩码做与运算，判定目标服务器属于外网跨网段通信，依据路由表决定必须将数据首先交由<strong>默认网关（Default Gateway，如 <code>192.168.1.1</code>）</strong>转发。</li>
+<li><strong>目的 MAC 必须填网关 MAC</strong>：以太网帧头部的目的 MAC <strong>绝不能填目标服务器的 MAC</strong>（跨网段根本接触不到），必须填写<strong>网关路由器的物理 MAC 地址</strong>。</li>
+<li><strong>ARP 地址解析协议</strong>：<ul>
+<li>电脑首先查询本地内核 <strong>ARP 缓存表</strong>（<code>arp -a</code>）；</li>
+<li>若未命中，向局域网广播发送 <strong>ARP 请求报文</strong>（目的 MAC 为 <code>FF:FF:FF:FF:FF:FF</code>，询问“谁是网关 IP？请告诉我物理 MAC”）；</li>
+<li>网关路由器收到后单播回复 <strong>ARP 应答报文</strong>，告知其物理 MAC（如 <code>BB:BB:BB:BB:BB:BB</code>），电脑将其写入缓存。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>以太网帧组装与发射</strong>：<ul>
+<li>数据链路层组装以太网帧：<strong>目的 MAC 填网关 MAC、源 MAC 填本机 MAC</strong>，帧类型为 <code>0x0800</code> (IPv4)，末尾附加 4 字节 FCS (CRC32) 差错校验；</li>
+<li>物理层网卡将帧转化为电信号/光脉冲发出；网关路由器接收后拆掉以太网头，根据 IP 头查询全局路由表，换上新的下一跳 MAC 继续接力转发（<strong>内层的源 IP 和目的 IP 全程保持不变</strong>）。</li>
+</ul>
+</li>
+</ol>
+<h2 id="UDP（User-Datagram-Protocol）用户数据报协议"><a href="#UDP（User-Datagram-Protocol）用户数据报协议" class="headerlink" title="UDP（User Datagram Protocol）用户数据报协议"></a>UDP（User Datagram Protocol）用户数据报协议</h2><p>UDP（用户数据报协议）是传输层一个“无连接、不可靠、面向报文”的轻量级传输协议。</p>
+<h3 id="核心特点"><a href="#核心特点" class="headerlink" title="核心特点"></a>核心特点</h3><ol>
+<li><strong>无连接、零握手 (0-RTT)</strong>：<ul>
+<li>发送数据前无需经历三次握手，结束后无需四次挥手，即发即走，无建连延迟。</li>
+</ul>
+</li>
+<li><strong>极简头部、极低开销</strong>：<ul>
+<li>报文头固定仅 <strong>8 字节</strong>（源端口、目的端口、长度、校验和），相比 TCP 至少 20 字节节省大量网络带宽。</li>
+</ul>
+</li>
+<li><strong>无连接状态、支撑海量并发</strong>：<ul>
+<li>内核不维护复杂的连接状态机、重传定时器与滑动窗口，单机承载高并发 Socket 的能力远超 TCP。</li>
+</ul>
+</li>
+<li><strong>面向报文、天然无粘包</strong>：<ul>
+<li>保留应用层数据包的物理边界，发多大就收多大，既不拆分也不合并，无粘包半包困扰。</li>
+</ul>
+</li>
+<li><strong>尽力而为（实时性优先）</strong>：<ul>
+<li>无确认应答（ACK）、无超时重传、无拥塞控制，网络拥堵时不主动退避降速，保障极致低延迟。</li>
+</ul>
+</li>
+<li><strong>原生支持广播与组播</strong>：<ul>
+<li>不仅支持一对一单播通信，还原生支持一对多（组播）和一对全（局域网广播）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="典型应用场景"><a href="#典型应用场景" class="headerlink" title="典型应用场景"></a>典型应用场景</h3><ol>
+<li><strong>强实时音视频交互 (RTC)</strong>：<ul>
+<li>典型如 WebRTC（腾讯会议、飞书、Zoom）、VoIP 电话。人类感官“宁可掉一帧，也不能卡一秒”，用 UDP 避免 TCP 丢包重传导致的画面冻结与延迟累积。</li>
+</ul>
+</li>
+<li><strong>高频状态同步的竞技网游</strong>：<ul>
+<li>典型如王者荣耀、CS:GO、英雄联盟。玩家高频同步实时坐标（每秒 30~60 次），历史旧坐标丢包无需重传，直接消费最新帧，防止人物回拉瞬移。</li>
+</ul>
+</li>
+<li><strong>轻量即时的一问一答服务</strong>：<ul>
+<li>典型如 <strong>DNS 域名解析 (53)</strong>（单次往返即搞定，省去 TCP 握手）、<strong>DHCP 动态分配 IP (67/68)</strong>（局域网广播寻址）、<strong>NTP 时间校准 (123)</strong>。</li>
+</ul>
+</li>
+<li><strong>局域网设备自动发现</strong>：<ul>
+<li>典型如智能家居 mDNS、手机投屏（DLNA / AirPlay），利用 UDP 广播/组播一次性搜寻局域网内所有可用设备。</li>
+</ul>
+</li>
+<li><strong>现代可靠传输底座 (HTTP/3 / QUIC)</strong>：<ul>
+<li>利用 UDP 的灵活性在应用层重写连接、多路复用与抗弱网拥塞控制，彻底根治传统 TCP 队头阻塞。</li>
+</ul>
+</li>
+</ol>
+<h3 id="深度思考：UDP-报文为什么必须很小？为什么“丢了也没关系”？"><a href="#深度思考：UDP-报文为什么必须很小？为什么“丢了也没关系”？" class="headerlink" title="深度思考：UDP 报文为什么必须很小？为什么“丢了也没关系”？"></a>深度思考：UDP 报文为什么必须很小？为什么“丢了也没关系”？</h3><ol>
+<li><strong>为什么 UDP 报文在工程上都很小？（避开致命的 IP 级分片）</strong>：<ul>
+<li>理论上单包最大可达 64 KB，但<strong>工程实践中严格限制在 MTU（通常 1500 字节，扣除包头后小于 1472 字节，常控制在 1400 字节以内）</strong>；</li>
+<li>根本原因：UDP 报文若超过 MTU，底层 IP 协议就会强行分片。IP 分片极其脆弱，数十个分片中只要有任意一个在网络中丢失，整包数据全部报废。因此 UDP 必须保持“小报文”以彻底杜绝底层分片。</li>
+</ul>
+</li>
+<li><strong>为什么在 UDP 场景下数据“丢了也没关系”？（时效性压倒一切）</strong>：<ul>
+<li>数据的价值具有极强的时效性，随着时间流逝旧数据会迅速变成无价值甚至有害的垃圾；</li>
+<li><strong>竞技网游</strong>：玩家 10ms 前的旧坐标丢了无需重传，因为 15ms 的最新坐标马上就到；若重传旧坐标反而导致人物在屏幕上“反复瞬移回拉”；</li>
+<li><strong>音视频通话</strong>：丢掉一帧画面人眼可通过视觉暂留脑补，若为了重传导致画面停滞 1 秒，通话体验将彻底毁灭（“宁可掉一帧，绝不卡一秒”）；</li>
+<li><strong>DNS 查询</strong>：报文仅几十字节，超时直接重发一个新查询即可，无需在内核为单次请求维护复杂的重传状态机。</li>
+</ul>
+</li>
+</ol>
+<h2 id="TCP（Transmission-Control-Protocol）传输控制协议"><a href="#TCP（Transmission-Control-Protocol）传输控制协议" class="headerlink" title="TCP（Transmission Control Protocol）传输控制协议"></a>TCP（Transmission Control Protocol）传输控制协议</h2><p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1854teHE2d/?spm_id_from=333.337.search-card.all.click&amp;vd_source=bacf29bd4bb51f2ecf08a1ac7c7d8f11">理解TCP和UDP协议的核心原理和区别_哔哩哔哩_bilibili</a></p>
+<p>TCP（传输控制协议）是传输层一个“面向连接的、端到端绝对可靠的、面向全双工字节流”的传输协议。</p>
+<h3 id="核心特点-1"><a href="#核心特点-1" class="headerlink" title="核心特点"></a>核心特点</h3><ol>
+<li><strong>面向连接（有始有终）</strong>：<ul>
+<li>通信前必须经过 <strong>三次握手</strong> 建立连接，结束后通过 <strong>四次挥手</strong> 优雅释放。</li>
+</ul>
+</li>
+<li><strong>绝对可靠交付（不丢、不重、不乱）</strong>：<ul>
+<li>依靠 <strong>校验和</strong>、<strong>序列号（Seq 解决乱序）</strong>、<strong>确认应答（ACK）</strong> 和 <strong>超时/快速重传机制</strong>，确保不可靠的底层网络中数据 100% 正确送达。</li>
+</ul>
+</li>
+<li><strong>流量控制（滑动窗口 —— 防撑爆对端）</strong>：<ul>
+<li>接收方根据自己当前缓冲区剩余大小，动态通告发送方“还能发多少字节”，防止把接收端撑爆。</li>
+</ul>
+</li>
+<li><strong>拥塞控制（BBR/慢启动 —— 防堵死公网）</strong>：<ul>
+<li>根据全网拥堵状况动态计算拥塞窗口，防止海量并发流量压垮主干路由器。</li>
+</ul>
+</li>
+<li><strong>面向全双工字节流（带来粘包）</strong>：<ul>
+<li>双向可同时独立收发；数据像自来水一样无边界，底层自由分拆合并，应用层需自行界定报文边界。</li>
+</ul>
+</li>
+</ol>
+<h3 id="典型应用场景-1"><a href="#典型应用场景-1" class="headerlink" title="典型应用场景"></a>典型应用场景</h3><ol>
+<li><strong>Web 网页与 API 交互</strong>：HTTP/1.1、HTTP/2、HTTPS 全站通信，要求 HTML、JS、图片及接口数据 100% 完整无缺。</li>
+<li><strong>数据库与远程连接</strong>：MySQL、Redis、PostgreSQL、SSH 远程终端，严禁任何指令与数据字节发生丢失。</li>
+<li><strong>文件传输与关键指令</strong>：FTP/SFTP 大文件下载、金融交易指令、邮件收发（SMTP/IMAP），要求端到端绝对准确。</li>
+</ol>
+<h3 id="流量控制（Flow-Control）"><a href="#流量控制（Flow-Control）" class="headerlink" title="流量控制（Flow Control）"></a>流量控制（Flow Control）</h3><ol>
+<li><strong>流量控制的关键</strong>：在于<strong>接收方能处理多大的数据</strong>。<ul>
+<li>接收方能吃多少，发送方才能喂多少，绝不能把接收方撑爆。</li>
+<li>接收方根据自己接收缓冲区的剩余大小，在回包中动态通告接收窗口（<code>rwnd</code>），限制发送方的发送速率。</li>
+</ul>
+</li>
+<li><strong>流量控制的核心是滑动窗口机制</strong>：<ul>
+<li>分别定义发送方和接收方的滑动窗口。</li>
+<li>只有确定接收了数据、发回了 ACK，滑动窗口才向后滑动。</li>
+</ul>
+</li>
+<li><strong>在滑动窗口基础上，引申出后退 N 帧协议 (GBN) 和选择重传协议 (SR)</strong>：<ul>
+<li><strong>后退 N 帧协议 (GBN)</strong>：发送窗口大于 1，接收窗口等于 1。接收端只能按序接收，一旦中间丢包，后续到达的数据全部丢弃，发送方必须从丢包处开始把后面的帧全部后退重传。</li>
+<li><strong>选择重传协议 (SR)</strong>：发送窗口大于 1，接收窗口大于 1。接收端有缓存可以暂存乱序到达的包，发送方只需要精准重传丢失的那一帧。</li>
+<li><strong>TCP 的演进</strong>：基础 TCP 使用累计确认（类似 GBN），但接收端会把乱序包暂存到队列中；现代开启 <strong>SACK（选择性确认）</strong> 后，只重传真正丢失的段，本质上进化为了选择重传（SR）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="拥塞控制（Congestion-Control）"><a href="#拥塞控制（Congestion-Control）" class="headerlink" title="拥塞控制（Congestion Control）"></a>拥塞控制（Congestion Control）</h3><ol>
+<li><p><strong>核心作用与本质</strong>：</p>
+<ul>
+<li>拥塞控制的作用是为了<strong>防止网络拥堵</strong>。</li>
+<li>数据传输的过程中要经过多个路由器和交换机，若路由器的缓冲区满了，就会发生丢包。</li>
+<li>为了防止这种情况，发送端内核在本地维护了一个关键状态变量：<strong><code>cwnd</code>（Congestion Window，拥塞窗口）</strong>。</li>
+<li>最终发包上限必须同时受制于“接收方的胃口”和“马路的承载力”，实际发送窗口大小：<script type="math/tex; mode=display">\text{实际发送窗口 } W = \min(\text{接收窗口 } rwnd, \text{拥塞窗口 } cwnd)</script></li>
+</ul>
+</li>
+<li><p><strong>四大经典算法阶段（加法增大，乘法减小 AIMD）</strong>：</p>
+<p><img src="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261020124132138.png" alt="image-20261020124132138"></p>
+<ul>
+<li><strong>慢启动 (Slow Start)</strong>：初始 <code>cwnd</code> 很小（1~10 个 MSS），每收到一个 ACK 加 1，每个往返时间（RTT）翻一倍，呈<strong>指数级增长</strong>，快速试探空闲带宽。</li>
+<li><strong>拥塞避免 (Congestion Avoidance)</strong>：当 <code>cwnd &gt;= ssthresh</code>（慢启动阈值）时踩刹车，转为<strong>加法增大</strong>，每个 RTT 只线性增加 1 个 MSS，平缓摸索网络物理极限。</li>
+<li><strong>网络拥塞处理（丢包处置）</strong>：<ul>
+<li><strong>超时重传 (RTO 超时)</strong>：恶性严重拥塞，阈值砍半（<code>ssthresh = cwnd / 2</code>），<code>cwnd</code> 直接被砸回 1，重新慢启动。</li>
+<li><strong>快速重传 (收到 3 个 Duplicate ACK)</strong>：轻度拥塞，网络未瘫痪，立即重传缺失包，进入快速恢复。</li>
+</ul>
+</li>
+<li><strong>快速恢复 (Fast Recovery)</strong>：阈值砍半（<code>ssthresh = cwnd / 2</code>），设置 <code>cwnd = ssthresh + 3</code>，绝不砸回 1，直接跳过慢启动从高位继续线性加法增大，维持高吞吐。</li>
+</ul>
+</li>
+</ol>
+<h3 id="深度思考：为什么-TCP-必须是字节流，而不能是报文？"><a href="#深度思考：为什么-TCP-必须是字节流，而不能是报文？" class="headerlink" title="深度思考：为什么 TCP 必须是字节流，而不能是报文？"></a>深度思考：为什么 TCP 必须是字节流，而不能是报文？</h3><ol>
+<li><strong>避免全盘重传的灾难（细粒度重传）</strong>：<ul>
+<li>TCP 承载的数据量通常较大（Web 页面、大文件、数据库查询）。</li>
+<li>若以“报文”为单位，一旦 10MB 的大报文在公网中丢失了某 1KB 片段，整整 10MB 就必须全部重传，公网带宽将瞬间被挤爆。</li>
+<li>抽象为“字节流”后，TCP 将每个字节独立编号，哪一段（如第 1001~2000 字节）丢了，就<strong>精准只重传丢失的那一小段字节</strong>，极大降低重传代价。</li>
+</ul>
+</li>
+<li><strong>赋予内核弹性调度的自由度</strong>：<ul>
+<li>“报文”大小写死在应用层，而“字节流”没有物理边界；</li>
+<li>内核可根据网络拥堵和滑动窗口<strong>弹性伸缩</strong>：链路通畅时把多个小写操作合并为大段（MSS 1460 字节）发出（Nagle 算法），网络拥塞时把大包拆碎成几十字节的小段发送，实现自适应流控。</li>
+</ul>
+</li>
+</ol>
+<h2 id="套接字-Socket"><a href="#套接字-Socket" class="headerlink" title="套接字 Socket"></a>套接字 Socket</h2><h3 id="1-概念与本质"><a href="#1-概念与本质" class="headerlink" title="1. 概念与本质"></a>1. 概念与本质</h3><p>Socket（套接字）是<strong>由操作系统提供的一层抽象编程接口（API）</strong>。它将极其复杂的底层物理网络、协议栈（TCP/IP 状态机、滑动窗口、拥塞控制、丢包重传、路由寻址等）与硬件，<strong>全部封装在操作系统内核中</strong>，仅给上层应用程序暴露极其简洁统一的 API（如 <code>socket()</code>、<code>bind()</code>、<code>listen()</code>、<code>accept()</code>、<code>send()</code>、<code>recv()</code>）。</p>
+<ul>
+<li><strong>用户态（程序员视角）</strong>：表现为一个<strong>文件描述符 (FD)</strong>，践行 Linux “一切皆文件” 哲学，读写网络与读写本地文件共用统一的 I/O 接口（<code>read/write</code>）。</li>
+<li><strong>内核态（系统底层视角）</strong>：是一个常驻内存的<strong>庞大数据结构实体（<code>struct socket</code> / <code>struct sock</code>）</strong>，内部封装了通信五元组、双向发送/接收缓冲区队列（<code>sk_buff</code> 链表）、TCP 状态机、协议定时器、拥塞控制引擎及 epoll 等待队列。</li>
+</ul>
+<h3 id="2-Socket-的三大关键要素"><a href="#2-Socket-的三大关键要素" class="headerlink" title="2. Socket 的三大关键要素"></a>2. Socket 的三大关键要素</h3><p><img src="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261018140538255.png" alt="image-20261018140538255"></p>
+<p>一个本地通信端点（Socket）在逻辑上由三大要素唯一确定：<strong>IP 地址 + 端口号 + 传输协议</strong>（例如：<code>192.168.1.100:8080 (TCP)</code>）。</p>
+<ul>
+<li><strong>IP 地址</strong>：标识网络中的设备位置（寻址）；</li>
+<li><strong>端口号</strong>：标识设备中的具体应用程序进程（分流）；</li>
+<li><strong>传输协议</strong>：定义数据传输的规则（TCP 或 UDP）。TCP 8080 与 UDP 8080 在内核中分属两张独立的哈希表，两者互不冲突。</li>
+</ul>
+<h3 id="3-TCP-Socket-通信时序与-API-拆解"><a href="#3-TCP-Socket-通信时序与-API-拆解" class="headerlink" title="3. TCP Socket 通信时序与 API 拆解"></a>3. TCP Socket 通信时序与 API 拆解</h3><p><img src="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261018143044459.png" alt="image-20261018143044459"></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">    【服务端 Server】                                       【客户端 Client】</span><br><span class="line">           │                                                       │</span><br><span class="line">(1) socket() 创建主动套接字                                         │</span><br><span class="line">           │                                                       │</span><br><span class="line">(2) bind() 绑定知名 IP:Port                                        │</span><br><span class="line">           │                                                       │</span><br><span class="line">(3) listen() 状态变为 LISTEN, 创建半/全连接队列                      │</span><br><span class="line">           │                                                       │</span><br><span class="line">(4) accept() 阻塞等待全连接队列就绪                                  │</span><br><span class="line">           │                                                       │</span><br><span class="line">           │ &lt;────────────── 1. SYN (seq=x) ────────────────── (1) connect() 发起建连, 进入 SYN_SENT</span><br><span class="line">           │                                                       │</span><br><span class="line">   [内核将连接挂入半连接队列]                                          │</span><br><span class="line">           │ ────────────── 2. SYN+ACK (ack=x+1, seq=y) ─────►     │</span><br><span class="line">           │                                                  [connect() 成功返回, 进入 ESTABLISHED]</span><br><span class="line">           │ &lt;────────────── 3. ACK (ack=y+1) ─────────────────     │</span><br><span class="line">           │                                                       │</span><br><span class="line">   [内核将连接移入全连接队列]                                          │</span><br><span class="line">           │                                                       │</span><br><span class="line">[accept() 从全连接队列取出就绪连接,                                  │</span><br><span class="line"> 返回全新的 conn_fd, 进入 ESTABLISHED]                             │</span><br><span class="line">           │                                                       │</span><br><span class="line">           │ ◄═════════════════ 双向数据通信 ═════════════════════► │</span><br><span class="line">           │      send() / recv()    或    write() / read()        │</span><br></pre></td></tr></table></figure>
+<p><strong>服务端核心流程（4 步）</strong>：</p>
+<ol>
+<li><strong><code>socket()</code> 创建套接字</strong>：内核分配 <code>struct socket</code> 与 <code>struct sock</code> 结构体，此时为默认的主动套接字（Active Socket），初始状态为 <code>CLOSED</code>。</li>
+<li><strong><code>bind()</code> 绑定 IP 和端口</strong>：将套接字与物理网卡 IP 和固定服务端口绑定；若端口已被占用则报错 <code>EADDRINUSE</code>。</li>
+<li><strong><code>listen()</code> 监听连接请求（核心蜕变）</strong>：<ul>
+<li>角色由“主动”变为“被动监听”，状态变为 <code>LISTEN</code>；</li>
+<li>内核开辟两大核心队列：<strong>半连接队列 (SYN Queue)</strong> 暂存收到 SYN 后的半开连接；<strong>全连接队列 (Accept Queue)</strong> 存放三次握手彻底完成后的就绪连接（<code>backlog</code> 参数决定全连接队列上限）。</li>
+</ul>
+</li>
+<li><strong><code>accept()</code> 接受连接（产生专属套接字）</strong>：<ul>
+<li><strong>绝不参与三次握手</strong>！三次握手完全由内核在底层自主闭环完成；</li>
+<li><code>accept()</code> 仅负责从内核全连接队列中提取已完成握手的就绪连接；</li>
+<li>返回一个全新创建的<strong>已连接套接字（<code>conn_fd</code>）</strong>与该客户端通信，原本的监听套接字继续守在大厅监听新连接。</li>
+</ul>
+</li>
+</ol>
+<p><strong>客户端核心流程（2 步）</strong>：</p>
+<ol>
+<li><strong><code>connect()</code> 发起连接</strong>：内核自动分配空闲临时端口，向服务端发送 <code>SYN</code> 报文触发三次握手；收到服务端 <code>SYN+ACK</code> 并回传 <code>ACK</code> 后，<code>connect()</code> 成功返回，连接进入 <code>ESTABLISHED</code>。</li>
+<li><strong><code>send/recv</code> 或 <code>write/read</code> 数据通信</strong>：<ul>
+<li>在 Linux “一切皆文件” 架构下，Socket 可直接使用通用文件接口 <code>read/write</code> 读写；</li>
+<li>专用接口 <code>send/recv</code> 多了 <code>flags</code> 控制标志位（如 <code>MSG_DONTWAIT</code> 非阻塞、<code>MSG_PEEK</code> 预读不移出缓冲区、<code>MSG_OOB</code> 带外紧急数据）。</li>
+</ul>
+</li>
+</ol>
+<h2 id="分层模型"><a href="#分层模型" class="headerlink" title="分层模型"></a>分层模型</h2> <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"> OSI 七层模型 (理论标准)       TCP/IP 四层模型 (工业界事实标准)    五层折中模型 (教学/面试经典)</span><br><span class="line">┌──────────────────────┐      ┌───────────────────────────┐      ┌──────────────────────┐</span><br><span class="line">│ 7. 应用层 (Application)│      │                           │      │ 5. 应用层 (Application)│</span><br><span class="line">├──────────────────────┤      │  应用层 (Application)      │      │    (合并了表、会、应)    │</span><br><span class="line">│ 6. 表示层 (Presentation)│ ───►│  (HTTP, DNS, SSH, TLS等)  │ ───► ├──────────────────────┤</span><br><span class="line">├──────────────────────┤      │                           │      │                      │</span><br><span class="line">│ 5. 会话层 (Session)   │      │                           │      │                      │</span><br><span class="line">├──────────────────────┤      ├───────────────────────────┤      ├──────────────────────┤</span><br><span class="line">│ 4. 传输层 (Transport)  │ ───► │  传输层 (Transport) (TCP/UDP)│ ───► │ 4. 传输层 (Transport)  │</span><br><span class="line">├──────────────────────┤      ├───────────────────────────┤      ├──────────────────────┤</span><br><span class="line">│ 3. 网络层 (Network)    │ ───► │  网络互联层 (IP, ICMP)     │ ───► │ 3. 网络层 (Network)    │</span><br><span class="line">├──────────────────────┤      ├───────────────────────────┤      ├──────────────────────┤</span><br><span class="line">│ 2. 数据链路层 (Data Link)│ ───►│  网络接口层 (Network Access)│ ───► │ 2. 数据链路层 (Data Link)│</span><br><span class="line">├──────────────────────┤      │  (以太网驱动、物理网卡等)  │      ├──────────────────────┤</span><br><span class="line">│ 1. 物理层 (Physical)   │      │                           │      │ 1. 物理层 (Physical)   │</span><br><span class="line">└──────────────────────┘      └───────────────────────────┘      └──────────────────────┘</span><br></pre></td></tr></table></figure>
+<ol>
+<li>OSI 七层参考模型：ISO 国际标准化组织提出的理论标准，划分细致，但因实现复杂、商业化滞后，成了“理论很丰满、现实没用上”的模型；</li>
+<li>TCP/IP 四层模型：工业界真实跑在互联网上的事实标准，将复杂的上三层统一合并为应用层，下两层合并为网络接口层；</li>
+<li>五层原理模型：高校教学、408 考研及大厂面试最常用、最清晰的折中模型。</li>
+</ol>
+<h2 id="报文"><a href="#报文" class="headerlink" title="报文"></a>报文</h2><p>我们在浏览器里访问网页，或者 Agent 调用大模型时，发送的 HTTP 请求就是一个最标准的应用层报文：</p>
+<figure class="highlight http"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────────────────────────────────┐</span><br><span class="line">│ 1. 报文头部 (Header - 相当于信封)：                     │</span><br><span class="line">│    POST /v1/chat/completions HTTP/1.1                  │</span><br><span class="line">│    Host: api.deepseek.com                              │</span><br><span class="line">│    Content-Type: application/json                      │</span><br><span class="line">│    Content-Length: 42                                  │</span><br><span class="line">├────────────────────────────────────────────────────────┤</span><br><span class="line">│ 2. 空行 (\r\n - 区分信封与信纸的分隔符)                │</span><br><span class="line">├────────────────────────────────────────────────────────┤</span><br><span class="line">│ 3. 报文载荷 (Body / Payload - 相当于信纸正文)：        │</span><br><span class="line">│    &#123;&quot;model&quot;: &quot;deepseek-v3&quot;, &quot;prompt&quot;: &quot;你好&quot;&#125;          │</span><br><span class="line">└────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<p>这一整块包含请求行、请求头和请求正文的数据，合起来就构成了一个完整的 HTTP 请求报文。<br>服务器只有收到这样一个完整的报文，才能看懂你的意思并做出回答。</p>
+<h3 id="传输各层的“数据单位”叫什么？（术语避坑）"><a href="#传输各层的“数据单位”叫什么？（术语避坑）" class="headerlink" title="传输各层的“数据单位”叫什么？（术语避坑）"></a>传输各层的“数据单位”叫什么？（术语避坑）</h3><p>在五层网络协议栈里，数据每下沉一层，名字都会发生微妙的变化（面试经常考名词辨析）：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">层次</th>
+<th style="text-align:left">数据单位术语</th>
+<th style="text-align:left">英文名称</th>
+<th style="text-align:left">形象比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>应用层 (Application)</strong></td>
+<td style="text-align:left"><strong>报文</strong></td>
+<td style="text-align:left"><strong>Message</strong></td>
+<td style="text-align:left">用户写的整封信（如 HTTP 报文、DNS 查询报文）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>传输层 (Transport)</strong></td>
+<td style="text-align:left"><strong>报文段 / 数据报</strong></td>
+<td style="text-align:left"><strong>Segment (TCP) / Datagram (UDP)</strong></td>
+<td style="text-align:left">传输层打上端口号后的包裹（UDP 数据报）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>网络层 (Network)</strong></td>
+<td style="text-align:left"><strong>分组 / 数据报</strong></td>
+<td style="text-align:left"><strong>Packet / IP Datagram</strong></td>
+<td style="text-align:left">网络层打上 IP 地址后的标准邮包</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>数据链路层 (Data Link)</strong></td>
+<td style="text-align:left"><strong>帧</strong></td>
+<td style="text-align:left"><strong>Frame</strong></td>
+<td style="text-align:left">局域网物理介质搬运的集装箱</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>物理层 (Physical)</strong></td>
+<td style="text-align:left"><strong>比特流</strong></td>
+<td style="text-align:left"><strong>Bits</strong></td>
+<td style="text-align:left">网线里跑的 0 和 1 电脉冲</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="HTTPS（HyperText-Transfer-Protocol-Secure）超文本传输安全协议"><a href="#HTTPS（HyperText-Transfer-Protocol-Secure）超文本传输安全协议" class="headerlink" title="HTTPS（HyperText Transfer Protocol Secure）超文本传输安全协议"></a>HTTPS（HyperText Transfer Protocol Secure）超文本传输安全协议</h2><p><strong>HTTPS（HyperText Transfer Protocol Secure，超文本传输安全协议）</strong>并不是一个全新的应用层协议，它的本质是：<strong>披着 TLS/SSL 安全外衣的 HTTP</strong>。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">  【普通 HTTP 协议栈】                         【安全 HTTPS 协议栈】</span><br><span class="line">┌────────────────────────┐                  ┌────────────────────────┐</span><br><span class="line">│  应用层: HTTP (明文)    │                  │  应用层: HTTP (明文)    │</span><br><span class="line">├────────────────────────┤                  ├────────────────────────┤</span><br><span class="line">│  传输层: TCP (端口 80) │                  │  安全层: TLS/SSL (加密) │ ◄── 核心在此！</span><br><span class="line">├────────────────────────┤                  ├────────────────────────┤</span><br><span class="line">│  网络层: IP            │                  │  传输层: TCP (端口 443)│</span><br><span class="line">└────────────────────────┘                  ├────────────────────────┤</span><br><span class="line">                                            │  网络层: IP            │</span><br><span class="line">                                            └────────────────────────┘</span><br></pre></td></tr></table></figure>
+<p><img src="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/image-20261020141846187.png" alt="image-20261020141846187"></p>
+<h3 id="对称加密（Symmetric-Encryption）"><a href="#对称加密（Symmetric-Encryption）" class="headerlink" title="对称加密（Symmetric Encryption）"></a>对称加密（Symmetric Encryption）</h3><p><strong>核心定义</strong>：加密和解密使用的是“同一把密钥（Secret Key）”。</p>
+<ul>
+<li>密文 $C = \text{Encrypt}(\text{明文 } P, \text{密钥 } K)$</li>
+<li>明文 $P = \text{Decrypt}(\text{密文 } C, \text{密钥 } K)$</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">   【发送方 (Alice)】                                【接收方 (Bob)】</span><br><span class="line">         │                                                 │</span><br><span class="line">    [原始明文 P]                                      [还原明文 P]</span><br><span class="line">         │                                                 ▲</span><br><span class="line">         ▼                                                 │</span><br><span class="line">┌─────────────────┐                               ┌─────────────────┐</span><br><span class="line">│  加密算法 (E)   │                               │  解密算法 (D)   │</span><br><span class="line">└────────┬────────┘                               └────────▲────────┘</span><br><span class="line">         ▲                                                 │</span><br><span class="line">         │ ◄────────── [同一把共享密钥 K] ───────────────► │</span><br><span class="line">         │             (谁都不能告诉中间人！)              │</span><br><span class="line">         │                                                 │</span><br><span class="line">         ▼                                                 │</span><br><span class="line">    [加密密文 C] ═══════════ (公网传输) ═══════════════════╝</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>核心优势</strong>：计算速度极快，CPU 硬件指令集（如 AES-NI）加速支持好，非常适合对网络大吞吐量数据进行全量加密。</li>
+<li><strong>致命缺陷</strong>：存在“密钥分发困难”（无法在不可信信道上直接传递钥匙）和“密钥管理数量随节点呈 $O(N^2)$ 平方级爆炸”的天然问题。</li>
+<li><strong>主流算法</strong>：AES（128/192/256 位，推荐 GCM 认证加密模式）、ChaCha20（移动端高效率流密码）；历史上的 DES 与 3DES 已被淘汰。</li>
+</ul>
+<h3 id="非对称加密（Asymmetric-Encryption）"><a href="#非对称加密（Asymmetric-Encryption）" class="headerlink" title="非对称加密（Asymmetric Encryption）"></a>非对称加密（Asymmetric Encryption）</h3><p><strong>核心理解</strong>：如果 A 想给 B 发消息，B 手上有一套<strong>公钥（公开）</strong>和一个<strong>私钥（保密）</strong>。用公钥加密的数据，只能用对应的私钥打开。B 先把公钥给 A，A 把想要传输的数据用 B 的公钥加密后发给 B，B 收到后再用自己的私钥解密。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">【Alice 想发密文给 Bob】：</span><br><span class="line"> Alice 拿【Bob 的公钥】加密 ─────(公网传输)─────► 只有【Bob 的私钥】能解密！</span><br><span class="line"></span><br><span class="line">【Bob 想回复密文给 Alice】：</span><br><span class="line"> Bob 拿【Alice 的公钥】加密 ─────(公网传输)─────► 只有【Alice 的私钥】能解密！</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>核心原则</strong>：“想把秘密安全发给谁，就拿谁的公钥去加密；全世界只有接收方的私钥能解开”。</li>
+<li><strong>两大经典用法</strong>：<ol>
+<li><strong>加密通信（公钥加密 ➔ 私钥解密）</strong>：保障数据的<strong>机密性（防窃听）</strong>；</li>
+<li><strong>数字签名（私钥签名 ➔ 公钥验签）</strong>：保障发送方的<strong>身份真实性（防冒充、防篡改、防抵赖）</strong>。</li>
+</ol>
+</li>
+<li><strong>优缺点分析</strong>：<ul>
+<li><strong>优势</strong>：完美解决密钥分发难题，公钥可在不可信公网光明正大公开传播；</li>
+<li><strong>缺陷</strong>：计算极慢（涉及大数质因数分解或离散对数运算），比对称加密慢几百到上千倍，不能直接用来加密海量业务数据。</li>
+</ul>
+</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="张熙浚 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="张熙浚 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%85%AB%E8%82%A1/" rel="tag"># 八股</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/agent%E4%B8%AD%E5%9B%BE%E7%89%87%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86/" rel="prev" title="Agent 中图片如何处理：从请求适配、资产溢出存储到上下文压缩的完整架构实战">
+                  <i class="fa fa-angle-left"></i> Agent 中图片如何处理：从请求适配、资产溢出存储到上下文压缩的完整架构实战
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%85%AB%E8%82%A1/" rel="next" title="面经-八股">
+                  面经-八股 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">张熙浚</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="本站访问数 fa fa-user 次"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="本站总访问量 fa fa-eye 次"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script size="400" alpha="0.6" zIndex="-1" src="https://cdnjs.cloudflare.com/ajax/libs/ribbon.js/1.0.2/ribbon.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/4.0.7/pangu.min.js" integrity="sha256-j+yj56cdEY2CwkVtGyz18fNybFGpMGJ8JxG3GSyO2+I=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script><script src="/js/bookmark.js"></script><script src="/js/pjax.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
+<script src="/js/third-party/search/local-search.js"></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js","integrity":"sha256-stuqcu2FrjYCXDOytWFA5SoUE/r3nkp6gTglzNSlavU="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+  <script src="/js/third-party/pace.js"></script>
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">true</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"all","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js"></script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha256-XOqroi11tY4EFQMR9ZYwZWKj5ZXiftSx36RRuC3anlA=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-bounce.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous"></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="面经-agentAgent 异步工具（长耗时后台任务）的设计与完成通知1. 核心概念辨析：什么是 Agent 的“异步工具”？很多人容易把“异步”混淆为代码层面的多任务并发，在 Agent 体系中必须严格区分两个层次：  微观层面（工具并发执行）：大模型在一轮对话中同时触发了多个 tool_calls（如同时读取 3 个文件），Agent 运行时利用 asyncio 并发执行这 3 个工具。此时会">
+<meta property="og:type" content="article">
+<meta property="og:title" content="面经-agent">
+<meta property="og:url" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-agent/index.html">
+<meta property="og:site_name" content="Zhang XiJun">
+<meta property="og:description" content="面经-agentAgent 异步工具（长耗时后台任务）的设计与完成通知1. 核心概念辨析：什么是 Agent 的“异步工具”？很多人容易把“异步”混淆为代码层面的多任务并发，在 Agent 体系中必须严格区分两个层次：  微观层面（工具并发执行）：大模型在一轮对话中同时触发了多个 tool_calls（如同时读取 3 个文件），Agent 运行时利用 asyncio 并发执行这 3 个工具。此时会">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-11T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-10-11T16:00:00.000Z">
+<meta property="article:author" content="张熙浚">
+<meta property="article:tag" content="八股">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-agent/">
+
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-agent/","path":"2026/10/12/实习/面试/面经-agent/","title":"面经-agent"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>面经-agent | Zhang XiJun</title>
+  
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Zhang XiJun</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">BLOGS</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%9D%A2%E7%BB%8F-agent"><span class="nav-number">1.</span> <span class="nav-text">面经-agent</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#Agent-%E5%BC%82%E6%AD%A5%E5%B7%A5%E5%85%B7%EF%BC%88%E9%95%BF%E8%80%97%E6%97%B6%E5%90%8E%E5%8F%B0%E4%BB%BB%E5%8A%A1%EF%BC%89%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%8C%E6%88%90%E9%80%9A%E7%9F%A5"><span class="nav-number">1.1.</span> <span class="nav-text">Agent 异步工具（长耗时后台任务）的设计与完成通知</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E8%BE%A8%E6%9E%90%EF%BC%9A%E4%BB%80%E4%B9%88%E6%98%AF-Agent-%E7%9A%84%E2%80%9C%E5%BC%82%E6%AD%A5%E5%B7%A5%E5%85%B7%E2%80%9D%EF%BC%9F"><span class="nav-number">1.1.1.</span> <span class="nav-text">1. 核心概念辨析：什么是 Agent 的“异步工具”？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%90%8C%E6%AD%A5%E5%B7%A5%E5%85%B7-vs-%E5%BC%82%E6%AD%A5%E5%B7%A5%E5%85%B7%E7%9A%84%E5%88%A4%E5%AE%9A%E5%8E%9F%E5%88%99%E4%B8%8E%E9%80%89%E5%9E%8B"><span class="nav-number">1.1.2.</span> <span class="nav-text">2. 同步工具 vs 异步工具的判定原则与选型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%BC%82%E6%AD%A5%E5%B7%A5%E5%85%B7%E6%9E%B6%E6%9E%84%E5%85%A8%E6%B5%81%E7%A8%8B%E8%AE%BE%E8%AE%A1%EF%BC%88%E7%BB%93%E5%90%88-my-pi-agent-%E6%BA%90%E7%A0%81%E5%AE%9E%E6%88%98%EF%BC%89"><span class="nav-number">1.1.3.</span> <span class="nav-text">3. 异步工具架构全流程设计（结合 my-pi-agent 源码实战）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%8E%AF%E8%8A%82-1%EF%BC%9A%E8%A7%A6%E5%8F%91%E4%B8%8E%E5%8D%B3%E6%97%B6%E8%84%B1%E9%92%A9%EF%BC%88%E8%BF%94%E5%9B%9E-Task-Ticket%EF%BC%89"><span class="nav-number">1.1.3.1.</span> <span class="nav-text">环节 1：触发与即时脱钩（返回 Task Ticket）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%8E%AF%E8%8A%82-2%EF%BC%9A%E5%90%8E%E5%8F%B0%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E5%AD%A4%E5%84%BF%E8%BF%9B%E7%A8%8B%E9%98%B2%E5%BE%A1"><span class="nav-number">1.1.3.2.</span> <span class="nav-text">环节 2：后台任务状态机与孤儿进程防御</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%8E%AF%E8%8A%82-3%EF%BC%9A%E4%BB%BB%E5%8A%A1%E5%AE%8C%E6%88%90%E9%80%9A%E7%9F%A5%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%85%A5%E9%98%9F"><span class="nav-number">1.1.3.3.</span> <span class="nav-text">环节 3：任务完成通知与事件入队</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%8E%AF%E8%8A%82-4%EF%BC%9AReAct-%E4%B8%BB%E5%BE%AA%E7%8E%AF%E6%94%B6%E5%89%B2%E4%B8%8E%E9%9A%90%E5%BC%8F%E4%BA%8C%E6%AC%A1%E5%94%A4%E9%86%92%EF%BC%88Silent-Re-triggering%EF%BC%89"><span class="nav-number">1.1.3.4.</span> <span class="nav-text">环节 4：ReAct 主循环收割与隐式二次唤醒（Silent Re-triggering）</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E8%BF%9B%E9%98%B6%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%9F%BA%E4%BA%8E-tmux-%E7%BB%88%E7%AB%AF%E5%A4%9A%E8%B7%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E9%95%BF%E4%BB%BB%E5%8A%A1%E8%AE%BE%E8%AE%A1%EF%BC%88Pi-%E5%AE%98%E6%96%B9%E8%AE%BE%E8%AE%A1%E5%93%B2%E5%AD%A6%EF%BC%89"><span class="nav-number">1.1.4.</span> <span class="nav-text">4. 进阶架构：基于 tmux 终端多路复用的长任务设计（Pi 官方设计哲学）</span></a></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="张熙浚"
+      src="/images/zxjavatar.gif">
+  <p class="site-author-name" itemprop="name">张熙浚</p>
+  <div class="site-description" itemprop="description">zxj Blogs</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">222</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">70</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">78</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/zxj-2023" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zxj-2023" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="http://wpa.qq.com/msgrd?v=3&uin=2902065320&site=qq&menu=yes" title="QQ → http:&#x2F;&#x2F;wpa.qq.com&#x2F;msgrd?v&#x3D;3&amp;uin&#x3D;2902065320&amp;site&#x3D;qq&amp;menu&#x3D;yes" rel="noopener me" target="_blank"><i class="fab fa-qq fa-fw"></i>QQ</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://zxj-2023.github.io/" title="https:&#x2F;&#x2F;zxj-2023.github.io" rel="noopener" target="_blank">Zhang XiJun</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://theme-next.js.org/" title="https:&#x2F;&#x2F;theme-next.js.org" rel="noopener" target="_blank">NexT</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-agent/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="面经-agent | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          面经-agent
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-10-12 00:00:00" itemprop="dateCreated datePublished" datetime="2026-10-12T00:00:00+08:00">2026-10-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/" itemprop="url" rel="index"><span itemprop="name">面试</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/%E5%85%AB%E8%82%A1/" itemprop="url" rel="index"><span itemprop="name">八股</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="本文总阅读量 far fa-eye 次"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="面经-agent"><a href="#面经-agent" class="headerlink" title="面经-agent"></a>面经-agent</h1><h2 id="Agent-异步工具（长耗时后台任务）的设计与完成通知"><a href="#Agent-异步工具（长耗时后台任务）的设计与完成通知" class="headerlink" title="Agent 异步工具（长耗时后台任务）的设计与完成通知"></a>Agent 异步工具（长耗时后台任务）的设计与完成通知</h2><h3 id="1-核心概念辨析：什么是-Agent-的“异步工具”？"><a href="#1-核心概念辨析：什么是-Agent-的“异步工具”？" class="headerlink" title="1. 核心概念辨析：什么是 Agent 的“异步工具”？"></a>1. 核心概念辨析：什么是 Agent 的“异步工具”？</h3><p>很多人容易把“异步”混淆为代码层面的多任务并发，在 Agent 体系中必须严格区分两个层次：</p>
+<ul>
+<li><strong>微观层面（工具并发执行）</strong>：大模型在一轮对话中同时触发了多个 <code>tool_calls</code>（如同时读取 3 个文件），Agent 运行时利用 <code>asyncio</code> 并发执行这 3 个工具。此时<strong>会话仍处于同一轮等待中</strong>，属于单轮会话内部的局部耗时优化。</li>
+<li><strong>宏观层面（会话级异步工具 / 后台长任务 Background Task）</strong>：<ul>
+<li><strong>核心考点</strong>：工具本身耗时极长（几分钟甚至几小时，如批量爬虫、视频生成、模型微调训练）；</li>
+<li><strong>交互特征</strong>：工具调用后<strong>立刻脱钩返回任务凭据（<code>job_id</code>）</strong>，当前会话轮次结束，<strong>用户完全不用干等，可以继续向 Agent 提问聊其他话题</strong>；后台任务完成后，系统自动通过消息机制将结果送回上下文，<strong>隐式唤醒大模型向用户总结汇报</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-同步工具-vs-异步工具的判定原则与选型"><a href="#2-同步工具-vs-异步工具的判定原则与选型" class="headerlink" title="2. 同步工具 vs 异步工具的判定原则与选型"></a>2. 同步工具 vs 异步工具的判定原则与选型</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">核心维度</th>
+<th style="text-align:left">同步工具 (Sync Tool)</th>
+<th style="text-align:left">异步工具 (Async Tool / Background Task)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>执行耗时</strong></td>
+<td style="text-align:left"><strong>极短</strong>（毫秒级 ~ 2 秒以内）</td>
+<td style="text-align:left"><strong>长且不可控</strong>（十几秒 ~ 几分钟 ~ 几小时）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>依赖关系</strong></td>
+<td style="text-align:left"><strong>强依赖</strong>：大模型下一句话必须立刻看到该数据</td>
+<td style="text-align:left"><strong>弱依赖/解耦</strong>：大模型无需原地等待，可先向用户反馈已在后台排队办理</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>典型代表</strong></td>
+<td style="text-align:left">1. <strong>数学计算器 (<code>calculator</code>)</strong><br>2. <strong>当前时间/天气查询 (<code>get_weather</code>)</strong><br>3. <strong>知识库 RAG 向量检索 (<code>vector_search</code>)</strong>（必须拿到文本片段才能回答）</td>
+<td style="text-align:left">1. <strong>全网多源批量爬虫 (<code>crawl_500_pages</code>)</strong><br>2. <strong>AI 文生视频 / ComfyUI 工作流 (<code>generate_video</code>)</strong><br>3. <strong>代码沙箱模型训练 (<code>train_model</code>)</strong><br>4. <strong>海量数据报表导出与异步人工审批</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="3-异步工具架构全流程设计（结合-my-pi-agent-源码实战）"><a href="#3-异步工具架构全流程设计（结合-my-pi-agent-源码实战）" class="headerlink" title="3. 异步工具架构全流程设计（结合 my-pi-agent 源码实战）"></a>3. 异步工具架构全流程设计（结合 my-pi-agent 源码实战）</h3><p>在生产级 Agent 运行时中，异步工具的执行与通知由以下四大环节构成闭环：</p>
+<h4 id="环节-1：触发与即时脱钩（返回-Task-Ticket）"><a href="#环节-1：触发与即时脱钩（返回-Task-Ticket）" class="headerlink" title="环节 1：触发与即时脱钩（返回 Task Ticket）"></a>环节 1：触发与即时脱钩（返回 Task Ticket）</h4><ul>
+<li>当大模型决定调用异步工具时，工具函数<strong>绝不等待真实逻辑跑完</strong>；</li>
+<li>在 100ms 内启动后台异步协程或子进程，并<strong>立即返回一个任务凭据</strong>（如 <code>&#123;&quot;status&quot;: &quot;running&quot;, &quot;job_id&quot;: &quot;bg_000001&quot;&#125;</code>）；</li>
+<li>大模型拿到 <code>job_id</code> 后，立即向用户输出安抚确认话术（如<em>“已在后台为您启动任务 bg_000001，您无需等待，可以继续向我提问”</em>），<strong>当前轮次正常闭环结束，释放用户交互界面</strong>。</li>
+</ul>
+<h4 id="环节-2：后台任务状态机与孤儿进程防御"><a href="#环节-2：后台任务状态机与孤儿进程防御" class="headerlink" title="环节 2：后台任务状态机与孤儿进程防御"></a>环节 2：后台任务状态机与孤儿进程防御</h4><ul>
+<li>后台 Worker 维护持久化状态机：<code>PENDING</code> ➔ <code>RUNNING</code> ➔ <code>COMPLETED</code> / <code>FAILED</code> / <code>CANCELLED</code>；</li>
+<li>支持进度查询（Progress）与取消令牌（Cancellation Token）；</li>
+<li>注册进程树清理机制（如 <code>_kill_process_tree</code>），防止任务被取消或进程退出时产生失控的孤儿进程。</li>
+</ul>
+<h4 id="环节-3：任务完成通知与事件入队"><a href="#环节-3：任务完成通知与事件入队" class="headerlink" title="环节 3：任务完成通知与事件入队"></a>环节 3：任务完成通知与事件入队</h4><ul>
+<li>后台任务执行完毕后，自动组装标准结构化通知（如 <code>&lt;task_notification id=&quot;bg_000001&quot;&gt;</code> 包含退出码与输出日志）；</li>
+<li>核心动作：将通知投递至系统的<strong>动态干预队列（MessageQueue 的 Follow-up 追问队列）</strong>，静默等待主循环调度。</li>
+</ul>
+<h4 id="环节-4：ReAct-主循环收割与隐式二次唤醒（Silent-Re-triggering）"><a href="#环节-4：ReAct-主循环收割与隐式二次唤醒（Silent-Re-triggering）" class="headerlink" title="环节 4：ReAct 主循环收割与隐式二次唤醒（Silent Re-triggering）"></a>环节 4：ReAct 主循环收割与隐式二次唤醒（Silent Re-triggering）</h4><ul>
+<li>在 ReAct 微内核（<code>loop.py</code>）的外层循环中设置探测点：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># loop.py 核心收割逻辑</span></span><br><span class="line"><span class="keyword">if</span> get_follow_up_messages <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">    followups = get_follow_up_messages()</span><br><span class="line">    <span class="keyword">if</span> followups:</span><br><span class="line">        pending_messages = _as_messages(followups)</span><br><span class="line">        <span class="keyword">continue</span>  <span class="comment"># 🚨 核心：不退出循环，携带完成通知开启新一轮 ReAct！</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>绝不直接向前端倾倒冰冷的原始 JSON</strong>，而是将 <code>&lt;task_notification&gt;</code> 作为新上下文重新唤醒大模型，由大模型以自然语言组织总结并流式推给用户（如<em>“顺便向您汇报，刚才在后台运行的任务已顺利完成，这是为您整理的数据分析…”</em>）。</li>
+</ul>
+<h3 id="4-进阶架构：基于-tmux-终端多路复用的长任务设计（Pi-官方设计哲学）"><a href="#4-进阶架构：基于-tmux-终端多路复用的长任务设计（Pi-官方设计哲学）" class="headerlink" title="4. 进阶架构：基于 tmux 终端多路复用的长任务设计（Pi 官方设计哲学）"></a>4. 进阶架构：基于 tmux 终端多路复用的长任务设计（Pi 官方设计哲学）</h3><p>在 Coding Agent（如 Pi 原厂架构）中，传统通过普通子进程（<code>subprocess</code>）在后台运行命令存在三大死穴：</p>
+<ol>
+<li><strong>无伪终端 (No TTY)</strong>：进度条 <code>\r</code> 刷屏，日志缓冲严重，读出来全是 ANSI 转义乱码；</li>
+<li><strong>无法交互输入</strong>：程序若中途弹出 <code>[Y/n]</code> 或等待密码输入，后台进程当场永久死锁卡死；</li>
+<li><strong>断线不可恢复</strong>：Agent 重启后无法找回之前的终端会话。</li>
+</ol>
+<p><strong>基于 tmux 的神仙解法（四大核心操作）</strong>：</p>
+<ol>
+<li><strong>开辟独立静默会话</strong>：<code>tmux new-session -d -s task_001 &quot;command&quot;</code>，赋予子任务一个带有完整虚拟终端（PTY）的独立后台沙盒；</li>
+<li><strong>无乱码终端截屏（核心杀手锏）</strong>：调用 <code>tmux capture-pane -pt task_001</code>，tmux 内部的虚拟终端渲染引擎会把进度条和转义符消化掉，直接吐给大模型一张<strong>极其干净的终端纯文本屏幕快照</strong>；</li>
+<li><strong>模拟键盘输入</strong>：若发现程序卡在等待确认，通过 <code>tmux send-keys -t task_001 &quot;yes&quot; Enter</code> 模拟人工敲击键盘化解死锁；</li>
+<li><strong>状态检测与收割</strong>：监控任务完成标记或退出码，提取完整日志并调用 <code>tmux kill-session</code> 清理现场，最后将通知塞回 <code>MessageQueue</code> 驱动大模型向用户总结汇报。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="张熙浚 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="张熙浚 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%85%AB%E8%82%A1/" rel="tag"># 八股</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%85%AB%E8%82%A1/" rel="prev" title="面经-八股">
+                  <i class="fa fa-angle-left"></i> 面经-八股
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-rag/" rel="next" title="面经-rag">
+                  面经-rag <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">张熙浚</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="本站访问数 fa fa-user 次"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="本站总访问量 fa fa-eye 次"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script size="400" alpha="0.6" zIndex="-1" src="https://cdnjs.cloudflare.com/ajax/libs/ribbon.js/1.0.2/ribbon.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/4.0.7/pangu.min.js" integrity="sha256-j+yj56cdEY2CwkVtGyz18fNybFGpMGJ8JxG3GSyO2+I=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script><script src="/js/bookmark.js"></script><script src="/js/pjax.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
+<script src="/js/third-party/search/local-search.js"></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js","integrity":"sha256-stuqcu2FrjYCXDOytWFA5SoUE/r3nkp6gTglzNSlavU="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+  <script src="/js/third-party/pace.js"></script>
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">true</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"all","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js"></script>
+
+
+
+</body>
+</html>

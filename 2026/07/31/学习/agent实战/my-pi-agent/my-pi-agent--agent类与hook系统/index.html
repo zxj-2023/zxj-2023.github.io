@@ -22,12 +22,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
 
-    <meta name="description" content="生命周期事件 1234567891011121314151617&#x2F;&#x2F; Agent 生命周期agent_startagent_end(messages)&#x2F;&#x2F; Turn 生命周期（一轮 &#x3D; 一次助手响应 + 工具调用&#x2F;结果）turn_startturn_end(message, toolResults)&#x2F;&#x2F; 消息生命周期（user &#x2F; assistant &#x2F; toolResult 消息都会发）mes">
+    <meta name="description" content="生命周期事件1234567891011121314151617&#x2F;&#x2F; Agent 生命周期agent_startagent_end(messages)&#x2F;&#x2F; Turn 生命周期（一轮 &#x3D; 一次助手响应 + 工具调用&#x2F;结果）turn_startturn_end(message, toolResults)&#x2F;&#x2F; 消息生命周期（user &#x2F; assistant &#x2F; toolResult 消息都会发）messa">
 <meta property="og:type" content="article">
 <meta property="og:title" content="my-pi-agent--agent类与hook系统">
 <meta property="og:url" content="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--agent%E7%B1%BB%E4%B8%8Ehook%E7%B3%BB%E7%BB%9F/index.html">
 <meta property="og:site_name" content="Zhang XiJun">
-<meta property="og:description" content="生命周期事件 1234567891011121314151617&#x2F;&#x2F; Agent 生命周期agent_startagent_end(messages)&#x2F;&#x2F; Turn 生命周期（一轮 &#x3D; 一次助手响应 + 工具调用&#x2F;结果）turn_startturn_end(message, toolResults)&#x2F;&#x2F; 消息生命周期（user &#x2F; assistant &#x2F; toolResult 消息都会发）mes">
+<meta property="og:description" content="生命周期事件1234567891011121314151617&#x2F;&#x2F; Agent 生命周期agent_startagent_end(messages)&#x2F;&#x2F; Turn 生命周期（一轮 &#x3D; 一次助手响应 + 工具调用&#x2F;结果）turn_startturn_end(message, toolResults)&#x2F;&#x2F; 消息生命周期（user &#x2F; assistant &#x2F; toolResult 消息都会发）messa">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-07-30T16:00:00.000Z">
 <meta property="article:modified_time" content="2026-08-05T16:00:00.000Z">
@@ -143,28 +143,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%BA%8B%E4%BB%B6"><span class="nav-number">1.</span> <span class="nav-text">生命周期事件</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8B%E4%BB%B6%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="nav-number">2.</span> <span class="nav-text">事件的作用</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#hook%E7%B3%BB%E7%BB%9F"><span class="nav-number">3.</span> <span class="nav-text">hook系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%9A-hook-%E6%B3%A8%E5%86%8C%E8%A1%A8"><span class="nav-number">3.1.</span> <span class="nav-text">多 hook 注册表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#hookresult-%E5%B9%B2%E9%A2%84%E6%A8%A1%E5%9E%8B%E4%B8%8E%E4%BA%94%E5%A4%A7%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9"><span class="nav-number">3.2.</span> <span class="nav-text">HookResult
-干预模型与五大决策拦截点</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E5%A4%A7%E7%8B%AC%E7%AB%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9hooks.py"><span class="nav-number">3.2.1.</span> <span class="nav-text">五大独立生命周期决策拦截点（hooks.py）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#agent%E7%B1%BB%E8%BD%BB%E9%87%8F-harness-%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B"><span class="nav-number">4.</span> <span class="nav-text">Agent类（轻量 Harness
-架构演进）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E8%B0%83%E5%BA%A6%E6%80%BB%E8%A3%85%E6%9E%A2%E7%BA%BDprompt_stream-%E5%85%A8%E6%B5%81%E7%A8%8B%E5%89%96%E6%9E%90%E4%B8%8E-run-%E8%81%8C%E8%B4%A3%E8%A7%A3%E6%9E%84"><span class="nav-number">4.1.</span> <span class="nav-text">三、调度总装枢纽：prompt_stream
-全流程剖析与 run() 职责解构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#prompt_stream-%E7%9A%84%E5%85%AD%E9%98%B6%E6%AE%B5%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">4.1.1.</span> <span class="nav-text">1. prompt_stream
-的六阶段全生命周期流水线</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%80%90%E9%98%B6%E6%AE%B5%E6%8A%80%E6%9C%AF%E7%BB%86%E8%8A%82%E8%A7%A3%E5%AF%86"><span class="nav-number">4.1.1.1.</span> <span class="nav-text">逐阶段技术细节解密：</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#prompt_stream-%E4%B8%8E-run-%E7%9A%84%E8%81%8C%E8%B4%A3%E8%A7%A3%E6%9E%84"><span class="nav-number">4.1.2.</span> <span class="nav-text">2. prompt_stream 与 run()
-的职责解构</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9E%81%E7%AE%80%E6%B6%88%E8%B4%B9%E9%97%A8%E9%9D%A2run-%E7%9A%84%E4%BC%98%E9%9B%85%E9%80%80%E5%8C%96"><span class="nav-number">4.1.2.1.</span> <span class="nav-text">极简消费门面：run() 的优雅退化</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6%E8%AE%A2%E9%98%85%E7%AE%A1%E9%81%93subscribe-%E4%B8%8E-_notify-%E5%B9%BF%E6%92%AD%E5%99%A8"><span class="nav-number">4.1.3.</span> <span class="nav-text">3.
-只读事件订阅管道：subscribe 与 _notify 广播器</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#notify-%E5%B9%BF%E6%92%AD%E5%99%A8%E7%9A%84%E5%85%AD%E5%A4%A7%E5%B7%A5%E7%A8%8B%E4%BF%9D%E8%AF%81"><span class="nav-number">4.1.3.1.</span> <span class="nav-text">_notify
-广播器的六大工程保证：</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A-run_agent_loop-%E6%8A%BD%E7%A6%BB%E4%B8%BA%E7%8B%AC%E7%AB%8B%E7%BA%AF%E5%87%BD%E6%95%B0"><span class="nav-number">4.2.</span> <span class="nav-text">核心架构演进：为什么要把
-run_agent_loop 抽离为独立纯函数？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BA%AF%E5%87%BD%E6%95%B0%E6%97%A0%E7%8A%B6%E6%80%81%E5%BE%AE%E5%86%85%E6%A0%B8%E7%9A%84%E5%A8%81%E5%8A%9B%E4%BA%94%E5%A4%A7%E5%B7%A5%E7%A8%8B%E8%B4%A8%E5%8F%98"><span class="nav-number">4.2.1.</span> <span class="nav-text">1.
-纯函数无状态微内核的威力（五大工程质变）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%86%E4%B8%AD%E9%97%B4%E4%BA%8B%E4%BB%B6%E6%B5%81%E6%8F%90%E5%8D%87%E4%B8%BA%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91first-class-stream"><span class="nav-number">4.2.2.</span> <span class="nav-text">2.
-将中间“事件流”提升为系统级的一等公民（First-Class Stream）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F-callback-hook-%E7%9A%84%E4%B8%89%E5%A4%A7%E7%81%BE%E9%9A%BE%E6%89%93%E6%B4%9E%E6%8F%92%E7%AE%A1"><span class="nav-number">4.2.2.1.</span> <span class="nav-text">传统 Callback &#x2F; Hook
-的三大灾难（打洞插管）：</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%94%9F%E6%88%90%E5%99%A8asynciteratorevent%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91%E4%B9%8B%E7%BE%8E"><span class="nav-number">4.2.2.2.</span> <span class="nav-text">生成器（AsyncIterator[Event]）的一等公民之美：</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E6%B7%B1%E6%80%9Dpi-%E7%9A%84-extensionapi-%E5%A6%82%E4%BD%95%E5%B0%86%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6%E4%B8%8E%E6%8B%A6%E6%88%AA%E5%86%B3%E7%AD%96%E7%82%B9%E7%9B%B8%E8%BE%85%E7%9B%B8%E6%88%90"><span class="nav-number">4.2.3.</span> <span class="nav-text">3.
-架构深思：Pi 的 ExtensionAPI
-如何将“只读事件”与“拦截决策点”相辅相成？</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%A6%82%E5%BF%B5%E6%AD%A3%E4%BA%A4%E5%8C%96%E7%BA%AF%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6-vs-%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9"><span class="nav-number">4.2.3.1.</span> <span class="nav-text">① 概念正交化：纯只读事件 vs
-决策拦截点</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%88%9D%E5%AD%A6%E8%80%85%E5%8C%85%E6%8B%AC%E6%88%91%E4%BB%AC%E9%87%8D%E6%9E%84%E5%88%9D%E6%9C%9F%E4%BC%9A%E9%99%B7%E5%85%A5%E6%9D%82%E4%B9%B1"><span class="nav-number">4.2.3.2.</span> <span class="nav-text">②
-为什么初学者（包括我们重构初期）会陷入杂乱？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#pi-%E7%9A%84%E4%B8%89%E5%B1%82%E8%A7%A3%E8%80%A6%E7%BE%8E%E5%AD%A6extensionapi-%E4%B8%8E%E5%BE%AE%E5%86%85%E6%A0%B8%E7%9A%84%E7%B2%BE%E5%AF%86%E5%92%AC%E5%90%88"><span class="nav-number">4.2.3.3.</span> <span class="nav-text">③ Pi
-的三层解耦美学：ExtensionAPI 与微内核的精密咬合</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%BF%99%E7%A7%8D%E7%9B%B8%E8%BE%85%E7%9B%B8%E6%88%90%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%A6%99%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="nav-number">4.2.3.4.</span> <span class="nav-text">这种相辅相成的设计妙在哪里？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%97%81%E8%B7%AF%E5%B9%BF%E6%92%AD%E6%80%BB%E7%BA%BFsubscribe-%E8%AE%A2%E9%98%85%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%AC%E8%B4%A8%E4%B8%8E%E5%AE%9E%E6%88%98%E5%85%A8%E6%99%AF"><span class="nav-number">4.2.4.</span> <span class="nav-text">4.
-旁路广播总线：subscribe() 订阅机制的底层本质与实战全景</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E8%A6%81%E6%9C%89-subscribe%E4%B8%A4%E5%A4%A7%E5%88%9A%E9%9C%80%E5%9C%BA%E6%99%AF"><span class="nav-number">4.2.4.1.</span> <span class="nav-text">① 为什么必须要有
-subscribe？（两大刚需场景）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#agent.subscribe-%E7%9A%84%E5%85%A5%E5%8F%82%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">4.2.4.2.</span> <span class="nav-text">② agent.subscribe(…)
-的入参到底是什么？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AE%A2%E9%98%85%E5%8F%AA%E8%83%BD%E7%9C%8B%E5%88%B0%E4%BA%8B%E4%BB%B6%E7%B1%BB%E5%9E%8B%E5%90%97%E7%BB%9D%E5%AF%B9%E4%B8%8D%E6%98%AF"><span class="nav-number">4.2.4.3.</span> <span class="nav-text">③
-订阅只能看到事件类型吗？（绝对不是！）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BA%95%E5%B1%82%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E4%B8%89%E9%83%A8%E6%9B%B2%E6%9C%BA%E5%88%B6"><span class="nav-number">4.2.4.4.</span> <span class="nav-text">④ 底层实现原理（三部曲机制）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BE%AE%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E6%B5%81%E6%B0%B4%E7%BA%BF%E7%8B%AC%E7%AB%8B%E4%B8%93%E6%96%87%E5%AF%BC%E8%88%AA"><span class="nav-number">4.3.</span> <span class="nav-text">5.
-微内核调度流水线独立专文导航</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%BA%8B%E4%BB%B6"><span class="nav-number">1.</span> <span class="nav-text">生命周期事件</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8B%E4%BB%B6%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="nav-number">2.</span> <span class="nav-text">事件的作用</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#hook%E7%B3%BB%E7%BB%9F"><span class="nav-number">3.</span> <span class="nav-text">hook系统</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%9A-hook-%E6%B3%A8%E5%86%8C%E8%A1%A8"><span class="nav-number">3.1.</span> <span class="nav-text">多 hook 注册表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#HookResult-%E5%B9%B2%E9%A2%84%E6%A8%A1%E5%9E%8B%E4%B8%8E%E4%BA%94%E5%A4%A7%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9"><span class="nav-number">3.2.</span> <span class="nav-text">HookResult 干预模型与五大决策拦截点</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E5%A4%A7%E7%8B%AC%E7%AB%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9%EF%BC%88hooks-py%EF%BC%89"><span class="nav-number">3.2.1.</span> <span class="nav-text">五大独立生命周期决策拦截点（hooks.py）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#Agent%E7%B1%BB%EF%BC%88%E8%BD%BB%E9%87%8F-Harness-%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">Agent类（轻量 Harness 架构演进）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%B0%83%E5%BA%A6%E6%80%BB%E8%A3%85%E6%9E%A2%E7%BA%BD%EF%BC%9Aprompt-stream-%E5%85%A8%E6%B5%81%E7%A8%8B%E5%89%96%E6%9E%90%E4%B8%8E-run-%E8%81%8C%E8%B4%A3%E8%A7%A3%E6%9E%84"><span class="nav-number">4.1.</span> <span class="nav-text">三、调度总装枢纽：prompt_stream 全流程剖析与 run() 职责解构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-prompt-stream-%E7%9A%84%E5%85%AD%E9%98%B6%E6%AE%B5%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">4.1.1.</span> <span class="nav-text">1. prompt_stream 的六阶段全生命周期流水线</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%80%90%E9%98%B6%E6%AE%B5%E6%8A%80%E6%9C%AF%E7%BB%86%E8%8A%82%E8%A7%A3%E5%AF%86%EF%BC%9A"><span class="nav-number">4.1.1.1.</span> <span class="nav-text">逐阶段技术细节解密：</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-prompt-stream-%E4%B8%8E-run-%E7%9A%84%E8%81%8C%E8%B4%A3%E8%A7%A3%E6%9E%84"><span class="nav-number">4.1.2.</span> <span class="nav-text">2. prompt_stream 与 run() 的职责解构</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9E%81%E7%AE%80%E6%B6%88%E8%B4%B9%E9%97%A8%E9%9D%A2%EF%BC%9Arun-%E7%9A%84%E4%BC%98%E9%9B%85%E9%80%80%E5%8C%96"><span class="nav-number">4.1.2.1.</span> <span class="nav-text">极简消费门面：run() 的优雅退化</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6%E8%AE%A2%E9%98%85%E7%AE%A1%E9%81%93%EF%BC%9Asubscribe-%E4%B8%8E-notify-%E5%B9%BF%E6%92%AD%E5%99%A8"><span class="nav-number">4.1.3.</span> <span class="nav-text">3. 只读事件订阅管道：subscribe 与 _notify 广播器</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#notify-%E5%B9%BF%E6%92%AD%E5%99%A8%E7%9A%84%E5%85%AD%E5%A4%A7%E5%B7%A5%E7%A8%8B%E4%BF%9D%E8%AF%81%EF%BC%9A"><span class="nav-number">4.1.3.1.</span> <span class="nav-text">_notify 广播器的六大工程保证：</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%E6%BC%94%E8%BF%9B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A-run-agent-loop-%E6%8A%BD%E7%A6%BB%E4%B8%BA%E7%8B%AC%E7%AB%8B%E7%BA%AF%E5%87%BD%E6%95%B0%EF%BC%9F"><span class="nav-number">4.2.</span> <span class="nav-text">核心架构演进：为什么要把 run_agent_loop 抽离为独立纯函数？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E7%BA%AF%E5%87%BD%E6%95%B0%E6%97%A0%E7%8A%B6%E6%80%81%E5%BE%AE%E5%86%85%E6%A0%B8%E7%9A%84%E5%A8%81%E5%8A%9B%EF%BC%88%E4%BA%94%E5%A4%A7%E5%B7%A5%E7%A8%8B%E8%B4%A8%E5%8F%98%EF%BC%89"><span class="nav-number">4.2.1.</span> <span class="nav-text">1. 纯函数无状态微内核的威力（五大工程质变）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%B0%86%E4%B8%AD%E9%97%B4%E2%80%9C%E4%BA%8B%E4%BB%B6%E6%B5%81%E2%80%9D%E6%8F%90%E5%8D%87%E4%B8%BA%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91%EF%BC%88First-Class-Stream%EF%BC%89"><span class="nav-number">4.2.2.</span> <span class="nav-text">2. 将中间“事件流”提升为系统级的一等公民（First-Class Stream）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F-Callback-Hook-%E7%9A%84%E4%B8%89%E5%A4%A7%E7%81%BE%E9%9A%BE%EF%BC%88%E6%89%93%E6%B4%9E%E6%8F%92%E7%AE%A1%EF%BC%89%EF%BC%9A"><span class="nav-number">4.2.2.1.</span> <span class="nav-text">传统 Callback &#x2F; Hook 的三大灾难（打洞插管）：</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%94%9F%E6%88%90%E5%99%A8%EF%BC%88AsyncIterator-Event-%EF%BC%89%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91%E4%B9%8B%E7%BE%8E%EF%BC%9A"><span class="nav-number">4.2.2.2.</span> <span class="nav-text">生成器（AsyncIterator[Event]）的一等公民之美：</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%9E%B6%E6%9E%84%E6%B7%B1%E6%80%9D%EF%BC%9APi-%E7%9A%84-ExtensionAPI-%E5%A6%82%E4%BD%95%E5%B0%86%E2%80%9C%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6%E2%80%9D%E4%B8%8E%E2%80%9C%E6%8B%A6%E6%88%AA%E5%86%B3%E7%AD%96%E7%82%B9%E2%80%9D%E7%9B%B8%E8%BE%85%E7%9B%B8%E6%88%90%EF%BC%9F"><span class="nav-number">4.2.3.</span> <span class="nav-text">3. 架构深思：Pi 的 ExtensionAPI 如何将“只读事件”与“拦截决策点”相辅相成？</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A0-%E6%A6%82%E5%BF%B5%E6%AD%A3%E4%BA%A4%E5%8C%96%EF%BC%9A%E7%BA%AF%E5%8F%AA%E8%AF%BB%E4%BA%8B%E4%BB%B6-vs-%E5%86%B3%E7%AD%96%E6%8B%A6%E6%88%AA%E7%82%B9"><span class="nav-number">4.2.3.1.</span> <span class="nav-text">① 概念正交化：纯只读事件 vs 决策拦截点</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%88%9D%E5%AD%A6%E8%80%85%EF%BC%88%E5%8C%85%E6%8B%AC%E6%88%91%E4%BB%AC%E9%87%8D%E6%9E%84%E5%88%9D%E6%9C%9F%EF%BC%89%E4%BC%9A%E9%99%B7%E5%85%A5%E6%9D%82%E4%B9%B1%EF%BC%9F"><span class="nav-number">4.2.3.2.</span> <span class="nav-text">② 为什么初学者（包括我们重构初期）会陷入杂乱？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A2-Pi-%E7%9A%84%E4%B8%89%E5%B1%82%E8%A7%A3%E8%80%A6%E7%BE%8E%E5%AD%A6%EF%BC%9AExtensionAPI-%E4%B8%8E%E5%BE%AE%E5%86%85%E6%A0%B8%E7%9A%84%E7%B2%BE%E5%AF%86%E5%92%AC%E5%90%88"><span class="nav-number">4.2.3.3.</span> <span class="nav-text">③ Pi 的三层解耦美学：ExtensionAPI 与微内核的精密咬合</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%BF%99%E7%A7%8D%E7%9B%B8%E8%BE%85%E7%9B%B8%E6%88%90%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%A6%99%E5%9C%A8%E5%93%AA%E9%87%8C%EF%BC%9F"><span class="nav-number">4.2.3.4.</span> <span class="nav-text">这种相辅相成的设计妙在哪里？</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E6%97%81%E8%B7%AF%E5%B9%BF%E6%92%AD%E6%80%BB%E7%BA%BF%EF%BC%9Asubscribe-%E8%AE%A2%E9%98%85%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BA%95%E5%B1%82%E6%9C%AC%E8%B4%A8%E4%B8%8E%E5%AE%9E%E6%88%98%E5%85%A8%E6%99%AF"><span class="nav-number">4.2.4.</span> <span class="nav-text">4. 旁路广播总线：subscribe() 订阅机制的底层本质与实战全景</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A0-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E8%A6%81%E6%9C%89-subscribe%EF%BC%9F%EF%BC%88%E4%B8%A4%E5%A4%A7%E5%88%9A%E9%9C%80%E5%9C%BA%E6%99%AF%EF%BC%89"><span class="nav-number">4.2.4.1.</span> <span class="nav-text">① 为什么必须要有 subscribe？（两大刚需场景）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A1-agent-subscribe-%E2%80%A6-%E7%9A%84%E5%85%A5%E5%8F%82%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-number">4.2.4.2.</span> <span class="nav-text">② agent.subscribe(…) 的入参到底是什么？</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A2-%E8%AE%A2%E9%98%85%E5%8F%AA%E8%83%BD%E7%9C%8B%E5%88%B0%E4%BA%8B%E4%BB%B6%E7%B1%BB%E5%9E%8B%E5%90%97%EF%BC%9F%EF%BC%88%E7%BB%9D%E5%AF%B9%E4%B8%8D%E6%98%AF%EF%BC%81%EF%BC%89"><span class="nav-number">4.2.4.3.</span> <span class="nav-text">③ 订阅只能看到事件类型吗？（绝对不是！）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A3-%E5%BA%95%E5%B1%82%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%EF%BC%88%E4%B8%89%E9%83%A8%E6%9B%B2%E6%9C%BA%E5%88%B6%EF%BC%89"><span class="nav-number">4.2.4.4.</span> <span class="nav-text">④ 底层实现原理（三部曲机制）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A4-%E5%85%B3%E9%94%AE%E7%96%91%E6%83%91%E6%BE%84%E6%B8%85%EF%BC%9A%E8%AE%A2%E9%98%85%E4%B9%8B%E5%90%8E%EF%BC%8C%E5%9B%9E%E8%B0%83%E5%87%BD%E6%95%B0%E5%88%B0%E5%BA%95%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%BC%9A%E8%A2%AB%E8%B0%83%E7%94%A8%EF%BC%9F%EF%BC%88%E5%AE%9E%E6%97%B6%E6%97%B6%E5%BA%8F%E6%8B%86%E8%A7%A3%EF%BC%89"><span class="nav-number">4.2.4.5.</span> <span class="nav-text">⑤ 关键疑惑澄清：订阅之后，回调函数到底什么时候会被调用？（实时时序拆解）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A5-%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98%EF%BC%9A%E5%88%A9%E7%94%A8%E8%BF%99%E4%B8%AA%E8%AE%A2%E9%98%85%E6%9C%BA%E5%88%B6%EF%BC%8C%E6%88%91%E4%BB%AC%E7%9C%9F%E5%AE%9E%E5%AE%9E%E7%8E%B0%E4%BA%86%E5%93%AA%E5%85%AD%E5%A4%A7%E6%9D%80%E6%89%8B%E7%BA%A7%E5%8A%9F%E8%83%BD%EF%BC%9F"><span class="nav-number">4.2.4.6.</span> <span class="nav-text">⑥ 项目实战：利用这个订阅机制，我们真实实现了哪六大杀手级功能？</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%BE%AE%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E6%B5%81%E6%B0%B4%E7%BA%BF%E7%8B%AC%E7%AB%8B%E4%B8%93%E6%96%87%E5%AF%BC%E8%88%AA"><span class="nav-number">4.3.</span> <span class="nav-text">5. 微内核调度流水线独立专文导航</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -179,7 +158,7 @@ subscribe？（两大刚需场景）</span></a></li><li class="nav-item nav-leve
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">215</span>
+          <span class="site-state-item-count">222</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -190,7 +169,7 @@ subscribe？（两大刚需场景）</span></a></li><li class="nav-item nav-leve
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">75</span>
+        <span class="site-state-item-count">78</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -308,538 +287,350 @@ subscribe？（两大刚需场景）</span></a></li><li class="nav-item nav-leve
     
     
     
-    <div class="post-body" itemprop="articleBody"><h1 id="生命周期事件">生命周期事件</h1>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">// Agent 生命周期</span><br><span class="line">agent_start</span><br><span class="line">agent_end(messages)</span><br><span class="line"></span><br><span class="line">// Turn 生命周期（一轮 = 一次助手响应 + 工具调用/结果）</span><br><span class="line">turn_start</span><br><span class="line">turn_end(message, toolResults)</span><br><span class="line"></span><br><span class="line">// 消息生命周期（user / assistant / toolResult 消息都会发）</span><br><span class="line">message_start(message)</span><br><span class="line">message_update(message)      // 仅异步流式</span><br><span class="line">message_end(message)</span><br><span class="line"></span><br><span class="line">// 工具执行生命周期（ToolExecutionStart/End 可被 hook 干预）</span><br><span class="line">tool_execution_start(toolCallId, toolName, args)</span><br><span class="line">tool_execution_update(toolCallId, toolName, args, partialResult)  // 仅异步流式</span><br><span class="line">tool_execution_end(toolCallId, toolName, result, isError)</span><br></pre></td></tr></table></figure>
-<p>事件集对齐 pi 的生命周期模型（Agent/Turn/Message/Tool 四组，正常执行
-start/end 成对；被拦截/畸形参数的调用不发射 End）。 每个事件自动带
-timestamp（Unix 秒，实例化时刻）。</p>
-<h1 id="事件的作用">事件的作用</h1>
-<p>一、事件的作用：把「可观察」变成「可扩展」</p>
-<p>一句话：事件机制让 Agent.run()
-成为一个「可被插桩的黑盒」——循环本身写死了，但循环的每一步都广播出去，让任何新功能都能「监听而不改框架」。</p>
+    <div class="post-body" itemprop="articleBody"><h1 id="生命周期事件"><a href="#生命周期事件" class="headerlink" title="生命周期事件"></a>生命周期事件</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">// Agent 生命周期</span><br><span class="line">agent_start</span><br><span class="line">agent_end(messages)</span><br><span class="line"></span><br><span class="line">// Turn 生命周期（一轮 = 一次助手响应 + 工具调用/结果）</span><br><span class="line">turn_start</span><br><span class="line">turn_end(message, toolResults)</span><br><span class="line"></span><br><span class="line">// 消息生命周期（user / assistant / toolResult 消息都会发）</span><br><span class="line">message_start(message)</span><br><span class="line">message_update(message)      // 仅异步流式</span><br><span class="line">message_end(message)</span><br><span class="line"></span><br><span class="line">// 工具执行生命周期（ToolExecutionStart/End 可被 hook 干预）</span><br><span class="line">tool_execution_start(toolCallId, toolName, args)</span><br><span class="line">tool_execution_update(toolCallId, toolName, args, partialResult)  // 仅异步流式</span><br><span class="line">tool_execution_end(toolCallId, toolName, result, isError)</span><br></pre></td></tr></table></figure>
+<p>事件集对齐 pi 的生命周期模型（Agent/Turn/Message/Tool 四组，正常执行 start/end 成对；被拦截/畸形参数的调用不发射 End）。<br>每个事件自动带 timestamp（Unix 秒，实例化时刻）。</p>
+<h1 id="事件的作用"><a href="#事件的作用" class="headerlink" title="事件的作用"></a>事件的作用</h1><p>一、事件的作用：把「可观察」变成「可扩展」</p>
+<p>一句话：事件机制让 Agent.run() 成为一个「可被插桩的黑盒」——循环本身写死了，但循环的每一步都广播出去，让任何新功能都能「监听而不改框架」。</p>
 <p>先看现在 run() 里实际发生了什么：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Agent.run(&quot;东京天气&quot;)</span><br><span class="line">│</span><br><span class="line">├─ AgentStart</span><br><span class="line">├─ MessageStart(user) → MessageEnd(user)          # 你的问题进 transcript</span><br><span class="line">├─ TurnStart(1)</span><br><span class="line">│   ├─ MessageStart(assistant) → MessageEnd(assistant)   # 模型想调工具</span><br><span class="line">│   ├─ ToolExecutionStart → ToolExecutionEnd      # 执行 get_weather</span><br><span class="line">│   ├─ MessageStart(tool) → MessageEnd(tool)      # 结果写回</span><br><span class="line">├─ TurnEnd(message=assistant, tool_results=[...])</span><br><span class="line">├─ TurnStart(2)</span><br><span class="line">│   ├─ MessageStart(assistant) → MessageEnd(assistant)   # 模型直接回答</span><br><span class="line">│   └─ TurnEnd(message=assistant, tool_results=[])       # 本轮工作闭环结算</span><br><span class="line">├─ AgentEnd(messages=[...], ...)</span><br></pre></td></tr></table></figure>
-<p>这 8
-个事件（同步阶段）就是「循环的完整心电图」——每一段代码执行都对应一个事件。而事件的作用
-= 把「这段代码发生了」告诉任何想知道的人。</p>
+<p>这 8 个事件（同步阶段）就是「循环的完整心电图」——每一段代码执行都对应一个事件。而事件的作用 = 把「这段代码发生了」告诉任何想知道的人。</p>
 <p>二、核心：为什么事件 = 扩展点</p>
-<p>关键洞察在于——你的所有后续功能，几乎都是「想观察循环在干什么」，而不是「想改循环本身」。事件机制让这些功能都变成「加一个
-hook」，而不是「改 run()」。</p>
+<p>关键洞察在于——你的所有后续功能，几乎都是「想观察循环在干什么」，而不是「想改循环本身」。事件机制让这些功能都变成「加一个 hook」，而不是「改 run()」。</p>
 <p>看三个后续阶段怎么用：</p>
-<p>扩展 1：session 落盘（阶段 3）—— Agent 显式双写（不是 hook
-消费事件流）</p>
+<p>扩展 1：session 落盘（阶段 3）—— Agent 显式双写（不是 hook 消费事件流）</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"># 实际实现：Agent.run() 里每加一条消息，同时写内存 + 落盘</span><br><span class="line">#   （不走 hook——session 是核心持久化，Agent 显式调用）</span><br><span class="line">self.messages.append(user_msg)                  # 内存 transcript</span><br><span class="line">self.session.add_message(&quot;user&quot;, user_input)    # 树 + 原子落盘（session 必填，无条件）</span><br></pre></td></tr></table></figure>
-<p>（注：早期设计设想过”用 hook 消费事件流写 session”，但实际实现是
-Agent 双写——session 是核心功能，显式调用比 hook
-更直接、不依赖事件顺序。）</p>
+<p>（注：早期设计设想过”用 hook 消费事件流写 session”，但实际实现是 Agent 双写——session 是核心功能，显式调用比 hook 更直接、不依赖事件顺序。）</p>
 <p>扩展 2：context 压缩（阶段 4）—— prepare 每轮调用（不是监听事件）</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"># 实际实现：prepare() 在每次 llm.chat 前调用，内部判断是否超阈</span><br><span class="line">#   （不走&quot;监听 MessageEnd 计数&quot;——压缩是发送前视图变换，时机在发消息前）</span><br><span class="line">while ...:</span><br><span class="line">    view = self._ctx.prepare(self.messages)     # 四层管线（超阈 → 摘要）</span><br><span class="line">    resp = self.llm.chat(messages=view, tools=...)</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
-<p>ContextCompacted 事件早在设计时就预留了（阶段 4
-用）——这就是「事件先定义、后发射」的意义：接口提前定好，实现到时接上。</p>
+<p>ContextCompacted 事件早在设计时就预留了（阶段 4 用）——这就是「事件先定义、后发射」的意义：接口提前定好，实现到时接上。</p>
 <p>扩展 3：coding agent UI（未来）—— 渲染过程</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"># 新功能：TUI 渲染 —— 监听事件更新界面</span><br><span class="line">def ui_render(event):</span><br><span class="line">    if isinstance(event, TurnStart):</span><br><span class="line">        ui.show_round(event.iteration)</span><br><span class="line">    elif isinstance(event, ToolExecutionStart):</span><br><span class="line">        ui.show_tool_call(event.tool_name, event.args)</span><br><span class="line">    elif isinstance(event, MessageEnd):</span><br><span class="line">        ui.show_message(event.message.content)</span><br><span class="line">    return None</span><br><span class="line"></span><br><span class="line">```python</span><br><span class="line"># 观察者只读订阅（UI 渲染、日志打点）</span><br><span class="line">unsubscribe = agent.subscribe(ui_render)</span><br><span class="line"></span><br><span class="line"># 决策拦截门禁（权限检查、参数改写）</span><br><span class="line">agent = Agent(llm=llm, tools=tools, hooks=[</span><br><span class="line">    (UserInputHook, input_sanitizer),</span><br><span class="line">    (ToolCallHook, permission_guard),</span><br><span class="line">    (ToolResultHook, output_redactor),</span><br><span class="line">])</span><br><span class="line">```</span><br></pre></td></tr></table></figure>
-<h1 id="hook系统">hook系统</h1>
-<blockquote>
-<p><strong>架构解耦重塑（对标 Pi &amp;
-Tau）</strong>：在最新架构中，<strong>只读事件（<code>Event</code>）</strong>与<strong>决策门禁（<code>*Hook</code>）</strong>实现彻底的物理与概念解耦：
--
-<strong>只读事件（<code>events.py</code>）</strong>：<code>AgentStart</code>,
-<code>TurnEnd</code>, <code>MessageEnd</code>,
-<code>ToolExecutionStart</code> 等事实通知，统一通过
-<code>agent.subscribe(listener)</code> 进行只读旁路监听； -
-<strong>决策门禁（<code>hooks.py</code>）</strong>：<code>UserInputHook</code>,
-<code>AgentStartHook</code>, <code>BeforeModelCallHook</code>,
-<code>ToolCallHook</code>, <code>ToolResultHook</code> 5
-大专职拦截载荷，在
-<code>Agent(hooks=[(HookClass, callback), ...])</code>
-中批量注册，负责阻断、参数改写与结果篡改。</p>
+<h1 id="hook系统"><a href="#hook系统" class="headerlink" title="hook系统"></a>hook系统</h1><blockquote>
+<p><strong>架构解耦重塑（对标 Pi &amp; Tau）</strong>：在最新架构中，<strong>只读事件（<code>Event</code>）</strong>与<strong>决策门禁（<code>*Hook</code>）</strong>实现彻底的物理与概念解耦：</p>
+<ul>
+<li><strong>只读事件（<code>events.py</code>）</strong>：<code>AgentStart</code>, <code>TurnEnd</code>, <code>MessageEnd</code>, <code>ToolExecutionStart</code> 等事实通知，统一通过 <code>agent.subscribe(listener)</code> 进行只读旁路监听；</li>
+<li><strong>决策门禁（<code>hooks.py</code>）</strong>：<code>UserInputHook</code>, <code>AgentStartHook</code>, <code>BeforeModelCallHook</code>, <code>ToolCallHook</code>, <code>ToolResultHook</code> 5 大专职拦截载荷，在 <code>Agent(hooks=[(HookClass, callback), ...])</code> 中批量注册，负责阻断、参数改写与结果篡改。</li>
+</ul>
 </blockquote>
-<h2 id="多-hook-注册表">多 hook 注册表</h2>
-<p>核心两个函数：注册（<code>register</code>）和触发（<code>emit</code>）。</p>
+<h2 id="多-hook-注册表"><a href="#多-hook-注册表" class="headerlink" title="多 hook 注册表"></a>多 hook 注册表</h2><p>核心两个函数：注册（<code>register</code>）和触发（<code>emit</code>）。</p>
 <p>注册：把 hook 回调挂到 Hook 目标名下</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">register</span>(<span class="params">self, target: <span class="built_in">type</span>, callback: <span class="type">Callable</span></span>):</span><br><span class="line">    <span class="variable language_">self</span>._hooks.setdefault(target, []).append(callback)</span><br></pre></td></tr></table></figure>
 <ul>
 <li>target = Hook 类型（如 <code>ToolCallHook</code>）</li>
-<li>callback =
-门禁函数（<code>(*Hook) -&gt; HookResult | None</code>）</li>
+<li>callback = 门禁函数（<code>(*Hook) -&gt; HookResult | None</code>）</li>
 <li>同一个 Hook 类型可挂载多个回调，按注册顺序保序存储</li>
 </ul>
 <p>触发：到点时异步逐个调用（支持 async/sync 混合回调）</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">emit</span>(<span class="params">self, event: <span class="type">Any</span></span>) -&gt; HookResult | <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;异步触发 Hook，支持协程与普通函数，返回第一个非 None 结果（短路）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">for</span> cb <span class="keyword">in</span> <span class="variable language_">self</span>._hooks.get(<span class="built_in">type</span>(event), []):</span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            res = cb(event)</span><br><span class="line">            <span class="keyword">if</span> inspect.isawaitable(res):</span><br><span class="line">                res = <span class="keyword">await</span> res</span><br><span class="line">            <span class="keyword">if</span> res <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">                <span class="keyword">return</span> res  <span class="comment"># 短路：第一个干预结果即刻生效返回</span></span><br><span class="line">        <span class="keyword">except</span> Exception <span class="keyword">as</span> exc:</span><br><span class="line">            logger.error(<span class="string">f&quot;Hook callback <span class="subst">&#123;cb&#125;</span> error: <span class="subst">&#123;exc&#125;</span>&quot;</span>, exc_info=<span class="literal">True</span>)</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">None</span></span><br></pre></td></tr></table></figure>
-<h2 id="hookresult-干预模型与五大决策拦截点">HookResult
-干预模型与五大决策拦截点</h2>
-<p>Hook 回调返回 <code>None</code> = 放行；返回 <code>HookResult</code>
-= 强力干预。</p>
+<h2 id="HookResult-干预模型与五大决策拦截点"><a href="#HookResult-干预模型与五大决策拦截点" class="headerlink" title="HookResult 干预模型与五大决策拦截点"></a>HookResult 干预模型与五大决策拦截点</h2><p>Hook 回调返回 <code>None</code> = 放行；返回 <code>HookResult</code> = 强力干预。</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@dataclass(<span class="params">frozen=<span class="literal">True</span></span>)</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">HookResult</span>:</span><br><span class="line">    block: <span class="built_in">bool</span> = <span class="literal">False</span>                        <span class="comment"># 是否阻断当前执行</span></span><br><span class="line">    reason: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>                  <span class="comment"># block 阻断时的原因说明</span></span><br><span class="line">    terminate: <span class="built_in">bool</span> | <span class="literal">None</span> = <span class="literal">None</span>              <span class="comment"># 三态：是否请求微内核提前退出当前批次</span></span><br><span class="line">    updated_input: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>           <span class="comment"># 改写用户原始输入 (UserInputHook 用)</span></span><br><span class="line">    updated_system_prompt: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>   <span class="comment"># 改写系统提示词 (AgentStartHook 用)</span></span><br><span class="line">    updated_messages: <span class="built_in">list</span> | <span class="literal">None</span> = <span class="literal">None</span>       <span class="comment"># 临时改写送入模型的上下文 (BeforeModelCallHook 用)</span></span><br><span class="line">    updated_args: <span class="built_in">dict</span> | <span class="literal">None</span> = <span class="literal">None</span>           <span class="comment"># 改写工具入参 (ToolCallHook 用)</span></span><br><span class="line">    updated_result: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>          <span class="comment"># 改写工具执行结果 (ToolResultHook 用)</span></span><br></pre></td></tr></table></figure>
-<h3 id="五大独立生命周期决策拦截点hooks.py">五大独立生命周期决策拦截点（<code>hooks.py</code>）</h3>
-<ol type="1">
-<li><strong><code>UserInputHook</code></strong>：截获用户原始输入，支持
-<code>block</code> 阻断或 <code>updated_input</code>
-前置清洗与改写；</li>
-<li><strong><code>AgentStartHook</code></strong>：启动前拦截，支持
-<code>updated_system_prompt</code> 动态更新首条 system 消息；</li>
-<li><strong><code>BeforeModelCallHook</code></strong>：调 LLM
-前拦截，支持 <code>updated_messages</code> 临时改写视图（<strong>临时
-View 改写 vs 真实 Session 零污染</strong>）；</li>
-<li><strong><code>ToolCallHook</code></strong>：工具执行前拦截，支持
-<code>block</code> 拦截高危命令或 <code>updated_args</code>
-动态修补参数；</li>
-<li><strong><code>ToolResultHook</code></strong>：工具执行后拦截，支持
-<code>updated_result</code> 篡改出参，以及 <code>terminate</code>
-提前退出整批 ReAct 循环。</li>
+<h3 id="五大独立生命周期决策拦截点（hooks-py）"><a href="#五大独立生命周期决策拦截点（hooks-py）" class="headerlink" title="五大独立生命周期决策拦截点（hooks.py）"></a>五大独立生命周期决策拦截点（<code>hooks.py</code>）</h3><ol>
+<li><strong><code>UserInputHook</code></strong>：截获用户原始输入，支持 <code>block</code> 阻断或 <code>updated_input</code> 前置清洗与改写；</li>
+<li><strong><code>AgentStartHook</code></strong>：启动前拦截，支持 <code>updated_system_prompt</code> 动态更新首条 system 消息；</li>
+<li><strong><code>BeforeModelCallHook</code></strong>：调 LLM 前拦截，支持 <code>updated_messages</code> 临时改写视图（<strong>临时 View 改写 vs 真实 Session 零污染</strong>）；</li>
+<li><strong><code>ToolCallHook</code></strong>：工具执行前拦截，支持 <code>block</code> 拦截高危命令或 <code>updated_args</code> 动态修补参数；</li>
+<li><strong><code>ToolResultHook</code></strong>：工具执行后拦截，支持 <code>updated_result</code> 篡改出参，以及 <code>terminate</code> 提前退出整批 ReAct 循环。</li>
 </ol>
 <p>用起来的样子</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"># 注册阶段（应用层，构造 Agent 后）</span><br><span class="line">def guard_hook(event) -&gt; HookResult | None:</span><br><span class="line">    &quot;&quot;&quot;权限门控（挂到 ToolExecutionStart，可拦截/改参数）&quot;&quot;&quot;</span><br><span class="line">    if isinstance(event, ToolExecutionStart):</span><br><span class="line">        if event.tool_name == &quot;bash&quot; and &quot;rm -rf&quot; in event.args.get(&quot;command&quot;, &quot;&quot;):</span><br><span class="line">            return HookResult(block=True, reason=&quot;危险命令被拦截&quot;)</span><br><span class="line">        if event.tool_name == &quot;write_file&quot;:</span><br><span class="line">            return HookResult(updated_args=&#123;**event.args, &quot;path&quot;: abs(event.args[&quot;path&quot;])&#125;)</span><br><span class="line">    return None</span><br><span class="line"></span><br><span class="line">def log_hook(event) -&gt; HookResult | None:</span><br><span class="line">    &quot;&quot;&quot;日志（挂到 ToolExecutionStart，纯观察）&quot;&quot;&quot;</span><br><span class="line">    if isinstance(event, ToolExecutionStart):</span><br><span class="line">        print(f&quot;[hook] &#123;event.tool_name&#125;(&#123;event.args&#125;)&quot;)</span><br><span class="line">    return None</span><br><span class="line"></span><br><span class="line">agent = Agent(llm=llm, tools=tools, hooks=[</span><br><span class="line">    (ToolExecutionStart, guard_hook),   # 同一事件挂多个</span><br><span class="line">    (ToolExecutionStart, log_hook),</span><br><span class="line">])</span><br></pre></td></tr></table></figure>
-<p>机制一句话：注册表 = 事件类 → 回调列表；触发 =
-到点时按序调用，短路返回。 你说「在某个事件时调用注册的
-hook」——完全正确，_emit 就是那个「到点」的调用点。</p>
-<h1 id="agent类轻量-harness-架构演进">Agent类（轻量 Harness
-架构演进）</h1>
-<p>在经历 Tau 对齐重塑（阶段 18）后，<code>Agent</code>
-类已经从早期“状态+循环+调度揉在一个类”的上帝类，全面演进为对标 Tau / Pi
-的<strong>轻量有状态外壳（<code>AgentHarness</code>）</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"># 注册阶段（应用层，构造 Agent 后）</span><br><span class="line">def guard_hook(event) -&gt; HookResult | None:</span><br><span class="line">    &quot;&quot;&quot;权限门控（挂到 ToolExecutionStart，可拦截/改参数）&quot;&quot;&quot;</span><br><span class="line">    if isinstance(event, ToolExecutionStart):</span><br><span class="line">        if event.tool_name == &quot;bash&quot; and &quot;rm -rf&quot; in event.args.get(&quot;command&quot;, &quot;&quot;):</span><br><span class="line">            return HookResult(block=True, reason=&quot;危险命令被拦截&quot;)</span><br><span class="line">        if event.tool_name == &quot;write&quot;:</span><br><span class="line">            return HookResult(updated_args=&#123;**event.args, &quot;path&quot;: abs(event.args[&quot;path&quot;])&#125;)</span><br><span class="line">    return None</span><br><span class="line"></span><br><span class="line">def log_hook(event) -&gt; HookResult | None:</span><br><span class="line">    &quot;&quot;&quot;日志（挂到 ToolExecutionStart，纯观察）&quot;&quot;&quot;</span><br><span class="line">    if isinstance(event, ToolExecutionStart):</span><br><span class="line">        print(f&quot;[hook] &#123;event.tool_name&#125;(&#123;event.args&#125;)&quot;)</span><br><span class="line">    return None</span><br><span class="line"></span><br><span class="line">agent = Agent(llm=llm, tools=tools, hooks=[</span><br><span class="line">    (ToolExecutionStart, guard_hook),   # 同一事件挂多个</span><br><span class="line">    (ToolExecutionStart, log_hook),</span><br><span class="line">])</span><br></pre></td></tr></table></figure>
+<p>机制一句话：注册表 = 事件类 → 回调列表；触发 = 到点时按序调用，短路返回。 你说「在某个事件时调用注册的 hook」——完全正确，_emit 就是那个「到点」的调用点。</p>
+<h1 id="Agent类（轻量-Harness-架构演进）"><a href="#Agent类（轻量-Harness-架构演进）" class="headerlink" title="Agent类（轻量 Harness 架构演进）"></a>Agent类（轻量 Harness 架构演进）</h1><p>在经历 Tau 对齐重塑（阶段 18）后，<code>Agent</code> 类已经从早期“状态+循环+调度揉在一个类”的上帝类，全面演进为对标 Tau / Pi 的<strong>轻量有状态外壳（<code>AgentHarness</code>）</strong>：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────┐</span><br><span class="line">│                      class Agent (AgentHarness)                 │</span><br><span class="line">│              &quot;轻量宿主外壳：持有状态 + 暴露原生事件流&quot;             │</span><br><span class="line">│                                                                  │</span><br><span class="line">│  ┌───────────── __init__ 装配 ─────────────┐                     │</span><br><span class="line">│  │  llm            ← 注入（模型边界）       │                     │</span><br><span class="line">│  │  session        ← 会话（只追加存储驱动） │                     │</span><br><span class="line">│  │  registry       ← 工具注册表            │                     │</span><br><span class="line">│  │  messages       ← 状态/记忆（自愈清洗）  │                     │</span><br><span class="line">│  │  message_queue  ← 干预队列 (Steer/Followup)                    │</span><br><span class="line">│  │  hooks          ← HookRegistry（拦截管线）│                    │</span><br><span class="line">│  └─────────────────────────────────────────┘                     │</span><br><span class="line">│                                                                  │</span><br><span class="line">│  ┌────────── 一等公民核心驱动：prompt_stream() ──────────┐        │</span><br><span class="line">│  │ 异步生成器：run_agent_loop(llm, tools, messages...)    │        │</span><br><span class="line">│  │       │                                               │        │</span><br><span class="line">│  │       ▼ 逐一 yield 生命周期事件流                      │        │</span><br><span class="line">│  │ AgentStart ➔ TurnStart ➔ MessageUpdate ➔ TurnEnd...   │        │</span><br><span class="line">│  └───────────────────────────────────────────────────────┘        │</span><br><span class="line">│                                                                  │</span><br><span class="line">│  ┌────────── 经典便利门面：run() ──────────┐                     │</span><br><span class="line">│  │  async def run(user_input):            │                     │</span><br><span class="line">│  │      async for event in prompt_stream: │                     │</span><br><span class="line">│  │          return final_text             │                     │</span><br><span class="line">│  └────────────────────────────────────────┘                     │</span><br><span class="line">│                                                                  │</span><br><span class="line">│  ┌────────── 观察者监听：subscribe() ──────┐                     │</span><br><span class="line">│  │  subscribe(listener) -&gt; unsubscribe    │                     │</span><br><span class="line">│  └────────────────────────────────────────┘                     │</span><br><span class="line">│                                                                  │</span><br><span class="line">│  ┌────────── 外部纯函数微内核 (loop.py) ───┐                     │</span><br><span class="line">│  │  run_agent_loop: 彻底接管两阶段调度与双层循环                  │</span><br><span class="line">│  │  _provider_context: 前置剥离空异常 + 自愈断头                 │</span><br><span class="line">│  └─────────────────────────────────────────┘                     │</span><br><span class="line">└─────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
 <p>对应代码：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Agent</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params"></span></span><br><span class="line"><span class="params">        self,</span></span><br><span class="line"><span class="params">        *,</span></span><br><span class="line"><span class="params">        llm: LLM,</span></span><br><span class="line"><span class="params">        tools: <span class="built_in">list</span>[Tool],</span></span><br><span class="line"><span class="params">        session: Session,</span></span><br><span class="line"><span class="params">        system_prompt: <span class="built_in">str</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        max_iterations: <span class="built_in">int</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        context_budget: <span class="built_in">int</span> | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        hooks: <span class="built_in">list</span>[<span class="built_in">tuple</span>[<span class="built_in">type</span>[Event], <span class="type">Callable</span>]] | <span class="literal">None</span> = <span class="literal">None</span>,</span></span><br><span class="line"><span class="params">        ...</span></span><br><span class="line"><span class="params">    </span>): ...</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 1. 现代化原生事件流生成器（面向 TUI / CLI 打字机 / 前端）</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">prompt_stream</span>(<span class="params">self, user_input: <span class="built_in">str</span></span>) -&gt; AsyncIterator[Event]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;将用户输入送入微内核，实时产生事件流，同时驱动 session 落盘。&quot;&quot;&quot;</span></span><br><span class="line">        <span class="comment"># 前置决策点 UserInput / AgentStart ...</span></span><br><span class="line">        <span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> run_agent_loop(</span><br><span class="line">            llm=<span class="variable language_">self</span>.llm,</span><br><span class="line">            model=<span class="variable language_">self</span>.model,</span><br><span class="line">            system=system_prompt,</span><br><span class="line">            messages=<span class="variable language_">self</span>.messages,</span><br><span class="line">            tools=<span class="variable language_">self</span>.registry,</span><br><span class="line">            context_manager=<span class="variable language_">self</span>._ctx,</span><br><span class="line">            get_steering_messages=<span class="variable language_">self</span>._get_steering_messages,</span><br><span class="line">            get_follow_up_messages=<span class="variable language_">self</span>._get_follow_up_messages,</span><br><span class="line">            before_model_call=<span class="variable language_">self</span>.hooks.emit,</span><br><span class="line">            before_tool_call=<span class="variable language_">self</span>.hooks.emit,</span><br><span class="line">            after_tool_call=<span class="variable language_">self</span>.hooks.emit,</span><br><span class="line">        ):</span><br><span class="line">            <span class="comment"># 同步落盘与外部观察者广播</span></span><br><span class="line">            <span class="keyword">yield</span> event</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 2. 经典便利门面（100% 向后兼容老脚本与测试）</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, user_input: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span> | <span class="literal">None</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;运行并返回最终文本（内部消费 prompt_stream）。&quot;&quot;&quot;</span></span><br><span class="line">        final_text = <span class="literal">None</span></span><br><span class="line">        <span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> <span class="variable language_">self</span>.prompt_stream(user_input):</span><br><span class="line">            <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, AgentEnd):</span><br><span class="line">                final_text = event.final_text</span><br><span class="line">        <span class="keyword">return</span> final_text</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 3. 观察者订阅 API</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">subscribe</span>(<span class="params">self, listener: <span class="type">Callable</span>[[Event], <span class="literal">None</span>]</span>) -&gt; <span class="type">Callable</span>[[], <span class="literal">None</span>]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;订阅事件流（返回注销句柄）。&quot;&quot;&quot;</span></span><br><span class="line">        <span class="variable language_">self</span>._subscribers.append(listener)</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">lambda</span>: <span class="variable language_">self</span>._subscribers.remove(listener)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">abort</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>: ...  <span class="comment"># 协作式取消当前任务并自愈落盘</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">steer</span>(<span class="params">self, message: <span class="built_in">str</span></span>) -&gt; <span class="literal">None</span>: ...  <span class="comment"># 即时转向</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">follow_up</span>(<span class="params">self, message: <span class="built_in">str</span></span>) -&gt; <span class="literal">None</span>: ...  <span class="comment"># 排队追加</span></span><br></pre></td></tr></table></figure>
-<h2 id="三调度总装枢纽prompt_stream-全流程剖析与-run-职责解构">三、调度总装枢纽：prompt_stream
-全流程剖析与 run() 职责解构</h2>
-<p>在现代 <code>Agent</code>
-架构中，对外暴露的驱动接口形成了清晰的分工： -
-<strong><code>async def prompt_stream(...)</code></strong>：系统最高阶的<strong>一等公民事件流生成器（Producer
-&amp; Orchestrator）</strong>； -
-<strong><code>async def run(...)</code></strong>：仅 10
-行代码的<strong>阻塞式便利消费门面（Pure Consumer）</strong>。</p>
-<h3 id="prompt_stream-的六阶段全生命周期流水线">1. prompt_stream
-的六阶段全生命周期流水线</h3>
-<p>当外部调用
-<code>async for event in agent.prompt_stream("帮我重构代码"):</code>
-时，它严格按以下 6 大阶段推进：</p>
+<h2 id="三、调度总装枢纽：prompt-stream-全流程剖析与-run-职责解构"><a href="#三、调度总装枢纽：prompt-stream-全流程剖析与-run-职责解构" class="headerlink" title="三、调度总装枢纽：prompt_stream 全流程剖析与 run() 职责解构"></a>三、调度总装枢纽：prompt_stream 全流程剖析与 run() 职责解构</h2><p>在现代 <code>Agent</code> 架构中，对外暴露的驱动接口形成了清晰的分工：</p>
+<ul>
+<li><strong><code>async def prompt_stream(...)</code></strong>：系统最高阶的<strong>一等公民事件流生成器（Producer &amp; Orchestrator）</strong>；</li>
+<li><strong><code>async def run(...)</code></strong>：仅 10 行代码的<strong>阻塞式便利消费门面（Pure Consumer）</strong>。</li>
+</ul>
+<h3 id="1-prompt-stream-的六阶段全生命周期流水线"><a href="#1-prompt-stream-的六阶段全生命周期流水线" class="headerlink" title="1. prompt_stream 的六阶段全生命周期流水线"></a>1. prompt_stream 的六阶段全生命周期流水线</h3><p>当外部调用 <code>async for event in agent.prompt_stream(&quot;帮我重构代码&quot;):</code> 时，它严格按以下 6 大阶段推进：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line">用户输入 user_input</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 1: 状态复位与扩展懒加载】</span><br><span class="line">  └─ 复位 _aborted = False，生成新的 CancellationToken 取消令牌</span><br><span class="line">  └─ 若插件/扩展尚未加载，触发 self.extension_manager.load()</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 2: 用户输入安全门禁 (Hook 1: UserInputHook)】</span><br><span class="line">  └─ 审查输入是否违规或需脱敏：</span><br><span class="line">     ├─ block=True ──&gt; 发射 AgentEnd(stop_reason=&quot;blocked&quot;) 并直接 return 退出！</span><br><span class="line">     └─ 改写输入 ────&gt; 更新 user_input 为脱敏后的新文本</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 3: 会话树同步与转录本拓扑自愈】</span><br><span class="line">  └─ 读取当前 Session 路径历史：restored = system + get_full_history_messages()</span><br><span class="line">  └─ 运行 repair_tool_history(restored) 瞬间缝合所有断头调用，免疫 API 400</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 4: 启动提示词门禁 (Hook 2: AgentStartHook)】</span><br><span class="line">  └─ 审查/改写 System Prompt (允许插件动态植入全局规则)</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 5: 微内核点火启动 (run_agent_loop)】</span><br><span class="line">  └─ 将准备好的参数喂给 run_agent_loop，获得异步生成器 loop_gen</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">【阶段 6: 三向分发大循环 (async for event in loop_gen)】</span><br><span class="line">  ├─ 1. 磁盘持久化分支 ──&gt; 监听到 MessageEnd ➔ self.session.add_message 落盘</span><br><span class="line">  ├─ 2. 旁路广播分支   ──&gt; 遍历 self._subscribers 广播给第三方监听器</span><br><span class="line">  └─ 3. 主干流式分支   ──&gt; yield event 实时推给外部调用方</span><br></pre></td></tr></table></figure>
-<h4 id="逐阶段技术细节解密">逐阶段技术细节解密：</h4>
-<ol type="1">
-<li><strong>阶段 1（状态复位与扩展懒加载）</strong>：<br>
-为本次调用创建专属的
-<code>CancellationToken</code>。采用懒加载策略：在第一次真正发起问答时才执行
-<code>await self.extension_manager.load()</code>，保证 Agent
-初始化零异步卡顿；</li>
-<li><strong>阶段 2（用户输入门禁
-<code>UserInputHook</code>）</strong>：<br>
-<strong>防守前置，零成本拦截</strong>。在用户输入触碰模型或写入历史前先行安检。若插件判定违规（<code>block=True</code>），直接就地发射
-<code>AgentEnd(stop_reason="blocked")</code>
-退出，不花一分钱模型费用；若需要脱敏（<code>updated_input</code>），则无缝篡改后放行；</li>
-<li><strong>阶段 3（会话树指针同步与转录本自愈）</strong>：
-<ul>
-<li>解决 <code>/rewind</code>（会话回滚）后的指针同步问题，严格以磁盘
-Session 树当前指针为基准重新拉齐内存历史；</li>
-<li>运行
-<code>repair_tool_history</code>，即使上次任务中途被强制杀死或崩溃，残留的断头工具调用也能被毫秒级修复，绝对杜绝大模型
-API 报 <code>400 Bad Request</code>；</li>
-</ul></li>
-<li><strong>阶段 4（系统提示词门禁
-<code>AgentStartHook</code>）</strong>：<br>
-允许策略插件根据当前用户身份或环境，动态向 <code>system_prompt</code>
-中追加安全规约；</li>
-<li><strong>阶段 5（微内核点火启动）</strong>：<br>
-将组装完毕的消息历史、工具注册表、取消信号和队列回调打包，调用
-<code>run_agent_loop</code> 启动纯函数引擎；</li>
-<li><strong>阶段 6（三向分发大循环 Tee Splitter）</strong>：<br>
-微内核吐出的每一个事件，在此处被<strong>“一鱼三吃”</strong>：
-<ul>
-<li><strong>向磁盘写</strong>：一旦捕获到
-<code>MessageEnd</code>（说明消息已完整终态定型），立刻调用
-<code>self.session.add_message</code> 通过原子重命名安全落盘到
-<code>.jsonl</code>；</li>
-<li><strong>向广播发</strong>：遍历 <code>self._subscribers</code>
-列表，安全通知所有旁路监听器（日志、监控、状态栏）；</li>
-<li><strong>向调用方推</strong>：通过 <code>yield event</code>
-原生推向终端屏幕或 WebSocket。</li>
-</ul></li>
+<h4 id="逐阶段技术细节解密："><a href="#逐阶段技术细节解密：" class="headerlink" title="逐阶段技术细节解密："></a>逐阶段技术细节解密：</h4><ol>
+<li><strong>阶段 1（状态复位与扩展懒加载）</strong>：<br>为本次调用创建专属的 <code>CancellationToken</code>。采用懒加载策略：在第一次真正发起问答时才执行 <code>await self.extension_manager.load()</code>，保证 Agent 初始化零异步卡顿；</li>
+<li><strong>阶段 2（用户输入门禁 <code>UserInputHook</code>）</strong>：<br><strong>防守前置，零成本拦截</strong>。在用户输入触碰模型或写入历史前先行安检。若插件判定违规（<code>block=True</code>），直接就地发射 <code>AgentEnd(stop_reason=&quot;blocked&quot;)</code> 退出，不花一分钱模型费用；若需要脱敏（<code>updated_input</code>），则无缝篡改后放行；</li>
+<li><strong>阶段 3（会话树指针同步与转录本自愈）</strong>：  <ul>
+<li>解决 <code>/rewind</code>（会话回滚）后的指针同步问题，严格以磁盘 Session 树当前指针为基准重新拉齐内存历史；</li>
+<li>运行 <code>repair_tool_history</code>，即使上次任务中途被强制杀死或崩溃，残留的断头工具调用也能被毫秒级修复，绝对杜绝大模型 API 报 <code>400 Bad Request</code>；</li>
+</ul>
+</li>
+<li><strong>阶段 4（系统提示词门禁 <code>AgentStartHook</code>）</strong>：<br>允许策略插件根据当前用户身份或环境，动态向 <code>system_prompt</code> 中追加安全规约；</li>
+<li><strong>阶段 5（微内核点火启动）</strong>：<br>将组装完毕的消息历史、工具注册表、取消信号和队列回调打包，调用 <code>run_agent_loop</code> 启动纯函数引擎；</li>
+<li><strong>阶段 6（三向分发大循环 Tee Splitter）</strong>：<br>微内核吐出的每一个事件，在此处被<strong>“一鱼三吃”</strong>：<ul>
+<li><strong>向磁盘写</strong>：一旦捕获到 <code>MessageEnd</code>（说明消息已完整终态定型），立刻调用 <code>self.session.add_message</code> 通过原子重命名安全落盘到 <code>.jsonl</code>；</li>
+<li><strong>向广播发</strong>：遍历 <code>self._subscribers</code> 列表，安全通知所有旁路监听器（日志、监控、状态栏）；</li>
+<li><strong>向调用方推</strong>：通过 <code>yield event</code> 原生推向终端屏幕或 WebSocket。</li>
+</ul>
+</li>
 </ol>
 <hr>
-<h3 id="prompt_stream-与-run-的职责解构">2. prompt_stream 与 run()
-的职责解构</h3>
-<p>很多传统框架的代码之所以臃肿，是因为把“流式输出”和“最终结果返回”混在了同一个方法里。而在现代微内核架构中，两者被进行了极其清晰的<strong>“生产者
-vs 消费者”</strong>职责解构：</p>
+<h3 id="2-prompt-stream-与-run-的职责解构"><a href="#2-prompt-stream-与-run-的职责解构" class="headerlink" title="2. prompt_stream 与 run() 的职责解构"></a>2. prompt_stream 与 run() 的职责解构</h3><p>很多传统框架的代码之所以臃肿，是因为把“流式输出”和“最终结果返回”混在了同一个方法里。而在现代微内核架构中，两者被进行了极其清晰的<strong>“生产者 vs 消费者”</strong>职责解构：</p>
+<div class="table-container">
 <table>
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">维度</th>
-<th style="text-align: left;"><code>prompt_stream(...)</code></th>
-<th style="text-align: left;"><code>run(...)</code></th>
+<th style="text-align:left">维度</th>
+<th style="text-align:left"><code>prompt_stream(...)</code></th>
+<th style="text-align:left"><code>run(...)</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>返回类型</strong></td>
-<td style="text-align: left;"><code>AsyncIterator[Event]</code>（异步生成器事件流）</td>
-<td style="text-align: left;"><code>str | None</code>（最终纯文本答案）</td>
+<td style="text-align:left"><strong>返回类型</strong></td>
+<td style="text-align:left"><code>AsyncIterator[Event]</code>（异步生成器事件流）</td>
+<td style="text-align:left">`str</td>
+<td>None`（最终纯文本答案）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>角色定位</strong></td>
-<td style="text-align: left;"><strong>调度总装者与事件生产者</strong>（Orchestrator
-&amp; Producer）</td>
-<td style="text-align: left;"><strong>端到端纯消费者</strong>（Pure
-Consumer）</td>
+<td style="text-align:left"><strong>角色定位</strong></td>
+<td style="text-align:left"><strong>调度总装者与事件生产者</strong>（Orchestrator &amp; Producer）</td>
+<td style="text-align:left"><strong>端到端纯消费者</strong>（Pure Consumer）</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>内部职责</strong></td>
-<td style="text-align: left;">负责安检门禁、会话同步、驱动微内核、写磁盘、旁路广播</td>
-<td style="text-align: left;"><strong>完全不关心底层调度</strong>，只管迭代
-<code>prompt_stream</code> 等到终态</td>
+<td style="text-align:left"><strong>内部职责</strong></td>
+<td style="text-align:left">负责安检门禁、会话同步、驱动微内核、写磁盘、旁路广播</td>
+<td style="text-align:left"><strong>完全不关心底层调度</strong>，只管迭代 <code>prompt_stream</code> 等到终态</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>面向场景</strong></td>
-<td style="text-align: left;">终端 TUI 彩色打字机、WebSocket
-实时推送、长程任务进度监听</td>
-<td style="text-align: left;">离线单测（0.001
-秒断言输出）、自动化脚本批处理、极简命令行调用</td>
+<td style="text-align:left"><strong>面向场景</strong></td>
+<td style="text-align:left">终端 TUI 彩色打字机、WebSocket 实时推送、长程任务进度监听</td>
+<td style="text-align:left">离线单测（0.001 秒断言输出）、自动化脚本批处理、极简命令行调用</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>异常体现</strong></td>
-<td style="text-align: left;">将错误包装为结构化
-<code>StreamErrorEvent</code> 或
-<code>AgentEnd(stop_reason="error")</code> 发射</td>
-<td style="text-align: left;">遇到 <code>stop_reason == "error"</code>
-时主动向上抛出 <code>RuntimeError</code>，遇到取消返回
-<code>"(cancelled)"</code></td>
+<td style="text-align:left"><strong>异常体现</strong></td>
+<td style="text-align:left">将错误包装为结构化 <code>StreamErrorEvent</code> 或 <code>AgentEnd(stop_reason=&quot;error&quot;)</code> 发射</td>
+<td style="text-align:left">遇到 <code>stop_reason == &quot;error&quot;</code> 时主动向上抛出 <code>RuntimeError</code>，遇到取消返回 <code>&quot;(cancelled)&quot;</code></td>
 </tr>
 </tbody>
 </table>
-<h4 id="极简消费门面run-的优雅退化">极简消费门面：run() 的优雅退化</h4>
-<p>正是因为 <code>prompt_stream</code>
-把所有的脏活累活（安全拦截、自愈、驱动微内核、写文件）全部在底层包揽了，上层的便利方法
-<code>run()</code> 才能做到前所未有的纯粹与轻薄——<strong>它退化成了仅仅
-10 行代码的普通事件消费者</strong>：</p>
+</div>
+<h4 id="极简消费门面：run-的优雅退化"><a href="#极简消费门面：run-的优雅退化" class="headerlink" title="极简消费门面：run() 的优雅退化"></a>极简消费门面：run() 的优雅退化</h4><p>正是因为 <code>prompt_stream</code> 把所有的脏活累活（安全拦截、自愈、驱动微内核、写文件）全部在底层包揽了，上层的便利方法 <code>run()</code> 才能做到前所未有的纯粹与轻薄——<strong>它退化成了仅仅 10 行代码的普通事件消费者</strong>：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, user_input: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span> | <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;追加 user 消息 → 内部消费 prompt_stream 事件流 → 返回最终文本。&quot;&quot;&quot;</span></span><br><span class="line">    final_text = <span class="literal">None</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> <span class="variable language_">self</span>.prompt_stream(user_input):</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, AgentEnd):</span><br><span class="line">            <span class="keyword">if</span> event.stop_reason == <span class="string">&quot;cancelled&quot;</span>:</span><br><span class="line">                <span class="keyword">return</span> <span class="string">&quot;(cancelled)&quot;</span></span><br><span class="line">            <span class="keyword">if</span> event.stop_reason == <span class="string">&quot;blocked&quot;</span>:</span><br><span class="line">                <span class="keyword">return</span> event.final_text <span class="keyword">or</span> <span class="string">&quot;(blocked)&quot;</span></span><br><span class="line">            <span class="keyword">if</span> event.stop_reason == <span class="string">&quot;error&quot;</span>:</span><br><span class="line">                <span class="keyword">raise</span> RuntimeError(event.final_text <span class="keyword">or</span> <span class="string">&quot;Error during model stream&quot;</span>)</span><br><span class="line">            final_text = event.final_text</span><br><span class="line">    <span class="keyword">return</span> final_text</span><br></pre></td></tr></table></figure>
-<p>这种职责解构的收益极为巨大： 1. <strong>单一事实来源（Single Source
-of Truth）</strong>：整个框架只有 <code>prompt_stream</code>
-一条真正的执行流水线，任何安全补丁、持久化优化或时序更新只需改动一处，<code>run()</code>
-自动享受到所有红利； 2.
-<strong>兼得双重体验</strong>：既能满足现代交互界面对毫秒级流式响应的严苛要求，又能保留单测和简单脚本中
-<code>ans = await agent.run(...)</code> 一行调用的极致清爽！</p>
-<h3 id="只读事件订阅管道subscribe-与-_notify-广播器">3.
-只读事件订阅管道：subscribe 与 _notify 广播器</h3>
-<p>在生产级 Agent 中，UI
-状态更新、日志埋点、监控探针等外部系统需要实时感知 Agent
-状态，但<strong>绝不能侵入或打断核心推理流程</strong>。<code>Agent</code>
-类实现了对标 Pi（<code>agent-session.js</code>）与
-Tau（<code>harness.py</code>）的只读轻量观察者管道：</p>
+<p>这种职责解构的收益极为巨大：</p>
+<ol>
+<li><strong>单一事实来源（Single Source of Truth）</strong>：整个框架只有 <code>prompt_stream</code> 一条真正的执行流水线，任何安全补丁、持久化优化或时序更新只需改动一处，<code>run()</code> 自动享受到所有红利；</li>
+<li><strong>兼得双重体验</strong>：既能满足现代交互界面对毫秒级流式响应的严苛要求，又能保留单测和简单脚本中 <code>ans = await agent.run(...)</code> 一行调用的极致清爽！</li>
+</ol>
+<h3 id="3-只读事件订阅管道：subscribe-与-notify-广播器"><a href="#3-只读事件订阅管道：subscribe-与-notify-广播器" class="headerlink" title="3. 只读事件订阅管道：subscribe 与 _notify 广播器"></a>3. 只读事件订阅管道：subscribe 与 _notify 广播器</h3><p>在生产级 Agent 中，UI 状态更新、日志埋点、监控探针等外部系统需要实时感知 Agent 状态，但<strong>绝不能侵入或打断核心推理流程</strong>。<code>Agent</code> 类实现了对标 Pi（<code>agent-session.js</code>）与 Tau（<code>harness.py</code>）的只读轻量观察者管道：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 订阅生命周期事件流（返回注销句柄）</span></span><br><span class="line">unsubscribe = agent.subscribe(my_ui_listener)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 业务注销（消除内存泄漏隐患）</span></span><br><span class="line">unsubscribe()</span><br></pre></td></tr></table></figure>
-<h4 id="notify-广播器的六大工程保证"><code>_notify</code>
-广播器的六大工程保证：</h4>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">_notify</span>(<span class="params">self, event: Event</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;将生命周期事件安全广播给所有旁路订阅者（对标 Tau AgentHarness._notify）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">for</span> sub <span class="keyword">in</span> <span class="built_in">list</span>(<span class="variable language_">self</span>._subscribers):</span><br><span class="line">        <span class="keyword">with</span> contextlib.suppress(Exception):</span><br><span class="line">            res = sub(event)</span><br><span class="line">            <span class="keyword">if</span> inspect.isawaitable(res):</span><br><span class="line">                <span class="keyword">await</span> res</span><br></pre></td></tr></table></figure>
-<ol type="1">
-<li><strong>快照遍历（Snapshot
-Iteration）</strong>：<code>list(self._subscribers)</code>
-保证在迭代过程中即使外部调用了 <code>unsubscribe()</code>
-也绝不会引发并发修改异常；</li>
-<li><strong>异常完全隔离（Never-Throw
-Guarantee）</strong>：外部监听器抛出的任何异常被
-<code>contextlib.suppress(Exception)</code> 彻底吞默，第三方的 bug
-绝对无法击垮 Agent 主循环；</li>
-<li><strong>同异步无缝自适应</strong>：自动检查
-<code>inspect.isawaitable(res)</code>，无论监听器写成普通同步函数还是
-<code>async def</code> 异步协程，框架均能自适应等待；</li>
-<li><strong>闭包注销句柄（Teardown
-Token）</strong>：解耦索引，注销时按对象引用精准剔除；</li>
+<h4 id="notify-广播器的六大工程保证："><a href="#notify-广播器的六大工程保证：" class="headerlink" title="_notify 广播器的六大工程保证："></a><code>_notify</code> 广播器的六大工程保证：</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">_notify</span>(<span class="params">self, event: Event</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;将生命周期事件安全广播给所有旁路订阅者（对标 Tau AgentHarness._notify）。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">for</span> sub <span class="keyword">in</span> <span class="built_in">list</span>(<span class="variable language_">self</span>._subscribers):</span><br><span class="line">        <span class="keyword">with</span> contextlib.suppress(Exception):</span><br><span class="line">            res = sub(event)</span><br><span class="line">            <span class="keyword">if</span> inspect.isawaitable(res):</span><br><span class="line">                <span class="keyword">await</span> res</span><br></pre></td></tr></table></figure>
+<ol>
+<li><strong>快照遍历（Snapshot Iteration）</strong>：<code>list(self._subscribers)</code> 保证在迭代过程中即使外部调用了 <code>unsubscribe()</code> 也绝不会引发并发修改异常；</li>
+<li><strong>异常完全隔离（Never-Throw Guarantee）</strong>：外部监听器抛出的任何异常被 <code>contextlib.suppress(Exception)</code> 彻底吞默，第三方的 bug 绝对无法击垮 Agent 主循环；</li>
+<li><strong>同异步无缝自适应</strong>：自动检查 <code>inspect.isawaitable(res)</code>，无论监听器写成普通同步函数还是 <code>async def</code> 异步协程，框架均能自适应等待；</li>
+<li><strong>闭包注销句柄（Teardown Token）</strong>：解耦索引，注销时按对象引用精准剔除；</li>
 <li><strong>全量关键触点覆盖</strong>：在用户输入拦截阻断、系统提示词阻断、微内核主事件迭代循环、以及上下文压缩回写等所有生命周期转折点统一触发广播。</li>
 </ol>
 <hr>
-<h2 id="核心架构演进为什么要把-run_agent_loop-抽离为独立纯函数">核心架构演进：为什么要把
-run_agent_loop 抽离为独立纯函数？</h2>
-<p>在阶段 18 对标 Tau
-架构的重塑中，我们做出了一个决定性的重构动作：<strong>将原先内联在
-<code>Agent</code> 类中长达 260 行的双层循环彻底剥离，提炼为
-<code>packages/my-agent-core/src/my_agent_core/loop.py</code>
-中的独立纯函数生成器 <code>run_agent_loop</code></strong>。</p>
+<h2 id="核心架构演进：为什么要把-run-agent-loop-抽离为独立纯函数？"><a href="#核心架构演进：为什么要把-run-agent-loop-抽离为独立纯函数？" class="headerlink" title="核心架构演进：为什么要把 run_agent_loop 抽离为独立纯函数？"></a>核心架构演进：为什么要把 run_agent_loop 抽离为独立纯函数？</h2><p>在阶段 18 对标 Tau 架构的重塑中，我们做出了一个决定性的重构动作：<strong>将原先内联在 <code>Agent</code> 类中长达 260 行的双层循环彻底剥离，提炼为 <code>src/my_agent_core/loop.py</code> 中的独立纯函数生成器 <code>run_agent_loop</code></strong>。</p>
 <p>这一解耦设计带来了两大根本性的架构质变：</p>
-<h3 id="纯函数无状态微内核的威力五大工程质变">1.
-纯函数无状态微内核的威力（五大工程质变）</h3>
-<p>传统框架喜欢把循环写死在类方法内部（<code>class Agent: def run(self): while True:</code>），导致循环与类状态深度咬合。在长对话或复杂场景下，这种设计弊端尽显。而抽离为独立的
-<code>async def run_agent_loop(...)</code>
-后，系统获得了五大不可替代的红利：</p>
-<ol type="1">
-<li><strong>彻底消除隐式状态突变（零
-<code>self</code>，绝对确定性）</strong>：
-<ul>
-<li>在类方法中，循环随时可能修改
-<code>self.xxx</code>，多轮对话后状态满天飞；</li>
-<li>纯函数微内核<strong>完全没有
-<code>self</code>，零隐式状态</strong>！所有输入项（大模型门面
-<code>llm</code>、消息列表 <code>messages</code>、工具注册表
-<code>tools</code>、取消令牌
-<code>signal</code>）全部通过参数显式传入。输入确定则输出事件流绝对确定，排查调试的确定性拉满。</li>
-</ul></li>
-<li><strong>通用计算发动机：多场景极致复用（Write Once, Run
-Everywhere）</strong>：
-<ul>
-<li><code>run_agent_loop</code>
-就像一台通用的汽车发动机，不绑定任何特定底盘，能够随处无缝挂载：
-<ul>
-<li><strong>交互式 CLI</strong>：配上 <code>Agent</code> 外壳，驱动
-Session 树持久化与终端彩色打字机；</li>
-<li><strong>Web / API 流式服务</strong>：直接挂载到 FastAPI 的
-<code>StreamingResponse</code> 或
-WebSocket，中间事件流无需中间人直接推送到前端；</li>
-<li><strong>大规模无头评测（Headless Benchmarks）</strong>：跑 SWE-bench
-评测 1000 道题时，无需任何 Session
-落盘与复杂插件装配，直接拿微内核裸跑，内存开销降低 80%，极速并发；</li>
-<li><strong>Subagent
-子代理</strong>：轻量级临时执行手脚任务，无需背负庞大的
-<code>Agent</code> 实例。</li>
-</ul></li>
-</ul></li>
-<li><strong>单元测试速度提升 100 倍（零装配、纯内存秒跑）</strong>：
-<ul>
-<li>以前测试循环逻辑，必须先装配一整台 <code>Agent</code>
-大机器（Session
-树、MemoryStore、Skills、Plugins），单测准备代码冗长且慢；</li>
-<li>现在在 <code>tests/test_agent_loop_pure.py</code> 中，直接传入
-FakeLLM 和列表，0.001 秒测完并发工具与动态转向（11 项复杂微内核单测在
-0.05 秒内全通）。</li>
-</ul></li>
-<li><strong>动静分离，职责正交（SRP 原则）</strong>：
-<ul>
-<li><code>agent.py</code>（类）只负责<strong>静态的结构与持久化</strong>（持有
-Session 树、长期记忆、扩展装配）；</li>
+<h3 id="1-纯函数无状态微内核的威力（五大工程质变）"><a href="#1-纯函数无状态微内核的威力（五大工程质变）" class="headerlink" title="1. 纯函数无状态微内核的威力（五大工程质变）"></a>1. 纯函数无状态微内核的威力（五大工程质变）</h3><p>传统框架喜欢把循环写死在类方法内部（<code>class Agent: def run(self): while True:</code>），导致循环与类状态深度咬合。在长对话或复杂场景下，这种设计弊端尽显。而抽离为独立的 <code>async def run_agent_loop(...)</code> 后，系统获得了五大不可替代的红利：</p>
+<ol>
+<li><strong>彻底消除隐式状态突变（零 <code>self</code>，绝对确定性）</strong>：<ul>
+<li>在类方法中，循环随时可能修改 <code>self.xxx</code>，多轮对话后状态满天飞；</li>
+<li>纯函数微内核<strong>完全没有 <code>self</code>，零隐式状态</strong>！所有输入项（大模型门面 <code>llm</code>、消息列表 <code>messages</code>、工具注册表 <code>tools</code>、取消令牌 <code>signal</code>）全部通过参数显式传入。输入确定则输出事件流绝对确定，排查调试的确定性拉满。</li>
+</ul>
+</li>
+<li><strong>通用计算发动机：多场景极致复用（Write Once, Run Everywhere）</strong>：<ul>
+<li><code>run_agent_loop</code> 就像一台通用的汽车发动机，不绑定任何特定底盘，能够随处无缝挂载：<ul>
+<li><strong>交互式 CLI</strong>：配上 <code>Agent</code> 外壳，驱动 Session 树持久化与终端彩色打字机；</li>
+<li><strong>Web / API 流式服务</strong>：直接挂载到 FastAPI 的 <code>StreamingResponse</code> 或 WebSocket，中间事件流无需中间人直接推送到前端；</li>
+<li><strong>大规模无头评测（Headless Benchmarks）</strong>：跑 SWE-bench 评测 1000 道题时，无需任何 Session 落盘与复杂插件装配，直接拿微内核裸跑，内存开销降低 80%，极速并发；</li>
+<li><strong>Subagent 子代理</strong>：轻量级临时执行手脚任务，无需背负庞大的 <code>Agent</code> 实例。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>单元测试速度提升 100 倍（零装配、纯内存秒跑）</strong>：<ul>
+<li>以前测试循环逻辑，必须先装配一整台 <code>Agent</code> 大机器（Session 树、MemoryStore、Skills、Plugins），单测准备代码冗长且慢；</li>
+<li>现在在 <code>tests/test_agent_loop_pure.py</code> 中，直接传入 FakeLLM 和列表，0.001 秒测完并发工具与动态转向（11 项复杂微内核单测在 0.05 秒内全通）。</li>
+</ul>
+</li>
+<li><strong>动静分离，职责正交（SRP 原则）</strong>：<ul>
+<li><code>agent.py</code>（类）只负责<strong>静态的结构与持久化</strong>（持有 Session 树、长期记忆、扩展装配）；</li>
 <li><code>loop.py</code>（函数）只负责<strong>动态的过程推理与调度</strong>（怎么推理、怎么并发调工具、怎么转向、怎么中断）。</li>
-</ul></li>
-<li><strong>双层循环拓扑与动态干预毫秒级响应</strong>：
-<ul>
-<li>内层微观循环在工具执行间隙动态收割
-<code>get_steering_messages()</code> 实现即时转向；</li>
-<li>外层宏观循环在轮次自然收尾处收割
-<code>get_follow_up_messages()</code> 自动衔接追问任务。</li>
-</ul></li>
+</ul>
+</li>
+<li><strong>双层循环拓扑与动态干预毫秒级响应</strong>：<ul>
+<li>内层微观循环在工具执行间隙动态收割 <code>get_steering_messages()</code> 实现即时转向；</li>
+<li>外层宏观循环在轮次自然收尾处收割 <code>get_follow_up_messages()</code> 自动衔接追问任务。</li>
+</ul>
+</li>
 </ol>
-<h3 id="将中间事件流提升为系统级的一等公民first-class-stream">2.
-将中间“事件流”提升为系统级的一等公民（First-Class Stream）</h3>
-<p>大模型的运行本质上是一个<strong>基于时间轴的渐进流式过程</strong>：Token
-在一个字一个字蹦出、思考块在逐步形成、工具在按需触发并耗时运行。</p>
-<h4 id="传统-callback-hook-的三大灾难打洞插管">传统 Callback / Hook
-的三大灾难（打洞插管）：</h4>
-<p>在传统黑盒设计中，函数只能最后
-<code>return final_text</code>。外部若想知道中间状态，必须在外面定义一堆回调函数（<code>on_token</code>、<code>on_tool_start</code>）硬塞给
-Agent。 -
-<strong>控制权倒置</strong>：调用方不能主动拉取数据，只能被框架被动调用；
--
-<strong>异常黑洞</strong>：回调函数一旦抛出异常，会直接击垮主循环，或者被框架静默吞掉；
--
-<strong>无法优雅暂停与取消</strong>：外部用户在前端点了停止，回调依然在疯狂发射，根本停不下来。</p>
-<h4 id="生成器asynciteratorevent的一等公民之美">生成器（AsyncIterator[Event]）的一等公民之美：</h4>
-<p>在现代 <code>run_agent_loop</code>
-架构下，<strong>事件流就是函数的正常返回值本身！没有任何侧路管子，没有控制权倒置！</strong></p>
-<ol type="1">
-<li><strong>调用方掌握 100% 绝对主动权（传送带模型）</strong>：
-外部调用者只需写出自然优雅的 <code>async for</code>
-循环，站在传送带旁边接住事件： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 外部使用代码极度自然、主动：</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> agent.prompt_stream(<span class="string">&quot;帮我计算 37 * 19&quot;</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, MessageUpdate):</span><br><span class="line">        <span class="built_in">print</span>(event.chunk.delta, end=<span class="string">&quot;&quot;</span>, flush=<span class="literal">True</span>)  <span class="comment"># 原生打字机！</span></span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionStart):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;\n[正在调用工具: <span class="subst">&#123;event.tool_name&#125;</span>]&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionEnd):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;\n[工具执行完毕: <span class="subst">&#123;event.result&#125;</span>]&quot;</span>)</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 想停就停：直接 break 即可触发生成器安全清理与底层中断自愈！</span></span><br><span class="line">    <span class="keyword">if</span> user_clicked_stop:</span><br><span class="line">        <span class="keyword">break</span></span><br></pre></td></tr></table></figure></li>
-<li><strong>让上层门面实现前所未有的轻薄</strong>：
-因为事件流成了一等公民，外层的 <code>agent.run()</code>
-彻底被掏空，退化成了仅 10 行代码的纯事件消费者： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, user_input: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span> | <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;自己只做普通消费者，消费事件流并返回最终文本。&quot;&quot;&quot;</span></span><br><span class="line">    final_text = <span class="literal">None</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> <span class="variable language_">self</span>.prompt_stream(user_input):</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, AgentEnd):</span><br><span class="line">            final_text = event.final_text</span><br><span class="line">    <span class="keyword">return</span> final_text</span><br></pre></td></tr></table></figure>
+<h3 id="2-将中间“事件流”提升为系统级的一等公民（First-Class-Stream）"><a href="#2-将中间“事件流”提升为系统级的一等公民（First-Class-Stream）" class="headerlink" title="2. 将中间“事件流”提升为系统级的一等公民（First-Class Stream）"></a>2. 将中间“事件流”提升为系统级的一等公民（First-Class Stream）</h3><p>大模型的运行本质上是一个<strong>基于时间轴的渐进流式过程</strong>：Token 在一个字一个字蹦出、思考块在逐步形成、工具在按需触发并耗时运行。</p>
+<h4 id="传统-Callback-Hook-的三大灾难（打洞插管）："><a href="#传统-Callback-Hook-的三大灾难（打洞插管）：" class="headerlink" title="传统 Callback / Hook 的三大灾难（打洞插管）："></a>传统 Callback / Hook 的三大灾难（打洞插管）：</h4><p>在传统黑盒设计中，函数只能最后 <code>return final_text</code>。外部若想知道中间状态，必须在外面定义一堆回调函数（<code>on_token</code>、<code>on_tool_start</code>）硬塞给 Agent。</p>
+<ul>
+<li><strong>控制权倒置</strong>：调用方不能主动拉取数据，只能被框架被动调用；</li>
+<li><strong>异常黑洞</strong>：回调函数一旦抛出异常，会直接击垮主循环，或者被框架静默吞掉；</li>
+<li><strong>无法优雅暂停与取消</strong>：外部用户在前端点了停止，回调依然在疯狂发射，根本停不下来。</li>
+</ul>
+<h4 id="生成器（AsyncIterator-Event-）的一等公民之美："><a href="#生成器（AsyncIterator-Event-）的一等公民之美：" class="headerlink" title="生成器（AsyncIterator[Event]）的一等公民之美："></a>生成器（AsyncIterator[Event]）的一等公民之美：</h4><p>在现代 <code>run_agent_loop</code> 架构下，<strong>事件流就是函数的正常返回值本身！没有任何侧路管子，没有控制权倒置！</strong></p>
+<ol>
+<li><strong>调用方掌握 100% 绝对主动权（传送带模型）</strong>：<br>外部调用者只需写出自然优雅的 <code>async for</code> 循环，站在传送带旁边接住事件：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 外部使用代码极度自然、主动：</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> agent.prompt_stream(<span class="string">&quot;帮我计算 37 * 19&quot;</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, MessageUpdate):</span><br><span class="line">        <span class="built_in">print</span>(event.chunk.delta, end=<span class="string">&quot;&quot;</span>, flush=<span class="literal">True</span>)  <span class="comment"># 原生打字机！</span></span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionStart):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;\n[正在调用工具: <span class="subst">&#123;event.tool_name&#125;</span>]&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionEnd):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;\n[工具执行完毕: <span class="subst">&#123;event.result&#125;</span>]&quot;</span>)</span><br><span class="line">    </span><br><span class="line">    <span class="comment"># 想停就停：直接 break 即可触发生成器安全清理与底层中断自愈！</span></span><br><span class="line">    <span class="keyword">if</span> user_clicked_stop:</span><br><span class="line">        <span class="keyword">break</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>让上层门面实现前所未有的轻薄</strong>：<br>因为事件流成了一等公民，外层的 <code>agent.run()</code> 彻底被掏空，退化成了仅 10 行代码的纯事件消费者：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, user_input: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span> | <span class="literal">None</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;自己只做普通消费者，消费事件流并返回最终文本。&quot;&quot;&quot;</span></span><br><span class="line">    final_text = <span class="literal">None</span></span><br><span class="line">    <span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> <span class="variable language_">self</span>.prompt_stream(user_input):</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, AgentEnd):</span><br><span class="line">            final_text = event.final_text</span><br><span class="line">    <span class="keyword">return</span> final_text</span><br></pre></td></tr></table></figure>
 <strong>一套微内核底座，同时完美满足了“前端极致细粒度的响应式流渲染”与“后端一行代码调用的极简体验”！</strong></li>
 </ol>
-<h3 id="架构深思pi-的-extensionapi-如何将只读事件与拦截决策点相辅相成">3.
-架构深思：Pi 的 ExtensionAPI
-如何将“只读事件”与“拦截决策点”相辅相成？</h3>
-<p>在深入对比 Pi（<code>@earendil-works/pi-coding-agent</code>）与 Tau
-的设计后，我们终于看清了困扰很多开发者的核心谜团：<strong>为什么在很多初学者的
-Agent 代码里，事件和 Hook 会被写成一团乱麻？而 Pi
-却能写得如此规整有序？</strong></p>
-<p>答案就在于：<strong>Pi
-深刻认清了“只读事件（传信息）”与“决策拦截点（改控制流）”是两套完全正交的体系，并通过
-<code>ExtensionAPI</code>
-的三层架构实现了二者的完美相辅相成！</strong></p>
-<h4 id="概念正交化纯只读事件-vs-决策拦截点">① 概念正交化：纯只读事件 vs
-决策拦截点</h4>
+<h3 id="3-架构深思：Pi-的-ExtensionAPI-如何将“只读事件”与“拦截决策点”相辅相成？"><a href="#3-架构深思：Pi-的-ExtensionAPI-如何将“只读事件”与“拦截决策点”相辅相成？" class="headerlink" title="3. 架构深思：Pi 的 ExtensionAPI 如何将“只读事件”与“拦截决策点”相辅相成？"></a>3. 架构深思：Pi 的 ExtensionAPI 如何将“只读事件”与“拦截决策点”相辅相成？</h3><p>在深入对比 Pi（<code>@earendil-works/pi-coding-agent</code>）与 Tau 的设计后，我们终于看清了困扰很多开发者的核心谜团：<strong>为什么在很多初学者的 Agent 代码里，事件和 Hook 会被写成一团乱麻？而 Pi 却能写得如此规整有序？</strong></p>
+<p>答案就在于：<strong>Pi 深刻认清了“只读事件（传信息）”与“决策拦截点（改控制流）”是两套完全正交的体系，并通过 <code>ExtensionAPI</code> 的三层架构实现了二者的完美相辅相成！</strong></p>
+<h4 id="①-概念正交化：纯只读事件-vs-决策拦截点"><a href="#①-概念正交化：纯只读事件-vs-决策拦截点" class="headerlink" title="① 概念正交化：纯只读事件 vs 决策拦截点"></a>① 概念正交化：纯只读事件 vs 决策拦截点</h4><div class="table-container">
 <table>
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">体系类别</th>
-<th style="text-align: left;">代表事件名称</th>
-<th style="text-align: left;">核心职责</th>
-<th style="text-align: left;">返回值意义</th>
-<th style="text-align: left;">典型消费场景</th>
+<th style="text-align:left">体系类别</th>
+<th style="text-align:left">代表事件名称</th>
+<th style="text-align:left">核心职责</th>
+<th style="text-align:left">返回值意义</th>
+<th style="text-align:left">典型消费场景</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>纯只读事件流</strong><br>(Agent
-Events)</td>
-<td style="text-align: left;"><code>turn_start</code>,
-<code>turn_end</code>, <code>message_update</code>,
-<code>tool_execution_end</code></td>
-<td style="text-align: left;"><strong>客观传递信息</strong>（Stream of
-Facts），单向广播发生了什么</td>
-<td style="text-align: left;"><strong>被动忽略</strong>
-(<code>void</code>)，没有资格改变控制流</td>
-<td style="text-align: left;">驱动终端 TUI 彩色打字机、状态栏、Web
-前端进度条、日志审计</td>
+<td style="text-align:left"><strong>纯只读事件流</strong><br>(Agent Events)</td>
+<td style="text-align:left"><code>turn_start</code>, <code>turn_end</code>, <code>message_update</code>, <code>tool_execution_end</code></td>
+<td style="text-align:left"><strong>客观传递信息</strong>（Stream of Facts），单向广播发生了什么</td>
+<td style="text-align:left"><strong>被动忽略</strong> (<code>void</code>)，没有资格改变控制流</td>
+<td style="text-align:left">驱动终端 TUI 彩色打字机、状态栏、Web 前端进度条、日志审计</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>五大决策拦截点</strong><br>(Decision
-Points)</td>
-<td style="text-align: left;"><code>input</code>,
-<code>before_agent_start</code>, <code>context</code>,
-<code>tool_call</code>, <code>tool_result</code></td>
-<td style="text-align: left;"><strong>主观裁决与改写</strong>（Control
-Gates），把守关键命脉卡口</td>
-<td style="text-align: left;"><strong>决定生死</strong>！返回
-<code>&#123; block: true &#125;</code> 阻断或篡改参数/上下文</td>
-<td style="text-align: left;">拦截 <code>rm -rf</code>
-高危命令、人机审批流、动态注入提示词、清洗脱敏敏感词</td>
+<td style="text-align:left"><strong>五大决策拦截点</strong><br>(Decision Points)</td>
+<td style="text-align:left"><code>input</code>, <code>before_agent_start</code>, <code>context</code>, <code>tool_call</code>, <code>tool_result</code></td>
+<td style="text-align:left"><strong>主观裁决与改写</strong>（Control Gates），把守关键命脉卡口</td>
+<td style="text-align:left"><strong>决定生死</strong>！返回 <code>&#123; block: true &#125;</code> 阻断或篡改参数/上下文</td>
+<td style="text-align:left">拦截 <code>rm -rf</code> 高危命令、人机审批流、动态注入提示词、清洗脱敏敏感词</td>
 </tr>
 </tbody>
 </table>
-<h4 id="为什么初学者包括我们重构初期会陷入杂乱">②
-为什么初学者（包括我们重构初期）会陷入杂乱？</h4>
-<ul>
-<li><strong>概念混淆的陷阱</strong>：我们把所有的只读事件和拦截点硬塞进了同一个
-<code>HookRegistry</code>，导致微内核里充斥着几十处毫无意义的
-<code>if hook_registry: await hook_registry.emit(ev)</code>；</li>
-<li><strong>双通道视觉噪音</strong>：每个事件既要 <code>yield</code>
-给外部，又要 <code>await emit</code>
-给内部。这就好比广播电台播报“天亮了”（纯通知），却非要在广播室门口设个安检站一本正经地问安检员“天亮了需要拦截吗？”。</li>
+</div>
+<h4 id="②-为什么初学者（包括我们重构初期）会陷入杂乱？"><a href="#②-为什么初学者（包括我们重构初期）会陷入杂乱？" class="headerlink" title="② 为什么初学者（包括我们重构初期）会陷入杂乱？"></a>② 为什么初学者（包括我们重构初期）会陷入杂乱？</h4><ul>
+<li><strong>概念混淆的陷阱</strong>：我们把所有的只读事件和拦截点硬塞进了同一个 <code>HookRegistry</code>，导致微内核里充斥着几十处毫无意义的 <code>if hook_registry: await hook_registry.emit(ev)</code>；</li>
+<li><strong>双通道视觉噪音</strong>：每个事件既要 <code>yield</code> 给外部，又要 <code>await emit</code> 给内部。这就好比广播电台播报“天亮了”（纯通知），却非要在广播室门口设个安检站一本正经地问安检员“天亮了需要拦截吗？”。</li>
 </ul>
-<h4 id="pi-的三层解耦美学extensionapi-与微内核的精密咬合">③ Pi
-的三层解耦美学：ExtensionAPI 与微内核的精密咬合</h4>
-<p>Pi 极为高明地通过三层架构化解了这一矛盾：</p>
+<h4 id="③-Pi-的三层解耦美学：ExtensionAPI-与微内核的精密咬合"><a href="#③-Pi-的三层解耦美学：ExtensionAPI-与微内核的精密咬合" class="headerlink" title="③ Pi 的三层解耦美学：ExtensionAPI 与微内核的精密咬合"></a>③ Pi 的三层解耦美学：ExtensionAPI 与微内核的精密咬合</h4><p>Pi 极为高明地通过三层架构化解了这一矛盾：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【外部插件层 (Extension Developer)】                        │</span><br><span class="line">│  面向开发者提供极简统一入口：pi.on(event, handler)           │</span><br><span class="line">│  • 监听只读事件：pi.on(&quot;message_update&quot;, handler)            │</span><br><span class="line">│  • 拦截安全门禁：pi.on(&quot;tool_call&quot;, handler)                 │</span><br><span class="line">└──────────────────────────────┬──────────────────────────────┘</span><br><span class="line">                               │ 智能分流</span><br><span class="line">                               ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【中间调度层 (ExtensionManager)】                           │</span><br><span class="line">│  • 只读事件 ➔ 接入单向广播观察者队列 (Observer Queue)         │</span><br><span class="line">│  • 决策拦截点 ➔ 串联为洋葱模型中间件流水线 (Middleware)      │</span><br><span class="line">└──────────────────────────────┬──────────────────────────────┘</span><br><span class="line">                               │ 注入纯函数插槽</span><br><span class="line">                               ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【底层微内核 (runAgentLoop)】                               │</span><br><span class="line">│  • 微内核对 ExtensionAPI 零感知！不持有全局 Hook 注册表     │</span><br><span class="line">│  • 纯只读事件：微内核只管一行代码 yield event (纯单向推流)   │</span><br><span class="line">│  • 五大决策点：微内核仅通过入参暴露 5 个具体干净的回调插槽   │</span><br><span class="line">│    (beforeToolCall, afterToolCall, transformContext...)     │</span><br><span class="line">└─────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
-<h4 id="这种相辅相成的设计妙在哪里">这种相辅相成的设计妙在哪里？</h4>
-<ol type="1">
-<li><strong>对插件作者（API
-面）</strong>：<strong>极致的直觉与统一</strong>。开发者不需要记两套完全不同的
-API，只要在同一个 <code>pi.on</code> 后面写函数，TypeScript
-类型系统会自动约束当前事件“能不能拦截、可以返回什么”；</li>
+<h4 id="这种相辅相成的设计妙在哪里？"><a href="#这种相辅相成的设计妙在哪里？" class="headerlink" title="这种相辅相成的设计妙在哪里？"></a>这种相辅相成的设计妙在哪里？</h4><ol>
+<li><strong>对插件作者（API 面）</strong>：<strong>极致的直觉与统一</strong>。开发者不需要记两套完全不同的 API，只要在同一个 <code>pi.on</code> 后面写函数，TypeScript 类型系统会自动约束当前事件“能不能拦截、可以返回什么”；</li>
 <li><strong>对中间层（调度面）</strong>：<strong>职责清晰的智能分流</strong>。只读事件走广播，安全门禁走洋葱流水线（支持多插件按序改写参数与一票短路阻断）；</li>
-<li><strong>对微内核（底层引擎）</strong>：<strong>极致的轻盈与规整</strong>。微内核根本不需要感知插件的存在，也不需要充斥
-30 处 Hook 检查样板代码；它只在 5
-个固定的命脉节点上留出回调插槽，其余时间顺风顺水地跑自己的纯状态机！</li>
+<li><strong>对微内核（底层引擎）</strong>：<strong>极致的轻盈与规整</strong>。微内核根本不需要感知插件的存在，也不需要充斥 30 处 Hook 检查样板代码；它只在 5 个固定的命脉节点上留出回调插槽，其余时间顺风顺水地跑自己的纯状态机！</li>
 </ol>
-<p>这正是顶级工业级 Agent 框架的架构魅力所在：<strong>上层 API
-极其人性统一，底层微内核极其纯粹高效，中间通过清晰的分流管道相辅相成！</strong></p>
-<h3 id="旁路广播总线subscribe-订阅机制的底层本质与实战全景">4.
-旁路广播总线：subscribe() 订阅机制的底层本质与实战全景</h3>
-<p>很多开发者在接触到 <code>agent.prompt_stream(...)</code>
-后会产生一个经典困惑： &gt; <strong>“既然我已经能通过
-<code>async for event in agent.prompt_stream(...)</code>
-直接拿到所有事件了，为什么还需要 <code>agent.subscribe(...)</code>
-订阅机制？这不是多此一举吗？”</strong></p>
-<p>答案就在于：<strong><code>prompt_stream</code>
-是单通道的“独食吸管”，而 <code>subscribe</code>
-是多方共享的“公共大喇叭”。</strong></p>
-<h4 id="为什么必须要有-subscribe两大刚需场景">① 为什么必须要有
-subscribe？（两大刚需场景）</h4>
-<ol type="1">
-<li><strong>配合最常用的极简门面
-<code>await agent.run()</code></strong>：
-大部分日常业务或测试中，我们只想要最终答案：<code>ans = await agent.run("计算 37*19")</code>。
-然而，<code>run()</code> 内部已经把 <code>prompt_stream</code>
-给<strong>消费吞掉了</strong>，外部只能拿到最终字符串。如果你此时既想用清爽的
-<code>agent.run()</code>，又想在控制台打印工具调用日志，或者在状态栏转圈，<strong>唯一的办法就是提前挂载
-<code>agent.subscribe(my_listener)</code></strong>！</li>
-<li><strong>克服 Python 生成器的“单消费者限制”</strong>： Python
-的异步生成器不能被多个 <code>async for</code>
-同时读取。如果你的系统需要同时做三件事：
-<ul>
+<p>这正是顶级工业级 Agent 框架的架构魅力所在：<strong>上层 API 极其人性统一，底层微内核极其纯粹高效，中间通过清晰的分流管道相辅相成！</strong></p>
+<h3 id="4-旁路广播总线：subscribe-订阅机制的底层本质与实战全景"><a href="#4-旁路广播总线：subscribe-订阅机制的底层本质与实战全景" class="headerlink" title="4. 旁路广播总线：subscribe() 订阅机制的底层本质与实战全景"></a>4. 旁路广播总线：subscribe() 订阅机制的底层本质与实战全景</h3><p>很多开发者在接触到 <code>agent.prompt_stream(...)</code> 后会产生一个经典困惑：</p>
+<blockquote>
+<p><strong>“既然我已经能通过 <code>async for event in agent.prompt_stream(...)</code> 直接拿到所有事件了，为什么还需要 <code>agent.subscribe(...)</code> 订阅机制？这不是多此一举吗？”</strong></p>
+</blockquote>
+<p>答案就在于：<strong><code>prompt_stream</code> 是单通道的“独食吸管”，而 <code>subscribe</code> 是多方共享的“公共大喇叭”。</strong></p>
+<h4 id="①-为什么必须要有-subscribe？（两大刚需场景）"><a href="#①-为什么必须要有-subscribe？（两大刚需场景）" class="headerlink" title="① 为什么必须要有 subscribe？（两大刚需场景）"></a>① 为什么必须要有 subscribe？（两大刚需场景）</h4><ol>
+<li><strong>配合最常用的极简门面 <code>await agent.run()</code></strong>：<br>大部分日常业务或测试中，我们只想要最终答案：<code>ans = await agent.run(&quot;计算 37*19&quot;)</code>。<br>然而，<code>run()</code> 内部已经把 <code>prompt_stream</code> 给<strong>消费吞掉了</strong>，外部只能拿到最终字符串。如果你此时既想用清爽的 <code>agent.run()</code>，又想在控制台打印工具调用日志，或者在状态栏转圈，<strong>唯一的办法就是提前挂载 <code>agent.subscribe(my_listener)</code></strong>！</li>
+<li><strong>克服 Python 生成器的“单消费者限制”</strong>：<br>Python 的异步生成器不能被多个 <code>async for</code> 同时读取。如果你的系统需要同时做三件事：<ul>
 <li>主流程：在终端打印大模型的话；</li>
 <li>日志系统：把所有工具调用记录进 <code>agent.log</code>；</li>
-<li>监控系统：把消耗的 Token 上报云端； 若没有
-<code>subscribe</code>，你必须把日志和监控代码全揉进主流程的
-<code>async for</code> 里，代码变成大泥球。有了
-<code>subscribe</code>，日志和监控模块只需各自独立
-<code>agent.subscribe(...)</code>，<strong>旁路静默监听，与主业务彻底解耦</strong>。</li>
-</ul></li>
+<li>监控系统：把消耗的 Token 上报云端；<br>若没有 <code>subscribe</code>，你必须把日志和监控代码全揉进主流程的 <code>async for</code> 里，代码变成大泥球。有了 <code>subscribe</code>，日志和监控模块只需各自独立 <code>agent.subscribe(...)</code>，<strong>旁路静默监听，与主业务彻底解耦</strong>。</li>
+</ul>
+</li>
 </ol>
-<h4 id="agent.subscribe-的入参到底是什么">② agent.subscribe(…)
-的入参到底是什么？</h4>
-<p><strong>入参是一个“函数”（由你编写的回调函数
-Callable）。</strong><br>
-该函数必须接收一个参数（框架会把发生的 <code>event</code>
-实体传给它）。支持三种形式：</p>
+<h4 id="②-agent-subscribe-…-的入参到底是什么？"><a href="#②-agent-subscribe-…-的入参到底是什么？" class="headerlink" title="② agent.subscribe(…) 的入参到底是什么？"></a>② agent.subscribe(…) 的入参到底是什么？</h4><p><strong>入参是一个“函数”（由你编写的回调函数 Callable）。</strong><br>该函数必须接收一个参数（框架会把发生的 <code>event</code> 实体传给它）。支持三种形式：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 形式 1: 普通函数（最直观常用）</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">my_listener</span>(<span class="params">event: Event</span>):</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;收到事件:&quot;</span>, event)</span><br><span class="line"></span><br><span class="line">agent.subscribe(my_listener)  <span class="comment"># 传入函数名，切勿带括号！</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 形式 2: 异步函数（适合写数据库或发网络请求）</span></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">def</span> <span class="title function_">my_async_listener</span>(<span class="params">event: Event</span>):</span><br><span class="line">    <span class="keyword">await</span> websocket.send_json(&#123;<span class="string">&quot;event&quot;</span>: <span class="built_in">type</span>(event).__name__&#125;)</span><br><span class="line"></span><br><span class="line">agent.subscribe(my_async_listener)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 形式 3: 匿名函数（适合一行调试）</span></span><br><span class="line">agent.subscribe(<span class="keyword">lambda</span> ev: logger.info(<span class="string">&quot;Event: %s&quot;</span>, ev))</span><br></pre></td></tr></table></figure>
-<h4 id="订阅只能看到事件类型吗绝对不是">③
-订阅只能看到事件类型吗？（绝对不是！）</h4>
-<p>每个推送到订阅函数的
-<code>event</code>，都是一个<strong>满载真实业务数据的强类型实体对象</strong>，你能从中拿到所有的具体数据：</p>
+<h4 id="③-订阅只能看到事件类型吗？（绝对不是！）"><a href="#③-订阅只能看到事件类型吗？（绝对不是！）" class="headerlink" title="③ 订阅只能看到事件类型吗？（绝对不是！）"></a>③ 订阅只能看到事件类型吗？（绝对不是！）</h4><p>每个推送到订阅函数的 <code>event</code>，都是一个<strong>满载真实业务数据的强类型实体对象</strong>，你能从中拿到所有的具体数据：</p>
 <ul>
-<li><strong>工具启动（<code>ToolExecutionStart</code>）</strong>：
-<ul>
-<li><code>event.tool_name</code>：工具名（如
-<code>"bash"</code>、<code>"read_file"</code>）；</li>
-<li><code>event.args</code>：<strong>大模型传入的真实入参字典</strong>（如
-<code>&#123;"path": "src/app.py"&#125;</code>）；</li>
+<li><strong>工具启动（<code>ToolExecutionStart</code>）</strong>：<ul>
+<li><code>event.tool_name</code>：工具名（如 <code>&quot;bash&quot;</code>、<code>&quot;read&quot;</code>、<code>&quot;write&quot;</code>）；</li>
+<li><code>event.args</code>：<strong>大模型传入的真实入参字典</strong>（如 <code>&#123;&quot;path&quot;: &quot;src/app.py&quot;&#125;</code>）；</li>
 <li><code>event.tool_call_id</code>：工具调用唯一 ID。</li>
-</ul></li>
-<li><strong>工具结束（<code>ToolExecutionEnd</code>）</strong>：
-<ul>
+</ul>
+</li>
+<li><strong>工具结束（<code>ToolExecutionEnd</code>）</strong>：<ul>
 <li><code>event.result</code>：<strong>工具执行的完整输出内容</strong>（如文件全文、命令执行结果）；</li>
-<li><code>event.is_error</code>：执行是否出错（<code>True</code> /
-<code>False</code>）；</li>
+<li><code>event.is_error</code>：执行是否出错（<code>True</code> / <code>False</code>）；</li>
 <li><code>event.terminate</code>：是否触发了阶段 7 提前熔断标记。</li>
-</ul></li>
-<li><strong>大模型流式吐字（<code>MessageUpdate</code>）</strong>：
-<ul>
+</ul>
+</li>
+<li><strong>大模型流式吐字（<code>MessageUpdate</code>）</strong>：<ul>
 <li><code>event.delta</code>：<strong>刚刚吐出的那一个字/词</strong>（驱动终端流式打字机）。</li>
-</ul></li>
-<li><strong>任务终结（<code>AgentEnd</code>）</strong>：
-<ul>
+</ul>
+</li>
+<li><strong>任务终结（<code>AgentEnd</code>）</strong>：<ul>
 <li><code>event.final_text</code>：最终交付给用户的完整回答文本；</li>
 <li><code>event.iterations</code>：总共跑了多少轮推理；</li>
-<li><code>event.stop_reason</code>：为何结束（<code>"end_turn"</code>、<code>"max_iterations"</code>
-等）。</li>
-</ul></li>
-<li><strong>上下文压缩（<code>ContextCompacted</code>）</strong>：
-<ul>
-<li><code>event.tokens_before</code> 与
-<code>event.tokens_after</code>：压缩前后的真实 Token 水位。</li>
-</ul></li>
+<li><code>event.stop_reason</code>：为何结束（<code>&quot;end_turn&quot;</code>、<code>&quot;max_iterations&quot;</code> 等）。</li>
 </ul>
-<p>实战中，你可以轻松写出一个赏心悦目的终端监听器： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">pretty_printer</span>(<span class="params">event: Event</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, ToolExecutionStart):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;🔧 [工具启动] <span class="subst">&#123;event.tool_name&#125;</span>，参数: <span class="subst">&#123;event.args&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionEnd):</span><br><span class="line">        status = <span class="string">&quot;❌ 失败&quot;</span> <span class="keyword">if</span> event.is_error <span class="keyword">else</span> <span class="string">&quot;✅ 成功&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;status&#125;</span> [工具完成] 结果: <span class="subst">&#123;event.result&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, MessageUpdate):</span><br><span class="line">        <span class="built_in">print</span>(event.delta, end=<span class="string">&quot;&quot;</span>, flush=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">agent.subscribe(pretty_printer)</span><br><span class="line"><span class="keyword">await</span> agent.run(<span class="string">&quot;计算 37 * 19&quot;</span>)</span><br></pre></td></tr></table></figure></p>
-<h4 id="底层实现原理三部曲机制">④ 底层实现原理（三部曲机制）</h4>
-<p><code>subscribe</code> 在底层代码中仅有约 15 行，设计极其紧凑：</p>
+</li>
+<li><strong>上下文压缩（<code>ContextCompacted</code>）</strong>：<ul>
+<li><code>event.tokens_before</code> 与 <code>event.tokens_after</code>：压缩前后的真实 Token 水位。</li>
+</ul>
+</li>
+</ul>
+<p>实战中，你可以轻松写出一个赏心悦目的终端监听器：<br><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">pretty_printer</span>(<span class="params">event: Event</span>):</span><br><span class="line">    <span class="keyword">if</span> <span class="built_in">isinstance</span>(event, ToolExecutionStart):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;🔧 [工具启动] <span class="subst">&#123;event.tool_name&#125;</span>，参数: <span class="subst">&#123;event.args&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, ToolExecutionEnd):</span><br><span class="line">        status = <span class="string">&quot;❌ 失败&quot;</span> <span class="keyword">if</span> event.is_error <span class="keyword">else</span> <span class="string">&quot;✅ 成功&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;status&#125;</span> [工具完成] 结果: <span class="subst">&#123;event.result&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">elif</span> <span class="built_in">isinstance</span>(event, MessageUpdate):</span><br><span class="line">        <span class="built_in">print</span>(event.delta, end=<span class="string">&quot;&quot;</span>, flush=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">agent.subscribe(pretty_printer)</span><br><span class="line"><span class="keyword">await</span> agent.run(<span class="string">&quot;计算 37 * 19&quot;</span>)</span><br></pre></td></tr></table></figure></p>
+<h4 id="④-底层实现原理（三部曲机制）"><a href="#④-底层实现原理（三部曲机制）" class="headerlink" title="④ 底层实现原理（三部曲机制）"></a>④ 底层实现原理（三部曲机制）</h4><p><code>subscribe</code> 在底层代码中仅有约 15 行，设计极其紧凑：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">1. 登记通讯录 (subscribe)</span><br><span class="line">   agent.subscribe(listener) ──&gt; self._subscribers.append(listener)</span><br><span class="line"></span><br><span class="line">2. 逐个打电话广播 (prompt_stream 内部)</span><br><span class="line">   微内核产生新事件 ──&gt; for sub in list(self._subscribers): sub(event)</span><br><span class="line"></span><br><span class="line">3. 随时退订除名 (unsubscribe 闭包)</span><br><span class="line">   调用返回的 unsub() ──&gt; self._subscribers.remove(listener)</span><br></pre></td></tr></table></figure>
-<ol type="1">
-<li><strong>闭包式退订令牌（Teardown Token）</strong>：<br>
-<code>subscribe</code> 返回一个私有闭包
-<code>unsubscribe()</code>。调用方无需持有监听器列表或索引，直接调用
-<code>unsub()</code>
-即可瞬间安全退订，<strong>从机制上彻底杜绝内存泄漏</strong>；</li>
-<li><strong><code>list(self._subscribers)</code>
-浅拷贝快照</strong>：<br>
-在广播循环中使用快照遍历，防止监听器在执行过程中自行动态注销导致
-<code>RuntimeError: list changed size during iteration</code>
-崩溃；</li>
-<li><strong><code>contextlib.suppress(Exception)</code>
-异常隔离</strong>：<br>
-第三方订阅函数内部若抛出任何未捕获异常，全部被静默隔离，<strong>绝对不影响
-Agent 主调度循环的稳定性</strong>；</li>
-<li><strong>同步/异步自适应（<code>isawaitable</code>）</strong>：<br>
-底层通过 <code>inspect.isawaitable(res)</code>
-自动检测返回值，若订阅函数是 <code>async def</code>，主线程自动进行
-<code>await</code> 调度。</li>
+<ol>
+<li><strong>闭包式退订令牌（Teardown Token）</strong>：<br><code>subscribe</code> 返回一个私有闭包 <code>unsubscribe()</code>。调用方无需持有监听器列表或索引，直接调用 <code>unsub()</code> 即可瞬间安全退订，<strong>从机制上彻底杜绝内存泄漏</strong>；</li>
+<li><strong><code>list(self._subscribers)</code> 浅拷贝快照</strong>：<br>在广播循环中使用快照遍历，防止监听器在执行过程中自行动态注销导致 <code>RuntimeError: list changed size during iteration</code> 崩溃；</li>
+<li><strong><code>contextlib.suppress(Exception)</code> 异常隔离</strong>：<br>第三方订阅函数内部若抛出任何未捕获异常，全部被静默隔离，<strong>绝对不影响 Agent 主调度循环的稳定性</strong>；</li>
+<li><strong>同步/异步自适应（<code>isawaitable</code>）</strong>：<br>底层通过 <code>inspect.isawaitable(res)</code> 自动检测返回值，若订阅函数是 <code>async def</code>，主线程自动进行 <code>await</code> 调度。</li>
 </ol>
 <hr>
-<h2 id="微内核调度流水线独立专文导航">5.
-微内核调度流水线独立专文导航</h2>
-<p>至此，<code>Agent</code>
-类已经蜕变成一个高度轻量、专注会话状态管理与全系统依赖注入的 Harness
-宿主外壳。</p>
-<p>关于微内核内部的双层状态机循环（宏观 Follow-up 追问 + 微观 ReAct
-转向）、单轮 8
-步时序流水线、大模型推理车间（<code>_assistant_turn</code>）以及工业级工具执行车间（<code>_execute_tools_turn</code>）的深度解析，已独立拆分并收录于专属博客中：</p>
-<p>👉 <strong><a href="./my-pi-agent--loop微内核.md">《my-pi-agent–loop微内核.md》</a></strong></p>
+<h4 id="⑤-关键疑惑澄清：订阅之后，回调函数到底什么时候会被调用？（实时时序拆解）"><a href="#⑤-关键疑惑澄清：订阅之后，回调函数到底什么时候会被调用？（实时时序拆解）" class="headerlink" title="⑤ 关键疑惑澄清：订阅之后，回调函数到底什么时候会被调用？（实时时序拆解）"></a>⑤ 关键疑惑澄清：订阅之后，回调函数到底什么时候会被调用？（实时时序拆解）</h4><p>很多刚接触观察者模式的同学常常会问：<em>“我调用 <code>agent.subscribe(my_callback)</code> 之后，这个函数到底是立刻执行？还是等任务结束一起批量执行？”</em></p>
+<p><strong>核心真相：</strong></p>
+<ol>
+<li><strong>订阅登记的那一刻：一次都不会调用！</strong><br>它仅仅是把你传入的函数对象加入到 <code>self._subscribers</code> 通讯录列表中，然后进入<strong>静默待命状态</strong>。</li>
+<li><strong>真正的触发时刻：调用 <code>await agent.run(&quot;提问&quot;)</code> 开始后，事件产生的瞬间【立刻当场执行】！</strong><br>看 <code>agent.py</code> 内部的消费时序（第 415 行）：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">async</span> <span class="keyword">for</span> event <span class="keyword">in</span> loop_gen:</span><br><span class="line">    <span class="comment"># 微内核刚 yield 吐出一个事件的瞬间，下一行立刻打电话通知你：</span></span><br><span class="line">    <span class="keyword">await</span> <span class="variable language_">self</span>._notify(event)</span><br><span class="line">    <span class="keyword">yield</span> event</span><br></pre></td></tr></table></figure>
+微内核每前进一步，在 1 微秒之内，你的回调函数就会在当前协程/线程里<strong>立刻被当场执行</strong>。只有等你的回调函数执行完毕，微内核才会接着往下走！</li>
+<li><strong>时序绝对保序（In-band / Real-time）</strong>：<br>从提问到结束，一个单轮任务中你的回调函数会被实时触发十几次：<ul>
+<li>启动瞬间 ➔ 调你 1 次：<code>AgentStart</code></li>
+<li>轮次开始 ➔ 调你 1 次：<code>TurnStart</code></li>
+<li>模型吐字 ➔ <strong>高频连续调你</strong>：每产生 1 个增量 Token 就立刻调你 1 次 <code>MessageUpdate</code>（驱动打字机实时上屏！）</li>
+<li>模型写完 ➔ 调你 1 次：<code>MessageEnd</code></li>
+<li>工具开始 ➔ 调你 1 次：<code>ToolExecutionStart</code>（驱动卡片弹出开始转圈）</li>
+<li>工具跑完 ➔ 调你 1 次：<code>ToolExecutionEnd</code>（驱动卡片变绿打勾）</li>
+<li>轮次闭环 ➔ 调你 1 次：<code>TurnEnd</code></li>
+<li>任务终结 ➔ 调你 1 次：<code>AgentEnd</code></li>
+</ul>
+</li>
+</ol>
+<p>这种“即时串联广播”确保了<strong>事件先发生必先通知、后发生必后通知</strong>，毫秒级无延迟同步！</p>
+<hr>
+<h4 id="⑥-项目实战：利用这个订阅机制，我们真实实现了哪六大杀手级功能？"><a href="#⑥-项目实战：利用这个订阅机制，我们真实实现了哪六大杀手级功能？" class="headerlink" title="⑥ 项目实战：利用这个订阅机制，我们真实实现了哪六大杀手级功能？"></a>⑥ 项目实战：利用这个订阅机制，我们真实实现了哪六大杀手级功能？</h4><p>在 <code>my-pi-agent</code> 中，这个看似只有十几行代码的 <code>subscribe</code> 广播总线，实际上是撑起整个项目产品化运转的“地基”：</p>
+<ol>
+<li><strong>功能 1：100% 像素级 Pi-TUI 终端交互体验（<code>my-pi-tui</code>）</strong>：<ul>
+<li>订阅 <code>agent_start</code> ➔ 输入框上沿实时挖槽启动 Braille 10 帧高频旋转指示器 <code>── ⠸ Working ──</code>；</li>
+<li>订阅 <code>message_update</code> ➔ 逐字驱动流式打字机与思维链（Thinking）折叠；</li>
+<li>订阅 <code>tool_execution_start/update/end</code> ➔ 驱动圆角工具卡片挂载、100ms 增量日志刷新与打勾 <code>✓</code> / 打叉 <code>✗</code> 动画；</li>
+<li>订阅 <code>auto_retry_start</code> ➔ 遇到 429 报错时在顶栏呈现倒计时 <code>重试中 (1/3) 2.0s...</code>；</li>
+<li>订阅 <code>agent_end</code> ➔ 停止所有旋转，边框平滑自愈复原为直线，安全归还光标。<blockquote>
+<p><strong>架构价值</strong>：Python 内核保持 100% 纯无头，没有一行写死的 UI 代码！前端通过 RPC 订阅这一套事件流，即可像素级复刻 Pi 原厂终端。</p>
+</blockquote>
+</li>
+</ul>
+</li>
+<li><strong>功能 2：分会话双轨制全链路 Debug 调试与审计系统（<code>tracer.py</code>）</strong>：<ul>
+<li>启动 <code>--debug</code> 时，调试器通过 <code>agent.subscribe(self.tracer)</code> 零侵入旁路接入；</li>
+<li>订阅 <code>TurnStart</code>/<code>MessageEnd</code> ➔ 毫秒级测算大模型推理耗时与 Token 增量，写入 <code>&lt;id&gt;.debug.log</code>；</li>
+<li>订阅 <code>ToolExecutionStart</code>/<code>End</code> ➔ 测算工具物理执行耗时；</li>
+<li>订阅所有里程碑事件 ➔ 自动脱敏密码与 API Key（替换为 <code>***REDACTED***</code>），写入标准事件流 <code>&lt;id&gt;.events.jsonl</code>；</li>
+<li>切换会话时自动 <code>rebind</code>，实现会话级物理隔离。</li>
+</ul>
+</li>
+<li><strong>功能 3：核心微内核“防偷懒与遗漏”智能监工（<code>TaskGuardHook</code>）</strong>：<ul>
+<li>在 <code>agent.py</code> 内部订阅 <code>TurnEnd</code>：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable language_">self</span>.subscribe(<span class="keyword">lambda</span> ev: guard.on_turn_end(ev) <span class="keyword">if</span> <span class="built_in">isinstance</span>(ev, TurnEnd) <span class="keyword">else</span> <span class="literal">None</span>)</span><br></pre></td></tr></table></figure></li>
+<li>每当一轮对话结束时，监工看一眼 <code>tasks.json</code> 工单看板：如果大模型还有 <code>pending</code> 状态的待办卡片却试图偷懒结束，监工立刻自动给大模型发一条即时转向（Steering）提醒词：<br><em>“系统提示：你还有未完成的待办任务，请不要提前结束，继续执行下一步！”</em> 彻底解决大模型做了一半就交卷的顽疾！</li>
+</ul>
+</li>
+<li><strong>功能 4：Terminal-Bench 2.1 自动化评测的数据采集器（<code>my-pi-eval</code>）</strong>：<ul>
+<li>评测调度器通过 <code>inner_agent.subscribe(tracer)</code> 旁路接入；</li>
+<li>在零侵入沙箱的前提下，全自动将每道题的最终得分、执行耗时、真实 Token 消耗以及 8200 万缓存命中精准记录下来，输出标准的 <code>metrics.json</code>，为打出 83.53% 胜率战报提供了铁证数据链。</li>
+</ul>
+</li>
+<li><strong>功能 5：第三方 Extension 插件生态扩展（<code>ExtensionAPI.on</code>）</strong>：<ul>
+<li>允许第三方开发者通过 <code>@api.on(TurnEnd)</code> 编写扩展，实现“任务跑完后发一条微信/飞书 Webhook 提醒”，完全不需要改动任何框架源码。</li>
+</ul>
+</li>
+<li><strong>功能 6：全量 814 个离线测试的高精度黑盒断言</strong>：<ul>
+<li>单测代码只需执行 <code>agent.subscribe(events.append)</code> 把事件收集到内存列表，通过断言事件序列（如 <code>assert any(isinstance(e, ToolExecutionStart) for e in events)</code>）完成高保真白盒/黑盒回归，毫秒级跑完 814 个测试。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="5-微内核调度流水线独立专文导航"><a href="#5-微内核调度流水线独立专文导航" class="headerlink" title="5. 微内核调度流水线独立专文导航"></a>5. 微内核调度流水线独立专文导航</h2><p>至此，<code>Agent</code> 类已经蜕变成一个高度轻量、专注会话状态管理与全系统依赖注入的 Harness 宿主外壳。</p>
+<p>关于微内核内部的双层状态机循环（宏观 Follow-up 追问 + 微观 ReAct 转向）、单轮 8 步时序流水线、大模型推理车间（<code>_assistant_turn</code>）以及工业级工具执行车间（<code>_execute_tools_turn</code>）的深度解析，已独立拆分并收录于专属博客中：</p>
+<p>👉 <strong><a href="./my-pi-agent--loop微内核.md">《my-pi-agent—loop微内核.md》</a></strong></p>
 
     </div>
 
@@ -874,8 +665,8 @@ Agent 主调度循环的稳定性</strong>；</li>
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="prev" title="my-pi-agent--架构设计">
-                  <i class="fa fa-angle-left"></i> my-pi-agent--架构设计
+                <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F/" rel="prev" title="my-pi-agent--工具系统">
+                  <i class="fa fa-angle-left"></i> my-pi-agent--工具系统
                 </a>
             </div>
             <div class="post-nav-item">
