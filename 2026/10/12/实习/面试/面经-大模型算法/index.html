@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha256-XOqroi11tY4EFQMR9ZYwZWKj5ZXiftSx36RRuC3anlA=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/themes/blue/pace-theme-bounce.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.2.4/pace.min.js" integrity="sha256-gqd7YTjg/BtfqWSwsJOvndl0Bxc8gFImLEkXQT8+qj0=" crossorigin="anonymous"></script>
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="面经-大模型算法 1. Transformer 的输入层 输入处理流程  分词（Tokenization）：原始文本输入先进行分词，利用分词算法（如 BPE）将文本切分为 Token 序列； 转索引（Token IDs）：将切分出的 Token 转化为嵌入矩阵的整数索引； 查表得出词向量（Token Embedding）：根据索引，在嵌入矩阵中查表得出对应的词向量； 注入位置编">
+<meta property="og:type" content="article">
+<meta property="og:title" content="面经-大模型算法">
+<meta property="og:url" content="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/index.html">
+<meta property="og:site_name" content="Zhang XiJun">
+<meta property="og:description" content="面经-大模型算法 1. Transformer 的输入层 输入处理流程  分词（Tokenization）：原始文本输入先进行分词，利用分词算法（如 BPE）将文本切分为 Token 序列； 转索引（Token IDs）：将切分出的 Token 转化为嵌入矩阵的整数索引； 查表得出词向量（Token Embedding）：根据索引，在嵌入矩阵中查表得出对应的词向量； 注入位置编">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-11T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-10-11T16:00:00.000Z">
+<meta property="article:author" content="张熙浚">
+<meta property="article:tag" content="八股">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/">
+
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/","path":"2026/10/12/实习/面试/面经-大模型算法/","title":"面经-大模型算法"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>面经-大模型算法 | Zhang XiJun</title>
+  
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Zhang XiJun</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">BLOGS</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%9D%A2%E7%BB%8F-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95"><span class="nav-number">1.</span> <span class="nav-text">面经-大模型算法</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#transformer-%E7%9A%84%E8%BE%93%E5%85%A5%E5%B1%82"><span class="nav-number">1.1.</span> <span class="nav-text">1. Transformer 的输入层</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BE%93%E5%85%A5%E5%A4%84%E7%90%86%E6%B5%81%E7%A8%8B"><span class="nav-number">1.1.1.</span> <span class="nav-text">输入处理流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%BE%A8%E6%9E%90token-embedding-%E4%B8%8E-rag-embedding-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-number">1.1.2.</span> <span class="nav-text">核心辨析：Token
+Embedding 与 RAG Embedding 的区别</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81positional-encoding"><span class="nav-number">1.2.</span> <span class="nav-text">2. 位置编码（Positional
+Encoding）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6self-attention"><span class="nav-number">1.3.</span> <span class="nav-text">3.
+自注意力机制（Self-Attention）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%87%AA%E5%9B%9E%E5%BD%92%E7%94%9F%E6%88%90%E6%AD%A5%E7%9A%84%E8%AE%A1%E7%AE%97%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%BC%A0%E9%87%8F%E7%BB%B4%E5%BA%A6%E6%B5%81%E8%BD%AC"><span class="nav-number">1.3.0.1.</span> <span class="nav-text">自回归生成步的计算流程与张量维度流转</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#kv-cache%E9%94%AE%E5%80%BC%E7%BC%93%E5%AD%98%E5%A4%8D%E7%94%A8%E4%B8%8E%E6%9B%B4%E6%96%B0%E6%9C%BA%E5%88%B6"><span class="nav-number">1.3.0.2.</span> <span class="nav-text">KV-Cache（键值缓存）复用与更新机制</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%BE%93%E5%87%BA%E5%B1%82"><span class="nav-number">1.4.</span> <span class="nav-text">4. 大模型的输出层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#lora%E4%BD%8E%E7%A7%A9%E8%87%AA%E9%80%82%E5%BA%94%E5%BE%AE%E8%B0%83%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86"><span class="nav-number">1.5.</span> <span class="nav-text">5.
+LoRA（低秩自适应微调）核心原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BAstructured-outputs%E4%B8%8E%E7%BA%A6%E6%9D%9F%E8%A7%A3%E7%A0%81%E5%8E%9F%E7%90%86"><span class="nav-number">1.6.</span> <span class="nav-text">6.
+结构化输出（Structured Outputs）与约束解码原理</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="张熙浚"
+      src="/images/zxjavatar.gif">
+  <p class="site-author-name" itemprop="name">张熙浚</p>
+  <div class="site-description" itemprop="description">zxj Blogs</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">226</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">71</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">82</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/zxj-2023" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;zxj-2023" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="http://wpa.qq.com/msgrd?v=3&uin=2902065320&site=qq&menu=yes" title="QQ → http:&#x2F;&#x2F;wpa.qq.com&#x2F;msgrd?v&#x3D;3&amp;uin&#x3D;2902065320&amp;site&#x3D;qq&amp;menu&#x3D;yes" rel="noopener me" target="_blank"><i class="fab fa-qq fa-fw"></i>QQ</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://zxj-2023.github.io/" title="https:&#x2F;&#x2F;zxj-2023.github.io" rel="noopener" target="_blank">Zhang XiJun</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://theme-next.js.org/" title="https:&#x2F;&#x2F;theme-next.js.org" rel="noopener" target="_blank">NexT</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%AE%97%E6%B3%95/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="面经-大模型算法 | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          面经-大模型算法
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-10-12 00:00:00" itemprop="dateCreated datePublished" datetime="2026-10-12T00:00:00+08:00">2026-10-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/" itemprop="url" rel="index"><span itemprop="name">面试</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E9%9D%A2%E8%AF%95/%E5%85%AB%E8%82%A1/" itemprop="url" rel="index"><span itemprop="name">八股</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="本文总阅读量 far fa-eye 次"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="面经-大模型算法">面经-大模型算法</h1>
+<h2 id="transformer-的输入层">1. Transformer 的输入层</h2>
+<h3 id="输入处理流程">输入处理流程</h3>
+<ol type="1">
+<li><strong>分词（Tokenization）</strong>：原始文本输入先进行分词，利用分词算法（如
+BPE）将文本切分为 Token 序列；</li>
+<li><strong>转索引（Token IDs）</strong>：将切分出的 Token
+转化为嵌入矩阵的整数索引；</li>
+<li><strong>查表得出词向量（Token
+Embedding）</strong>：根据索引，在嵌入矩阵中查表得出对应的词向量；</li>
+<li><strong>注入位置编码（Positional
+Encoding）</strong>：叠加位置编码注入时序先验，最后送入 Transformer
+模型中进行计算。</li>
+</ol>
+<h3 id="核心辨析token-embedding-与-rag-embedding-的区别">核心辨析：Token
+Embedding 与 RAG Embedding 的区别</h3>
+<ul>
+<li><strong>Token
+Embedding</strong>：词级别的静态词向量，处于模型的<strong>计算起点</strong>（查表所得，未经过自注意力交互，无上下文语义）；</li>
+<li><strong>RAG Embedding</strong>：篇章级别的全局句向量，是输入经过整个
+Transformer 多层自注意力充分编码后，在最后一层通过池化（Mean Pooling 或
+CLS）提取出来的<strong>计算终点</strong>产物。</li>
+</ul>
+<h2 id="位置编码positional-encoding">2. 位置编码（Positional
+Encoding）</h2>
+<p>为了保证每一个词向量的时序信息，接下来需要做位置编码。 -
+<strong>必要性</strong>：Self-Attention
+本质是集合点积运算，具有置换不变性（Permutation
+Invariance），若不注入位置信息，打乱词序（如“我吃苹果”与“苹果吃我”）算出的注意力分布完全相同，模型无法感知语序，因此必须引入位置编码为词向量赋予时序先验。</p>
+<h2 id="自注意力机制self-attention">3.
+自注意力机制（Self-Attention）</h2>
+<p>大模型内部包含 <span class="math inline"><em>W</em><sub><em>Q</em></sub>, <em>W</em><sub><em>K</em></sub>, <em>W</em><sub><em>V</em></sub></span>
+三个可学习的权重矩阵，输入的词向量会先分别乘这三个权重矩阵，得到对应的
+<span class="math inline"><em>Q</em>, <em>K</em>, <em>V</em></span>
+矩阵（<span class="math inline"><em>Q</em> = <em>X</em><em>W</em><sub><em>Q</em></sub>, <em>K</em> = <em>X</em><em>W</em><sub><em>K</em></sub>, <em>V</em> = <em>X</em><em>W</em><sub><em>V</em></sub></span>）：
+- <strong><span class="math inline"><em>Q</em></span>（查询矩阵）</strong>：查询矩阵，用于主动和别的词做匹配；
+- <strong><span class="math inline"><em>K</em></span>（键矩阵）</strong>：键矩阵，用于被别的词的查询矩阵乘，作为被检索的特征标签；
+- <strong>计算流程</strong>：<span class="math inline"><em>Q</em></span>
+和 <span class="math inline"><em>K</em><sup><em>T</em></sup></span>
+矩阵相乘得出两两词之间的相关度得分，除以 <span class="math inline">$\sqrt{d_k}$</span>（分头维度的平方根）做数值缩放，再做
+Softmax 转化为概率权重分布，最后乘上 <span class="math inline"><em>V</em></span>（值矩阵）进行加权求和，得出融合了上下文信息的注意力输出向量：
+<span class="math display">$$\text{Attention}(Q, K, V) =
+\text{softmax}\left(\frac{Q K^T}{\sqrt{d_k}}\right) V$$</span></p>
+<h4 id="自回归生成步的计算流程与张量维度流转">自回归生成步的计算流程与张量维度流转</h4>
+<p>假设当前正在生成 1 个新词，前面排队有 <span class="math inline"><em>L</em></span> 个老 Token，词向量维度为 <span class="math inline"><em>D</em></span>： 1. <strong><span class="math inline"><em>Q</em> × <em>K</em><sup><em>T</em></sup></span>
+算相关度得分</strong>： - 当前新词的 Query：<span class="math inline"><em>Q</em></span> 维度为 <strong><span class="math inline">(1, <em>D</em>)</span></strong>； - 前面老 Token 的
+Key 矩阵转置：<span class="math inline"><em>K</em><sup><em>T</em></sup></span> 维度为
+<strong><span class="math inline">(<em>D</em>, <em>L</em>)</span></strong>； -
+矩阵相乘：<span class="math inline">$\underbrace{Q}_{(1 \times D)}
+\times \underbrace{K^T}_{(D \times L)} = \underbrace{S}_{(1 \times
+L)}$</span>（词向量维度 <span class="math inline"><em>D</em></span>
+被相乘累加消去，维度变成前面老 Token 数 <span class="math inline"><em>L</em></span>，每个数字代表新词对该老词的相关度）；
+2. <strong>Softmax 归一化为概率权重</strong>： - 对 <span class="math inline"><em>S</em>(1, <em>L</em>)</span> 沿最后一个轴做
+Softmax，得到注意力权重矩阵 <span class="math inline"><em>A</em>(1, <em>L</em>)</span>，这 <span class="math inline"><em>L</em></span> 个数字之和严格等于 1.0； 3.
+<strong><span class="math inline"><em>A</em> × <em>V</em></span>
+加权求和还原高维表征</strong>： - 前面老 Token 的 Value 矩阵：<span class="math inline"><em>V</em></span> 维度为 <strong><span class="math inline">(<em>L</em>, <em>D</em>)</span></strong>； -
+矩阵相乘：<span class="math inline">$\underbrace{A}_{(1 \times L)}
+\times \underbrace{V}_{(L \times D)} = \underbrace{\text{Output}}_{(1
+\times D)}$</span>（Token 数量 <span class="math inline"><em>L</em></span>
+被加权求和消去，最终输出重新变回包含了上下文信息的 <span class="math inline">(1, <em>D</em>)</span> 维词向量）。</p>
+<h4 id="kv-cache键值缓存复用与更新机制">KV-Cache（键值缓存）复用与更新机制</h4>
+<p>在自回归生成时，因果掩码保证了前面所有老 Token 的 Key 和 Value
+向量在算出来后数值永远固定不变。因此无需重复计算历史词，只需将每一层历史词的
+<span class="math inline"><em>K</em>, <em>V</em></span>
+缓存在显存中（<span class="math inline"><em>Q</em></span>
+用完即扔）。其核心关键在于<strong>拼接更新</strong>：</p>
+<p>以生成第 101 个新词为例，真实的执行全流程： <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">输入：只送入这 1 个全新的新词 (1 × D)</span><br><span class="line">  │</span><br><span class="line">  ▼ 算投影：只算新词自己的小矩阵</span><br><span class="line">q_new (1 × D),   k_new (1 × D),   v_new (1 × D)</span><br><span class="line">  │</span><br><span class="line">  ▼ 🚨【在哪里复用？就在这里从显存里读取 Cache！】</span><br><span class="line">从显存中读出前面 100 个老词的缓存：</span><br><span class="line">  K_cache: (100 × D)</span><br><span class="line">  V_cache: (100 × D)</span><br><span class="line">  │</span><br><span class="line">  ▼ 拼接更新（把新算出来的拼到尾巴上，存回显存）：</span><br><span class="line">  K_full = [K_cache, k_new]  ➔ 形状变成 (101 × D)</span><br><span class="line">  V_full = [V_cache, v_new]  ➔ 形状变成 (101 × D)</span><br><span class="line">  │</span><br><span class="line">  ▼ 拿新词的 q_new 算注意力：</span><br><span class="line">  q_new (1 × D)  乘  K_full^T (D × 101)  =  相关度打分 (1 × 101)</span><br><span class="line">  │</span><br><span class="line">  ▼ Softmax 得到注意力权重 (1 × 101)</span><br><span class="line">  │</span><br><span class="line">  ▼ 乘 V_full：</span><br><span class="line">  注意力权重 (1 × 101)  乘  V_full (101 × D)  =  新词输出 (1 × D)</span><br></pre></td></tr></table></figure></p>
+<ul>
+<li><strong>核心追问：为什么一定要除以 <span class="math inline">$\sqrt{d_k}$</span>？（分两个角度）</strong>：
+<ul>
+<li><strong>为什么要“除”？</strong>：如果不除，词向量的点积结果会太大，导致
+Softmax 后两极分化，分数较小的词概率直接逼近 0（大的逼近 1），Softmax
+进入饱和区导致导数几乎为 0，引发梯度消失；</li>
+<li><strong>为什么要“开根号”？</strong>：点积累加后方差会膨胀为 <span class="math inline"><em>d</em><sub><em>k</em></sub></span>，而常数在方差计算中带有平方效应（<span class="math inline">$\text{Var}(z/c) =
+\frac{1}{c^2}\text{Var}(z)$</span>），所以分母必须开根号 <span class="math inline">$\sqrt{d_k}$</span>，平方后才能正好抵消掉 <span class="math inline"><em>d</em><sub><em>k</em></sub></span>，使方差重新变回
+1。</li>
+</ul></li>
+<li><strong>多头注意力机制（Multi-Head Attention）</strong>：
+<ul>
+<li><strong>拆与拼的维度本质</strong>：
+<ul>
+<li><strong>拆特征维度</strong>：一定是沿着词向量特征维度 <span class="math inline"><em>D</em></span> 均分切开（例如将 4096 维均分为 32
+个 128 维的小切片），绝对不切 Token 数量；每个小头都拥有完整的全部上下文
+Token，但只看分配给自己的低维特征子空间；</li>
+<li><strong>横向拼接还原</strong>：每个头的 QKV
+权重矩阵彼此独立；在各自独立计算完一轮 Attention
+后，各个头沿特征维度横向并排拼接（Concat，<code>128 × 32 = 4096</code>），恢复为原本完整的词向量维度
+<span class="math inline"><em>D</em></span>，最后乘上输出投影矩阵 <span class="math inline"><em>W</em><sub><em>O</em></sub></span>
+做全局跨头特征融合；</li>
+</ul></li>
+<li><strong>核心优势</strong>：
+<ul>
+<li><strong>工程上</strong>：每个头的计算彼此完全独立，天然非常适合 GPU
+搞高并发并行计算，速度极快，且总计算量与单头完全一样；</li>
+<li><strong>算法上</strong>：多子空间分工，不同头可以分别关注主谓宾语法、代词指代和长距离修饰等不同维度的特征，避免特征被单一优势信号相互掩盖。</li>
+</ul></li>
+</ul></li>
+<li><strong>残差连接与归一化（Add &amp;
+Norm）</strong>：每层注意力层计算完成后，都要进行一下残差连接和归一化处理（Add
+负责建立无损梯度通道防止深层网络退化与梯度消失，Norm
+负责按住数值防止残差累加引发数值爆炸）。</li>
+<li><strong>前馈神经网络层（FFN）</strong>：每个 Attention
+层后面都会跟一个 FFN 层，先升维（通常升维 4
+倍），经过非线性函数激活后，再进行降维，回到词向量的隐藏维度（<span class="math inline"><em>D</em></span>），负责提供强大的非线性拟合与知识记忆能力（FFN
+算完后同样再接一次 Add &amp; Norm）。</li>
+</ul>
+<h2 id="大模型的输出层">4. 大模型的输出层</h2>
+<p>输入向量在模型内部经历多层 Self-Attention、残差连接和 FFN
+的反复计算。在最后的 FFN 层输出时，张量依然保持词向量的隐藏维度（<span class="math inline"><em>D</em></span>）；最后需要经过一步线性投影（LM
+Head），将隐藏状态映射到词表维度（<span class="math inline"><em>V</em></span>），计算出对词表中每一个词的未归一化得分，即
+<strong>Logits</strong>。 - <strong>Logits 的本质含义</strong>：Logits
+就是模型对词表里每一个词作为“下一个词”的原始偏好程度！ -
+<strong>解码生成策略</strong>： - <strong>确定性搜索（针对
+Logits）</strong>： - <strong>贪心搜索（Greedy
+Search）</strong>：直接选取 Logits 得分最大的词（由于 Softmax
+单调递增不改变排名，工程上可直接 <code>argmax(Logits)</code> 跳过
+Softmax，速度最快）； - <strong>束搜索（Beam
+Search）</strong>：每次维护并保留 Top-<span class="math inline"><em>K</em></span>
+个分支，不断剪枝向前推进，能克服短视找到全局更优解，但这也会成倍增大计算开销。
+- <strong>随机采样策略（针对 Softmax 后的概率分布）</strong>： -
+<strong>Top-k 采样</strong>：保留概率最高的前 <span class="math inline"><em>k</em></span> 个词，然后对这 <span class="math inline"><em>k</em></span>
+个词再做归一化，最后根据概率分布进行随机抽样； - <strong>Top-p
+采样（核采样 / Nucleus
+Sampling）</strong>：将所有词按概率降序排列，自上而下累加概率直到达到阈值
+<span class="math inline"><em>p</em></span>（如
+0.9），然后对这批候选词重新归一化后进行概率抽样，能够自适应语境宽窄。</p>
+<ul>
+<li><strong>温度系数（Temperature，T）的原理</strong>：在做 Softmax
+之前，先将 Logits 除以温度 <span class="math inline"><em>T</em></span>（<span class="math inline">softmax(Logits/<em>T</em>)</span>）：
+<ul>
+<li><strong>当 <span class="math inline"><em>T</em> → 0</span>（低温）</strong>：会放大原本分数大的词的优势，高分词概率趋近于
+1，输出更加严谨、保守（极限下等同于贪心策略）；</li>
+<li><strong>当 <span class="math inline"><em>T</em></span>
+变大（高温）</strong>：数值除以大数后趋向于
+0，所有词的概率变得几乎完全均等（接近均匀分布），模型开始发散、产生更多随机性与胡思乱想。</li>
+</ul></li>
+</ul>
+<h2 id="lora低秩自适应微调核心原理">5.
+LoRA（低秩自适应微调）核心原理</h2>
+<p>以往全量微调在更新权重的时候，需要全量保留和更新所有参数的梯度与优化器状态，参数量和显存开销非常庞大。而
+LoRA 的核心思想就是用两个低秩矩阵去拟合参数变化量 <span class="math inline"><em>Δ</em><em>W</em></span>（冻结原模型权重 <span class="math inline"><em>W</em><sub>0</sub></span>
+不变，只训练旁路小矩阵），使需要保存和训练的参数量显著下降（可降低 99%
+以上）： <span class="math display">$$W_{\text{new}} = W_0 + \Delta W =
+W_0 + \frac{\alpha}{r} (B \times A)$$</span> -
+<strong>矩阵构成</strong>：<span class="math inline"><em>W</em><sub>0</sub> ∈ ℝ<sup><em>d</em> × <em>k</em></sup></span>
+为冻结的原模型权重；<span class="math inline"><em>A</em> ∈ ℝ<sup><em>r</em> × <em>k</em></sup></span>
+为降维矩阵（高斯随机初始化），<span class="math inline"><em>B</em> ∈ ℝ<sup><em>d</em> × <em>r</em></sup></span>
+为升维矩阵（全零初始化，保证训练初期 <span class="math inline"><em>Δ</em><em>W</em> = 0</span>，模型输出完全等同于原预训练模型）；其中低秩
+<span class="math inline"><em>r</em> ≪ min (<em>d</em>, <em>k</em>)</span>； -
+<strong>推理零时延</strong>：训练完成后，可直接将 <span class="math inline">$\Delta W = \frac{\alpha}{r} (B \times A)$</span>
+的增量权重直接合并回原模型权重 <span class="math inline"><em>W</em><sub>0</sub></span>
+中，部署推理时完全不增加额外的计算时延。</p>
+<h2 id="结构化输出structured-outputs与约束解码原理">6.
+结构化输出（Structured Outputs）与约束解码原理</h2>
+<p>结构化输出在底层会维护一个有限状态机（FSM），这个状态机会根据预设的
+Schema 进行语法规则的约束： - <strong>Logits
+掩码机制</strong>：在预测下一个词的 Logits
+阶段，引擎会把词表中所有不符合当前语法的
+Token（比如汉字、英文字母、引号、括号等）的 Logit 分数强行置为 <span class="math inline">−∞</span>（负无穷）； - <strong>100%
+确定性保证</strong>：只给符合当前语法的合规 Token 保留原有分数，再做
+Softmax 概率归一化与采样，从而在底层物理和数学上 100% 保证输出绝对符合
+Schema 结构规范。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="张熙浚 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="张熙浚 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%85%AB%E8%82%A1/" rel="tag"># 八股</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E8%AE%A1%E7%BD%91/" rel="prev" title="面经-计网">
+                  <i class="fa fa-angle-left"></i> 面经-计网
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/10/12/%E5%AE%9E%E4%B9%A0/%E9%9D%A2%E8%AF%95/%E9%9D%A2%E7%BB%8F-%E5%85%AB%E8%82%A1/" rel="next" title="面经-八股">
+                  面经-八股 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">张熙浚</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="本站访问数 fa fa-user 次"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="本站总访问量 fa fa-eye 次"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+  <a role="button" class="book-mark-link book-mark-link-fixed"></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script size="400" alpha="0.6" zIndex="-1" src="https://cdnjs.cloudflare.com/ajax/libs/ribbon.js/1.0.2/ribbon.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/next-theme-pjax/0.6.0/pjax.min.js" integrity="sha256-vxLn1tSKWD4dqbMRyv940UYw4sXgMtYcK6reefzZrao=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pangu/4.0.7/pangu.min.js" integrity="sha256-j+yj56cdEY2CwkVtGyz18fNybFGpMGJ8JxG3GSyO2+I=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script><script src="/js/bookmark.js"></script><script src="/js/pjax.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
+<script src="/js/third-party/search/local-search.js"></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js","integrity":"sha256-stuqcu2FrjYCXDOytWFA5SoUE/r3nkp6gTglzNSlavU="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+  <script src="/js/third-party/pace.js"></script>
+
+
+  
+  <script data-pjax async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">true</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"all","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js"></script>
+
+
+
+</body>
+</html>
