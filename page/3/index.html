@@ -2732,6 +2732,356 @@ UI 代码！前端通过 RPC 订阅这一套事件流，即可像素级复刻 Pi
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/zxjavatar.gif">
+      <meta itemprop="name" content="张熙浚">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Zhang XiJun">
+      <meta itemprop="description" content="zxj Blogs">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | Zhang XiJun">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" class="post-title-link" itemprop="url">my-pi-agent--架构设计</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-07-31 00:00:00" itemprop="dateCreated datePublished" datetime="2026-07-31T00:00:00+08:00">2026-07-31</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-10-12 10:11:46" itemprop="dateModified" datetime="2026-10-12T10:11:46+08:00">2026-10-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/agent%E5%AE%9E%E6%88%98/" itemprop="url" rel="index"><span itemprop="name">agent实战</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/agent%E5%AE%9E%E6%88%98/my-pi-agent/" itemprop="url" rel="index"><span itemprop="name">my-pi-agent</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h1 id="pi架构详解">pi架构详解</h1>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br></pre></td><td class="code"><pre><span class="line">pi 启动</span><br><span class="line">  │</span><br><span class="line">  ├─► project_trust（仅用户/全局和 CLI 扩展生效，在加载项目资源之前触发）</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;startup&quot;（启动） &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot;（启动） &#125;</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">用户发送 prompt ───────────────────────────────────────────┐</span><br><span class="line">  │                                                        │</span><br><span class="line">  ├─►（优先检查扩展命令，若匹配则直接旁路/绕过）            │</span><br><span class="line">  ├─► input（输入事件：可拦截、转换或直接处理）            │</span><br><span class="line">  ├─►（若未被处理，进行 Skill/Template 技能与模板展开）    │</span><br><span class="line">  ├─► before_agent_start（可注入消息、修改系统提示词）     │</span><br><span class="line">  ├─► agent_start                                          │</span><br><span class="line">  ├─► message_start / message_update / message_end         │</span><br><span class="line">  │                                                        │</span><br><span class="line">  │   ┌─── turn 轮次（在 LLM 调用工具期间重复执行） ───┐   │</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   ├─► turn_start                               │       │</span><br><span class="line">  │   ├─► context（可修改消息列表/上下文）         │       │</span><br><span class="line">  │   ├─► before_provider_headers（可修改请求头）  │       │</span><br><span class="line">  │   ├─► before_provider_request（可检查或替换请求载荷 Payload）</span><br><span class="line">  │   ├─► after_provider_response（响应状态码 + 响应头，在消费流之前）</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   │   LLM 给出响应，可能会调用工具:            │       │</span><br><span class="line">  │   │     ├─► tool_execution_start               │       │</span><br><span class="line">  │   │     ├─► tool_call（可进行阻断/拦截）       │       │</span><br><span class="line">  │   │     ├─► tool_execution_update              │       │</span><br><span class="line">  │   │     ├─► tool_result（可修改工具返回结果）  │       │</span><br><span class="line">  │   │     └─► tool_execution_end                 │       │</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   └─► turn_end                                 │       │</span><br><span class="line">  │                                                        │</span><br><span class="line">  ├─► agent_end                                            │</span><br><span class="line">  └─► agent_settled（无剩余重试/压缩/排队追加消息，进入沉淀等待状态）</span><br><span class="line">                                                           │</span><br><span class="line">用户发送下一条 prompt ◄────────────────────────────────────┘</span><br><span class="line"></span><br><span class="line">/new（新建会话）或 /resume（切换会话）</span><br><span class="line">  ├─► session_before_switch（可取消切换）</span><br><span class="line">  ├─► session_shutdown（关闭旧会话）</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;new&quot; | &quot;resume&quot;, 上一次的会话文件? &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot; &#125;</span><br><span class="line"></span><br><span class="line">/fork 或 /clone（分叉或克隆会话）</span><br><span class="line">  ├─► session_before_fork（可取消分叉）</span><br><span class="line">  ├─► session_shutdown</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;fork&quot;, 上一次的会话文件 &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot; &#125;</span><br><span class="line"></span><br><span class="line">/name 或 pi.setSessionName()（会话重命名）</span><br><span class="line">  └─► session_info_changed（会话信息变更）</span><br><span class="line"></span><br><span class="line">/compact 或自动压缩（上下文压缩）</span><br><span class="line">  ├─► session_before_compact（可取消或自定义压缩逻辑）</span><br><span class="line">  └─► session_compact</span><br><span class="line"></span><br><span class="line">/tree 历史树导航</span><br><span class="line">  ├─► session_before_tree（可取消或自定义导航逻辑）</span><br><span class="line">  └─► session_tree</span><br><span class="line"></span><br><span class="line">/model 或 Ctrl+P（选择/循环切换模型）</span><br><span class="line">  ├─► thinking_level_select（若切换模型导致思考深度发生变化或被截断）</span><br><span class="line">  └─► model_select</span><br><span class="line"></span><br><span class="line">思考深度变更（通过设置、快捷键绑定或 pi.setThinkingLevel() 触发）</span><br><span class="line">  └─► thinking_level_select</span><br><span class="line"></span><br><span class="line">退出（Ctrl+C、Ctrl+D、SIGHUP、SIGTERM）</span><br><span class="line">  └─► session_shutdown（会话关闭清理）</span><br></pre></td></tr></table></figure>
+<p>pi的这个设计和langchain的<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/overview">Middleware</a>十分类似</p>
+<p>如果把这些控制逻辑全写在 Agent
+的主循环里，代码会变得极其臃肿。因此，Pi 的 Extension 系统与 <a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/overview">LangChain
+Agent Middleware</a> 都选择将控制权（Control Layer）与执行层（Execution
+Layer）解耦，在 Agent 生命周期的关键切面上暴露钩子。</p>
+<figure>
+<img src="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/image-20260801154819449.png" alt="image-20260801154819449">
+<figcaption aria-hidden="true">image-20260801154819449</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 26%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr>
+<th><strong>功能维度</strong></th>
+<th><strong>LangChain Middleware 机制</strong></th>
+<th><strong>Pi Extension 生命钩子 (Hooks)</strong></th>
+<th><strong>共同解决的场景</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent 启动入口</strong></td>
+<td><code>before_agent</code></td>
+<td><code>input</code>, <code>before_agent_start</code></td>
+<td>拦截用户输入、预处理 Prompt</td>
+</tr>
+<tr>
+<td><strong>上下文修改</strong></td>
+<td><code>before_model</code>, <code>modify_model_request</code></td>
+<td><code>context</code>, <code>before_provider_request</code></td>
+<td>上下文裁剪（Compaction）、RAG 动态注入、Payload 替换</td>
+</tr>
+<tr>
+<td><strong>网络/Header 控制</strong></td>
+<td>Client Transport Interceptor</td>
+<td><code>before_provider_headers</code>,
+<code>after_provider_response</code></td>
+<td>动态切换 API Key、注入自定义 Header、监听响应头</td>
+</tr>
+<tr>
+<td><strong>工具调用拦截</strong></td>
+<td><code>after_model</code> /
+<code>HumanInTheLoopMiddleware</code></td>
+<td><code>tool_call</code> (可直接返回 <code>block</code>)</td>
+<td>人工审批（HITL）、安全阻断拦截</td>
+</tr>
+<tr>
+<td><strong>工具结果处理</strong></td>
+<td><code>ContextEditingMiddleware</code> / Tool Interceptor</td>
+<td><code>tool_result</code></td>
+<td>返回值脱敏（PII Redaction）、长输出截断</td>
+</tr>
+<tr>
+<td><strong>自动摘要与压缩</strong></td>
+<td><code>SummarizationMiddleware</code></td>
+<td><code>session_before_compact</code>,
+<code>session_compact</code></td>
+<td>对话历史自动压缩</td>
+</tr>
+</tbody>
+</table>
+<h1 id="概念解析trace与turn">概念解析：Trace与Turn</h1>
+<h3 id="trace一次完整运行">Trace（一次完整运行）</h3>
+<p>一个 Trace 是从用户按下回车、到 Agent 彻底停下来、发出
+<code>agent_end</code> 事件的<strong>整个过程</strong>。一个 Trace
+包含多个 Turn。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">一个 Trace（一次 agent_start 到 agent_end）</span><br><span class="line">│</span><br><span class="line">├── Turn 1：调模型 → 模型返回 toolUse（要读文件）→ 执行 read 工具</span><br><span class="line">│</span><br><span class="line">├── Turn 2：带着工具结果再调模型 → 模型返回 toolUse（还要改文件）→ 执行 edit 工具</span><br><span class="line">│</span><br><span class="line">└── Turn 3：带着工具结果再调模型 → 模型返回 stop（改好了，没有工具调用）→ agent_end</span><br></pre></td></tr></table></figure>
+<h3 id="turn一个轮次">Turn（一个轮次）</h3>
+<p>一个 Turn 的定义非常精确：<strong>一次模型调用 +
+这次调用触发的所有工具执行。</strong></p>
+<p>每个 Turn 由一对 <code>turn_start</code> 和 <code>turn_end</code>
+事件包裹。关键点：<strong>一个 Turn 只有一次模型调用。</strong>
+模型返回了 toolUse → 执行那批工具 → 发送 turn_end → 这个 Turn
+就结束了。把工具结果喂回去再调模型，那是<strong>下一个
+Turn</strong>。</p>
+<h3 id="所以-trace-和-turn-的关系就是">所以 Trace 和 Turn
+的关系就是</h3>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">Trace（一次完整运行）</span><br><span class="line">│  agent_start</span><br><span class="line">│</span><br><span class="line">├── Turn 1</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → toolUse → 执行工具（read + grep）</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">├── Turn 2</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → toolUse → 执行工具（edit）</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">├── Turn 3</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → stop → 没有工具</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">│  agent_end</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p>注意：首轮 Turn 的 <code>turn_start</code> 是在
+<code>runAgentLoop()</code> 入口就发出的，然后 <code>runLoop()</code>
+内用 <code>firstTurn</code> 标志跳过首圈的 turn_start，避免重复。</p>
+</blockquote>
+<h3 id="流程全景">流程全景</h3>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line">你按下回车：&quot;帮我读一下 src/main.ts&quot;</span><br><span class="line">│</span><br><span class="line">│  ① 你的输入变成一条消息</span><br><span class="line">│</span><br><span class="line">UserMessage &#123; role: &quot;user&quot;, content: &quot;帮我读一下 src/main.ts&quot; &#125;</span><br><span class="line">│</span><br><span class="line">│  ② 进入循环（agentLoop 入口）—— agent_start（一个 Trace 开始了）</span><br><span class="line">│</span><br><span class="line">└── runLoop()</span><br><span class="line">    │</span><br><span class="line">    │  ③ 消息转换（AgentMessage → LLM 认识的 Message）</span><br><span class="line">    │</span><br><span class="line">    │  ┌── Turn 1 ──────────────────────────────────────────┐</span><br><span class="line">    │  │  turn_start                                         │</span><br><span class="line">    │  │  ④ 调用 Model（每 Turn 仅一次模型调用）               │</span><br><span class="line">    │  │  streamSimple(model, &#123; systemPrompt, messages &#125;)    │</span><br><span class="line">    │  │       ↓ 逐 token 流式返回                            │</span><br><span class="line">    │  │  AssistantMessage &#123;                                  │</span><br><span class="line">    │  │      content: [ ..., ToolCall &#123; name: &quot;read&quot;, ... &#125; ],│</span><br><span class="line">    │  │      stopReason: &quot;toolUse&quot;  ← 有工具调用，继续转      │</span><br><span class="line">    │  │  &#125;                                                  │</span><br><span class="line">    │  │  ⑤ 执行 Tool（工具的五步管道，详见第5章）              │</span><br><span class="line">    │  │  ToolResultMessage &#123; content: [&#123; text: &quot;文件内容&quot; &#125;] &#125;│</span><br><span class="line">    │  │  turn_end                                            │</span><br><span class="line">    │  └─────────────────────────────────────────────────────┘</span><br><span class="line">    │</span><br><span class="line">    │  循环判断：stopReason 是 toolUse → hasMoreToolCalls = true → 继续</span><br><span class="line">    │</span><br><span class="line">    │  ┌── Turn 2 ──────────────────────────────────────────┐</span><br><span class="line">    │  │  turn_start                                         │</span><br><span class="line">    │  │  ⑥ 第二次调用 Model（工具结果已追加到消息列表）         │</span><br><span class="line">    │  │  streamSimple(model, &#123; messages: [..., toolResult] &#125;)│</span><br><span class="line">    │  │       ↓ 模型看到文件内容，开始解释                      │</span><br><span class="line">    │  │  AssistantMessage &#123;                                  │</span><br><span class="line">    │  │      content: [ TextContent &#123; text: &quot;这个文件...&quot; &#125; ],│</span><br><span class="line">    │  │      stopReason: &quot;stop&quot;  ← 没有工具调用，准备停        │</span><br><span class="line">    │  │  &#125;                                                  │</span><br><span class="line">    │  │  turn_end                                            │</span><br><span class="line">    │  └─────────────────────────────────────────────────────┘</span><br><span class="line">    │</span><br><span class="line">    │  循环判断：hasMoreToolCalls = false，pendingMessages 为空</span><br><span class="line">    │  → 内层循环退出</span><br><span class="line">    │  → 外层循环检查 followUp → 空 → 外层循环退出</span><br><span class="line">    │</span><br><span class="line">    └── agent_end（一个 Trace 结束，共 2 个 Turn）</span><br></pre></td></tr></table></figure>
+<h1 id="项目结构设计">项目结构设计</h1>
+<p>当前 <code>my-pi-agent</code> 严格遵循清晰解耦的三层 Python
+架构设计（Tau 式单包拓扑与 hatchling 导出）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">src/my_coding_agent               ← 【第 3 层：产品与应用层】（开箱即用代码助手）</span><br><span class="line">        │                           • CodingAgent 门面组装</span><br><span class="line">        │                           • 7 大工作区安全编码工具 (read/write/edit/bash/grep/find/ls)</span><br><span class="line">        │                           • FileMutationQueue 单文件细粒度并发互斥锁</span><br><span class="line">        │                           • 原生异步 MCP 客户端扩展 (AsyncExitStack)</span><br><span class="line">        │                           • PermissionGate 业务权限审查门禁 (Accept-on-Diff)</span><br><span class="line">        ▼</span><br><span class="line">src/my_agent_core                 ← 【第 2 层：框架核心层】（通用 Agent 运行时微内核）</span><br><span class="line">        │                           • 纯函数无状态微内核 run_agent_loop (loop.py)</span><br><span class="line">        │                           • 轻量 Harness 宿主外壳 Agent (支持 prompt_stream 原生事件流)</span><br><span class="line">        │                           • 对话转录本自愈与断头保护引擎 (tool_history.py)</span><br><span class="line">        │                           • 模块化会话存储子系统 session/ (9种多态实体、纯追加持久化)</span><br><span class="line">        │                           • 14 个生命周期事件与五大决策拦截点 (events &amp; hooks)</span><br><span class="line">        │                           • 统一 Todo 看板与 BackgroundRunner 进程树强杀</span><br><span class="line">        │                           • 离散 Epoch 块级压缩管线 (80% 水位线门控 + L3 磁盘溢出 + L4 结构化摘要)</span><br><span class="line">        │                           • 声明式 Skills、Subagents 多智能体与 Plugin 系统</span><br><span class="line">        ▼</span><br><span class="line">src/my_agent_llm                  ← 【第 1 层：模型边界层】（底层网络与协议转换地基）</span><br><span class="line">                                    • 统一 LLM 门面 (chat / stream / achat / achat_stream)</span><br><span class="line">                                    • 多 Provider 直连 (OpenAI / DeepSeek / Anthropic / Antigravity)</span><br><span class="line">                                    • 流式 Tool Calls 增量聚合与 Token Usage 锚定</span><br></pre></td></tr></table></figure>
+<h1 id="项目架构">项目架构</h1>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【1. 宿主外壳 AgentHarness】 (agent.py 瘦身 260+ 行)                    │</span><br><span class="line">│   • 纯粹的状态与队列容器，对外暴露极窄接口                              │</span><br><span class="line">│   • 一等公民事件流：async def prompt_stream() -&gt; AsyncIterator[Event]   │</span><br><span class="line">│   • 观察者订阅 API：subscribe(listener) -&gt; unsubscribe 句柄             │</span><br><span class="line">│   • 经典门面：run() 退化为仅 10 行消费 prompt_stream 的便利包装        │</span><br><span class="line">└────────────────────────────┬────────────────────────────────────────────┘</span><br><span class="line">                             │ 驱动</span><br><span class="line">                             ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【2. 纯函数无状态微内核】 (loop.py: run_agent_loop)                     │</span><br><span class="line">│   • 纯异步生成器，与类状态彻底解耦                                      │</span><br><span class="line">│   • 内层负责 ReAct 微观步骤 + steering 动态转向                         │</span><br><span class="line">│   • 外层负责宏观任务流转 + follow-up 自动收割                           │</span><br><span class="line">│   • CancellationToken 协作式取消，成对发射标准事件流                    │</span><br><span class="line">└──────────────┬──────────────────────────────────────────┬───────────────┘</span><br><span class="line">               │ 前置清洗                                 │ 数据持久化</span><br><span class="line">               ▼                                          ▼</span><br><span class="line">┌──────────────────────────────┐ ┌────────────────────────────────────────┐</span><br><span class="line">│ 【3. 转录本自愈与防400引擎】 │ │ 【4. 模块化会话存储子系统】 (session/) │</span><br><span class="line">│   • _provider_context 清洗   │ │  • entries.py : 9 种多态 Pydantic v2   │</span><br><span class="line">│     剥离空中断失败轮次       │ │  • tree.py    : 纯内存 DAG 算法 (防环) │</span><br><span class="line">│   • tool_history.py 自愈     │ │  • memory.py  : SessionState 纯函数折叠│</span><br><span class="line">│     三阶段状态机合成中断     │ │  • storage.py : 只追加纯异步协议+内存驱动│</span><br><span class="line">│     彻底消灭断头 API 400 死锁│ │  • jsonl.py   : 追加存储、文件锁与自愈 │</span><br><span class="line">└──────────────────────────────┘ └────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h1 id="为什么使用ts而不是py">为什么使用ts而不是py</h1>
+<h3 id="行业现状为什么标杆项目piclaude-code优先选择-ts">1.
+行业现状：为什么标杆项目（Pi、Claude Code）优先选择 TS？</h3>
+<p>在当前的 AI Agent 工业界，像 Pi（<code>earendil-works/pi</code>）和
+Claude Code 官方首先选择 TypeScript / Node.js，核心原因在于： 1.
+<strong>天然的单线程异步事件循环</strong>：V8 引擎和 Node.js
+原生基于事件循环，没有 Python GIL（全局解释器锁）的历史包袱，做异步
+I/O、流式打字机和并发工具调度非常顺手； 2. <strong>Web
+与终端生态丰富</strong>：TypeScript
+拥有成熟的前端组件生态，方便直接在同一个语言生态下构建跨平台终端（Ink/TUI）或
+Web 界面； 3. <strong>强类型元数据（TypeScript
+类型系统）</strong>：其结构化类型系统在编写复杂的泛型管道和事件分发时极为灵活。</p>
+<h3 id="我们的选择为什么要在-python-中从零手搓出相同水准的-agent">2.
+我们的选择：为什么要在 Python 中从零手搓出相同水准的 Agent？</h3>
+<p>尽管 TypeScript 很流行，但在真实的 AI
+研发、数据分析与算法工程界，<strong>Python
+依然是绝对无可撼动的“第一公民”语言</strong>。</p>
+<p>市面上大多数 Python Agent 框架（如早期的 LangChain
+等）充斥着重型抽象与黑盒嵌套，一旦遇到并发、流式截断或会话分叉就束手无策。我们发起
+<code>my-pi-agent</code> 的使命，正是为了证明：</p>
+<blockquote>
+<p><strong>利用现代 Python 3.11+ 的原生异步生态（<code>asyncio</code> +
+Pydantic v2 + 结构化多态联合体），完全可以从零构建出一套与 Pi / Tau
+具有同等甚至更高性能、架构优雅、零过度设计的纯粹 Agent
+运行时！</strong></p>
+</blockquote>
+<ul>
+<li><strong>纯原生异步（Native Asyncio）</strong>：消除传统 Python
+线程锁（GIL）死锁风险，通过单线程协程与操作系统内核 I/O 多路复用（IOCP /
+epoll），轻松调度上百个并发后台命令；</li>
+<li><strong>微内核纯函数化</strong>：将 ReAct 循环抽离为无状态异步生成器
+<code>run_agent_loop</code>，事件流作为一等公民，外部消费流畅如丝；</li>
+<li><strong>工业级自愈与防僵尸</strong>：自研
+<code>tool_history.py</code> 三阶段状态机消除断头 400
+校验死锁，全平台子进程树递归强杀（<code>taskkill /F /T</code> 与
+<code>killpg</code>）杜绝孤儿进程；</li>
+<li><strong>全量 100%
+离线测试驱动</strong>：不依赖任何笨重第三方框架，全套 814
+项离线单元测试并发秒级跑完，每个模块接缝分明、立即可用！</li>
+</ul>
+<h1 id="架构思考为什么-pi-坚持-no-background-bash对比-claude-code-的后台陷阱">架构思考：为什么
+Pi 坚持 “No Background Bash”？（对比 Claude Code 的后台陷阱）</h1>
+<p>在 Coding Agent 的执行环境与工具链设计中，长期运行的命令（如前端 Dev
+Server、长耗时测试套件、持续构建监控或交互式 REPL
+调试器）是开发者的家常便饭。</p>
+<p>主流商业 Agent（典型如 Anthropic 官方的 <strong>Claude
+Code</strong>，简称 CC）选择在框架内部自建一套后台任务管理系统（内置
+<code>background bash</code>）。然而，Pi 的作者 Mario Zechner
+却在设计中旗帜鲜明地坚持 <strong>“No background bash”</strong>，并强调
+<strong>“Bash is all you need”</strong>。</p>
+<p>这一取舍背后蕴含着深刻的 Agent 框架设计哲学。</p>
+<hr>
+<h3 id="claude-code-内部后台机制的-4-大致命缺陷">1. Claude Code
+内部后台机制的 4 大致命缺陷</h3>
+<p>在 Agent 内部强行用语言层代码（如 Node.js / Python
+子进程池）造一个“微型操作系统进程管理器”，带来了严重的工程反噬：</p>
+<h4 id="上下文压缩后的失忆症与僵尸进程the-amnesia-zombie-problem">①
+上下文压缩后的“失忆症”与僵尸进程（The Amnesia &amp; Zombie
+Problem）</h4>
+<p>大模型在长程任务中必然会触发<strong>上下文压缩（Context
+Compaction）</strong>。 -
+一旦上下文被截断或压缩，模型会<strong>彻底忘记自己之前启动过哪些后台进程</strong>；
+- 框架没有为 Agent 提供独立的外置观察工具，导致 Agent
+既不知道有进程在跑，也不知道它们的 PID。 -
+<strong>后果</strong>：本地服务的 3000、8080 等端口被持续霸占，CPU
+持续被占用，成为无人认领的“孤儿僵尸进程”。直到下一次执行报错
+<code>Port already in use</code>，用户只能手动去终端
+<code>lsof -i :3000</code> 并执行 <code>kill -9</code>。</p>
+<h4 id="黑盒陷阱与极差的可观测性poor-observability">②
+黑盒陷阱与极差的可观测性（Poor Observability）</h4>
+<p>在 Claude Code 的内置后台执行中，进程输出被吞入框架底层的缓冲区： -
+终端界面只有一个转动的
+Spinner，人类无法像在普通终端里那样自由滚动查看实时流式日志； -
+只有进程彻底崩溃或异常退出时，它才会吐出最后几行截断日志；如果服务在中间假死或输出变慢，外部根本无从得知现场状态。</p>
+<h4 id="缺乏实时交互通道极易静默死锁interactive-stdin-deadlock">③
+缺乏实时交互通道，极易静默死锁（Interactive Stdin Deadlock）</h4>
+<p>许多命令在执行途中会临时弹出终端交互式确认（例如
+<code>Overwrite file? [y/N]</code> 或
+<code>Run database migration? (yes/no)</code>）。 - Agent
+内部后台子进程对实时标准输入（stdin）的管道交互支持极度生硬； -
+只要遇到需要用户按键的提示，后台任务便会<strong>陷入静默死锁（Hang）</strong>，用户和
+Agent 都在干等，直到超时崩溃。</p>
+<h4 id="彻底切断了人机协同调试co-debugging的可能">④
+彻底切断了“人机协同调试（Co-debugging）”的可能</h4>
+<ul>
+<li>进程完全被闭门锁在 Agent 的宿主框架里，人类开发者无法切入现场。</li>
+<li>如果 Agent 启动了一个崩溃的后端服务或 C/C++
+调试器（LLDB/GDB），人类无法把键盘介入该进程去单步排查断点，彻底失去了掌控力与协同体验。</li>
+</ul>
+<hr>
+<h3 id="pi-与-unix-哲学的解法拥抱-tmux">2. Pi 与 Unix 哲学的解法：拥抱
+<code>tmux</code></h3>
+<p>Mario 强调：<strong>不要在 Agent 框架里重新发明轮子，Unix
+早就有经过数十年工业检验的终极方案——<code>tmux</code>。</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">【Claude Code 模式：框架内造轮子】</span><br><span class="line">  Agent 内部进程池 ──► Background Bash ──► 黑盒缓冲区 ──► 上下文压缩后失忆、死锁</span><br><span class="line"></span><br><span class="line">【Pi 模式：回归 Unix 哲学组合】</span><br><span class="line">  Agent ──► 调用普通同步 Bash ──► 驱动系统级 tmux ──► 极致透明、人机协同、永不失联</span><br></pre></td></tr></table></figure>
+<p>借助 <code>tmux</code>，所有难题迎刃而解：</p>
+<table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">对比维度</th>
+<th style="text-align: left;">Claude Code 内置后台模式</th>
+<th style="text-align: left;">Pi 倡导的 Unix / tmux 方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>可观测性</strong></td>
+<td style="text-align: left;">弱，内部缓冲，难见现场</td>
+<td style="text-align: left;"><strong>极强</strong>：人类随时敲
+<code>tmux attach</code> 进入全屏查看实时全彩输出</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>状态持久化</strong></td>
+<td style="text-align: left;">易随上下文压缩（Compaction）丢失</td>
+<td style="text-align: left;"><strong>极稳</strong>：Agent 随时可用
+<code>tmux list-sessions</code> 查明当前活跃会话</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>人机协同</strong></td>
+<td style="text-align: left;">无法切入调试现场</td>
+<td style="text-align: left;"><strong>完美协同</strong>：人类随时切入会话与
+AI 共享终端、共同单步调试（Co-debugging）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>交互能力</strong></td>
+<td style="text-align: left;">遇到交互确认容易死锁</td>
+<td style="text-align: left;"><strong>原生支持</strong>：通过
+<code>tmux send-keys</code> 传递输入，完全支持 REPL 与交互式确认</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>框架代码包袱</strong></td>
+<td style="text-align: left;">极重（需实现缓冲、心跳、强杀）</td>
+<td style="text-align: left;"><strong>零包袱</strong>：Agent
+框架仅需一个极简的同步 <code>bash</code> 工具</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="对-my-pi-agent-架构设计的指导启示">3. 对
+<code>my-pi-agent</code> 架构设计的指导启示</h3>
+<p>在构建我们自己的 Python 版 <code>my-pi-agent</code>
+时，必须汲取这一核心设计教训：</p>
+<ol type="1">
+<li><strong>核心工具保持纯粹与同步确定性</strong>： Agent 内置的
+<code>bash</code>
+工具应当是确定、无状态、同步退出的。命令跑完即返回状态码与结果，杜绝在
+Agent 内核中塞入半吊子的后台轮询管道。</li>
+<li><strong>拒绝安全剧场与过度抽象</strong>： 当需要长驻服务、后台构建或
+REPL 调试时，通过标准工具链（<code>tmux</code>
+或后台脚本进程树管理）来组合解决，而不是在 Agent
+框架内堆砌脆弱的胶水代码。</li>
+<li><strong>可观测性是一等公民</strong>：
+任何不能让人类一眼看到完整执行现场的设计，最终都会沦为难以调试的技术负债。将控制权与可见性留给标准终端环境，才是构建高可靠
+Agent 框架的康庄大道。</li>
+</ol>
+<h1 id="参考博客">参考博客</h1>
+<p><a target="_blank" rel="noopener" href="https://mariozechner.at/posts/2025-11-30-pi-coding-agent/">我所学到的是如何构建一个具有自己观点且代码简洁的智能体。
+— What I learned building an opinionated and minimal coding
+agent</a></p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
     <link itemprop="mainEntityOfPage" href="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
@@ -3927,356 +4277,6 @@ Steering】与【无 Steering】的事件差异：</p>
 </tr>
 </tbody>
 </table>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/zxjavatar.gif">
-      <meta itemprop="name" content="张熙浚">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Zhang XiJun">
-      <meta itemprop="description" content="zxj Blogs">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | Zhang XiJun">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" class="post-title-link" itemprop="url">my-pi-agent--架构设计</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-
-      <time title="创建时间：2026-07-31 00:00:00" itemprop="dateCreated datePublished" datetime="2026-07-31T00:00:00+08:00">2026-07-31</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-10-12 10:11:46" itemprop="dateModified" datetime="2026-10-12T10:11:46+08:00">2026-10-12</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/agent%E5%AE%9E%E6%88%98/" itemprop="url" rel="index"><span itemprop="name">agent实战</span></a>
-        </span>
-          ，
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/agent%E5%AE%9E%E6%88%98/my-pi-agent/" itemprop="url" rel="index"><span itemprop="name">my-pi-agent</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <h1 id="pi架构详解">pi架构详解</h1>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br></pre></td><td class="code"><pre><span class="line">pi 启动</span><br><span class="line">  │</span><br><span class="line">  ├─► project_trust（仅用户/全局和 CLI 扩展生效，在加载项目资源之前触发）</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;startup&quot;（启动） &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot;（启动） &#125;</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">用户发送 prompt ───────────────────────────────────────────┐</span><br><span class="line">  │                                                        │</span><br><span class="line">  ├─►（优先检查扩展命令，若匹配则直接旁路/绕过）            │</span><br><span class="line">  ├─► input（输入事件：可拦截、转换或直接处理）            │</span><br><span class="line">  ├─►（若未被处理，进行 Skill/Template 技能与模板展开）    │</span><br><span class="line">  ├─► before_agent_start（可注入消息、修改系统提示词）     │</span><br><span class="line">  ├─► agent_start                                          │</span><br><span class="line">  ├─► message_start / message_update / message_end         │</span><br><span class="line">  │                                                        │</span><br><span class="line">  │   ┌─── turn 轮次（在 LLM 调用工具期间重复执行） ───┐   │</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   ├─► turn_start                               │       │</span><br><span class="line">  │   ├─► context（可修改消息列表/上下文）         │       │</span><br><span class="line">  │   ├─► before_provider_headers（可修改请求头）  │       │</span><br><span class="line">  │   ├─► before_provider_request（可检查或替换请求载荷 Payload）</span><br><span class="line">  │   ├─► after_provider_response（响应状态码 + 响应头，在消费流之前）</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   │   LLM 给出响应，可能会调用工具:            │       │</span><br><span class="line">  │   │     ├─► tool_execution_start               │       │</span><br><span class="line">  │   │     ├─► tool_call（可进行阻断/拦截）       │       │</span><br><span class="line">  │   │     ├─► tool_execution_update              │       │</span><br><span class="line">  │   │     ├─► tool_result（可修改工具返回结果）  │       │</span><br><span class="line">  │   │     └─► tool_execution_end                 │       │</span><br><span class="line">  │   │                                            │       │</span><br><span class="line">  │   └─► turn_end                                 │       │</span><br><span class="line">  │                                                        │</span><br><span class="line">  ├─► agent_end                                            │</span><br><span class="line">  └─► agent_settled（无剩余重试/压缩/排队追加消息，进入沉淀等待状态）</span><br><span class="line">                                                           │</span><br><span class="line">用户发送下一条 prompt ◄────────────────────────────────────┘</span><br><span class="line"></span><br><span class="line">/new（新建会话）或 /resume（切换会话）</span><br><span class="line">  ├─► session_before_switch（可取消切换）</span><br><span class="line">  ├─► session_shutdown（关闭旧会话）</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;new&quot; | &quot;resume&quot;, 上一次的会话文件? &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot; &#125;</span><br><span class="line"></span><br><span class="line">/fork 或 /clone（分叉或克隆会话）</span><br><span class="line">  ├─► session_before_fork（可取消分叉）</span><br><span class="line">  ├─► session_shutdown</span><br><span class="line">  ├─► session_start &#123; 原因: &quot;fork&quot;, 上一次的会话文件 &#125;</span><br><span class="line">  └─► resources_discover &#123; 原因: &quot;startup&quot; &#125;</span><br><span class="line"></span><br><span class="line">/name 或 pi.setSessionName()（会话重命名）</span><br><span class="line">  └─► session_info_changed（会话信息变更）</span><br><span class="line"></span><br><span class="line">/compact 或自动压缩（上下文压缩）</span><br><span class="line">  ├─► session_before_compact（可取消或自定义压缩逻辑）</span><br><span class="line">  └─► session_compact</span><br><span class="line"></span><br><span class="line">/tree 历史树导航</span><br><span class="line">  ├─► session_before_tree（可取消或自定义导航逻辑）</span><br><span class="line">  └─► session_tree</span><br><span class="line"></span><br><span class="line">/model 或 Ctrl+P（选择/循环切换模型）</span><br><span class="line">  ├─► thinking_level_select（若切换模型导致思考深度发生变化或被截断）</span><br><span class="line">  └─► model_select</span><br><span class="line"></span><br><span class="line">思考深度变更（通过设置、快捷键绑定或 pi.setThinkingLevel() 触发）</span><br><span class="line">  └─► thinking_level_select</span><br><span class="line"></span><br><span class="line">退出（Ctrl+C、Ctrl+D、SIGHUP、SIGTERM）</span><br><span class="line">  └─► session_shutdown（会话关闭清理）</span><br></pre></td></tr></table></figure>
-<p>pi的这个设计和langchain的<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/overview">Middleware</a>十分类似</p>
-<p>如果把这些控制逻辑全写在 Agent
-的主循环里，代码会变得极其臃肿。因此，Pi 的 Extension 系统与 <a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/overview">LangChain
-Agent Middleware</a> 都选择将控制权（Control Layer）与执行层（Execution
-Layer）解耦，在 Agent 生命周期的关键切面上暴露钩子。</p>
-<figure>
-<img src="/2026/07/31/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/image-20260801154819449.png" alt="image-20260801154819449">
-<figcaption aria-hidden="true">image-20260801154819449</figcaption>
-</figure>
-<table>
-<colgroup>
-<col style="width: 11%">
-<col style="width: 26%">
-<col style="width: 30%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr>
-<th><strong>功能维度</strong></th>
-<th><strong>LangChain Middleware 机制</strong></th>
-<th><strong>Pi Extension 生命钩子 (Hooks)</strong></th>
-<th><strong>共同解决的场景</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Agent 启动入口</strong></td>
-<td><code>before_agent</code></td>
-<td><code>input</code>, <code>before_agent_start</code></td>
-<td>拦截用户输入、预处理 Prompt</td>
-</tr>
-<tr>
-<td><strong>上下文修改</strong></td>
-<td><code>before_model</code>, <code>modify_model_request</code></td>
-<td><code>context</code>, <code>before_provider_request</code></td>
-<td>上下文裁剪（Compaction）、RAG 动态注入、Payload 替换</td>
-</tr>
-<tr>
-<td><strong>网络/Header 控制</strong></td>
-<td>Client Transport Interceptor</td>
-<td><code>before_provider_headers</code>,
-<code>after_provider_response</code></td>
-<td>动态切换 API Key、注入自定义 Header、监听响应头</td>
-</tr>
-<tr>
-<td><strong>工具调用拦截</strong></td>
-<td><code>after_model</code> /
-<code>HumanInTheLoopMiddleware</code></td>
-<td><code>tool_call</code> (可直接返回 <code>block</code>)</td>
-<td>人工审批（HITL）、安全阻断拦截</td>
-</tr>
-<tr>
-<td><strong>工具结果处理</strong></td>
-<td><code>ContextEditingMiddleware</code> / Tool Interceptor</td>
-<td><code>tool_result</code></td>
-<td>返回值脱敏（PII Redaction）、长输出截断</td>
-</tr>
-<tr>
-<td><strong>自动摘要与压缩</strong></td>
-<td><code>SummarizationMiddleware</code></td>
-<td><code>session_before_compact</code>,
-<code>session_compact</code></td>
-<td>对话历史自动压缩</td>
-</tr>
-</tbody>
-</table>
-<h1 id="概念解析trace与turn">概念解析：Trace与Turn</h1>
-<h3 id="trace一次完整运行">Trace（一次完整运行）</h3>
-<p>一个 Trace 是从用户按下回车、到 Agent 彻底停下来、发出
-<code>agent_end</code> 事件的<strong>整个过程</strong>。一个 Trace
-包含多个 Turn。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">一个 Trace（一次 agent_start 到 agent_end）</span><br><span class="line">│</span><br><span class="line">├── Turn 1：调模型 → 模型返回 toolUse（要读文件）→ 执行 read 工具</span><br><span class="line">│</span><br><span class="line">├── Turn 2：带着工具结果再调模型 → 模型返回 toolUse（还要改文件）→ 执行 edit 工具</span><br><span class="line">│</span><br><span class="line">└── Turn 3：带着工具结果再调模型 → 模型返回 stop（改好了，没有工具调用）→ agent_end</span><br></pre></td></tr></table></figure>
-<h3 id="turn一个轮次">Turn（一个轮次）</h3>
-<p>一个 Turn 的定义非常精确：<strong>一次模型调用 +
-这次调用触发的所有工具执行。</strong></p>
-<p>每个 Turn 由一对 <code>turn_start</code> 和 <code>turn_end</code>
-事件包裹。关键点：<strong>一个 Turn 只有一次模型调用。</strong>
-模型返回了 toolUse → 执行那批工具 → 发送 turn_end → 这个 Turn
-就结束了。把工具结果喂回去再调模型，那是<strong>下一个
-Turn</strong>。</p>
-<h3 id="所以-trace-和-turn-的关系就是">所以 Trace 和 Turn
-的关系就是</h3>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">Trace（一次完整运行）</span><br><span class="line">│  agent_start</span><br><span class="line">│</span><br><span class="line">├── Turn 1</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → toolUse → 执行工具（read + grep）</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">├── Turn 2</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → toolUse → 执行工具（edit）</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">├── Turn 3</span><br><span class="line">│   │  turn_start</span><br><span class="line">│   ├── 调模型 → stop → 没有工具</span><br><span class="line">│   │  turn_end</span><br><span class="line">│   │</span><br><span class="line">│  agent_end</span><br></pre></td></tr></table></figure>
-<blockquote>
-<p>注意：首轮 Turn 的 <code>turn_start</code> 是在
-<code>runAgentLoop()</code> 入口就发出的，然后 <code>runLoop()</code>
-内用 <code>firstTurn</code> 标志跳过首圈的 turn_start，避免重复。</p>
-</blockquote>
-<h3 id="流程全景">流程全景</h3>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line">你按下回车：&quot;帮我读一下 src/main.ts&quot;</span><br><span class="line">│</span><br><span class="line">│  ① 你的输入变成一条消息</span><br><span class="line">│</span><br><span class="line">UserMessage &#123; role: &quot;user&quot;, content: &quot;帮我读一下 src/main.ts&quot; &#125;</span><br><span class="line">│</span><br><span class="line">│  ② 进入循环（agentLoop 入口）—— agent_start（一个 Trace 开始了）</span><br><span class="line">│</span><br><span class="line">└── runLoop()</span><br><span class="line">    │</span><br><span class="line">    │  ③ 消息转换（AgentMessage → LLM 认识的 Message）</span><br><span class="line">    │</span><br><span class="line">    │  ┌── Turn 1 ──────────────────────────────────────────┐</span><br><span class="line">    │  │  turn_start                                         │</span><br><span class="line">    │  │  ④ 调用 Model（每 Turn 仅一次模型调用）               │</span><br><span class="line">    │  │  streamSimple(model, &#123; systemPrompt, messages &#125;)    │</span><br><span class="line">    │  │       ↓ 逐 token 流式返回                            │</span><br><span class="line">    │  │  AssistantMessage &#123;                                  │</span><br><span class="line">    │  │      content: [ ..., ToolCall &#123; name: &quot;read&quot;, ... &#125; ],│</span><br><span class="line">    │  │      stopReason: &quot;toolUse&quot;  ← 有工具调用，继续转      │</span><br><span class="line">    │  │  &#125;                                                  │</span><br><span class="line">    │  │  ⑤ 执行 Tool（工具的五步管道，详见第5章）              │</span><br><span class="line">    │  │  ToolResultMessage &#123; content: [&#123; text: &quot;文件内容&quot; &#125;] &#125;│</span><br><span class="line">    │  │  turn_end                                            │</span><br><span class="line">    │  └─────────────────────────────────────────────────────┘</span><br><span class="line">    │</span><br><span class="line">    │  循环判断：stopReason 是 toolUse → hasMoreToolCalls = true → 继续</span><br><span class="line">    │</span><br><span class="line">    │  ┌── Turn 2 ──────────────────────────────────────────┐</span><br><span class="line">    │  │  turn_start                                         │</span><br><span class="line">    │  │  ⑥ 第二次调用 Model（工具结果已追加到消息列表）         │</span><br><span class="line">    │  │  streamSimple(model, &#123; messages: [..., toolResult] &#125;)│</span><br><span class="line">    │  │       ↓ 模型看到文件内容，开始解释                      │</span><br><span class="line">    │  │  AssistantMessage &#123;                                  │</span><br><span class="line">    │  │      content: [ TextContent &#123; text: &quot;这个文件...&quot; &#125; ],│</span><br><span class="line">    │  │      stopReason: &quot;stop&quot;  ← 没有工具调用，准备停        │</span><br><span class="line">    │  │  &#125;                                                  │</span><br><span class="line">    │  │  turn_end                                            │</span><br><span class="line">    │  └─────────────────────────────────────────────────────┘</span><br><span class="line">    │</span><br><span class="line">    │  循环判断：hasMoreToolCalls = false，pendingMessages 为空</span><br><span class="line">    │  → 内层循环退出</span><br><span class="line">    │  → 外层循环检查 followUp → 空 → 外层循环退出</span><br><span class="line">    │</span><br><span class="line">    └── agent_end（一个 Trace 结束，共 2 个 Turn）</span><br></pre></td></tr></table></figure>
-<h1 id="项目结构设计">项目结构设计</h1>
-<p>当前 <code>my-pi-agent</code> 严格遵循清晰解耦的三层 Python
-架构设计（Tau 式单包拓扑与 hatchling 导出）：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">src/my_coding_agent               ← 【第 3 层：产品与应用层】（开箱即用代码助手）</span><br><span class="line">        │                           • CodingAgent 门面组装</span><br><span class="line">        │                           • 7 大工作区安全编码工具 (read/write/edit/bash/grep/find/ls)</span><br><span class="line">        │                           • FileMutationQueue 单文件细粒度并发互斥锁</span><br><span class="line">        │                           • 原生异步 MCP 客户端扩展 (AsyncExitStack)</span><br><span class="line">        │                           • PermissionGate 业务权限审查门禁 (Accept-on-Diff)</span><br><span class="line">        ▼</span><br><span class="line">src/my_agent_core                 ← 【第 2 层：框架核心层】（通用 Agent 运行时微内核）</span><br><span class="line">        │                           • 纯函数无状态微内核 run_agent_loop (loop.py)</span><br><span class="line">        │                           • 轻量 Harness 宿主外壳 Agent (支持 prompt_stream 原生事件流)</span><br><span class="line">        │                           • 对话转录本自愈与断头保护引擎 (tool_history.py)</span><br><span class="line">        │                           • 模块化会话存储子系统 session/ (9种多态实体、纯追加持久化)</span><br><span class="line">        │                           • 14 个生命周期事件与五大决策拦截点 (events &amp; hooks)</span><br><span class="line">        │                           • 统一 Todo 看板与 BackgroundRunner 进程树强杀</span><br><span class="line">        │                           • 离散 Epoch 块级压缩管线 (80% 水位线门控 + L3 磁盘溢出 + L4 结构化摘要)</span><br><span class="line">        │                           • 声明式 Skills、Subagents 多智能体与 Plugin 系统</span><br><span class="line">        ▼</span><br><span class="line">src/my_agent_llm                  ← 【第 1 层：模型边界层】（底层网络与协议转换地基）</span><br><span class="line">                                    • 统一 LLM 门面 (chat / stream / achat / achat_stream)</span><br><span class="line">                                    • 多 Provider 直连 (OpenAI / DeepSeek / Anthropic / Antigravity)</span><br><span class="line">                                    • 流式 Tool Calls 增量聚合与 Token Usage 锚定</span><br></pre></td></tr></table></figure>
-<h1 id="项目架构">项目架构</h1>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【1. 宿主外壳 AgentHarness】 (agent.py 瘦身 260+ 行)                    │</span><br><span class="line">│   • 纯粹的状态与队列容器，对外暴露极窄接口                              │</span><br><span class="line">│   • 一等公民事件流：async def prompt_stream() -&gt; AsyncIterator[Event]   │</span><br><span class="line">│   • 观察者订阅 API：subscribe(listener) -&gt; unsubscribe 句柄             │</span><br><span class="line">│   • 经典门面：run() 退化为仅 10 行消费 prompt_stream 的便利包装        │</span><br><span class="line">└────────────────────────────┬────────────────────────────────────────────┘</span><br><span class="line">                             │ 驱动</span><br><span class="line">                             ▼</span><br><span class="line">┌─────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【2. 纯函数无状态微内核】 (loop.py: run_agent_loop)                     │</span><br><span class="line">│   • 纯异步生成器，与类状态彻底解耦                                      │</span><br><span class="line">│   • 内层负责 ReAct 微观步骤 + steering 动态转向                         │</span><br><span class="line">│   • 外层负责宏观任务流转 + follow-up 自动收割                           │</span><br><span class="line">│   • CancellationToken 协作式取消，成对发射标准事件流                    │</span><br><span class="line">└──────────────┬──────────────────────────────────────────┬───────────────┘</span><br><span class="line">               │ 前置清洗                                 │ 数据持久化</span><br><span class="line">               ▼                                          ▼</span><br><span class="line">┌──────────────────────────────┐ ┌────────────────────────────────────────┐</span><br><span class="line">│ 【3. 转录本自愈与防400引擎】 │ │ 【4. 模块化会话存储子系统】 (session/) │</span><br><span class="line">│   • _provider_context 清洗   │ │  • entries.py : 9 种多态 Pydantic v2   │</span><br><span class="line">│     剥离空中断失败轮次       │ │  • tree.py    : 纯内存 DAG 算法 (防环) │</span><br><span class="line">│   • tool_history.py 自愈     │ │  • memory.py  : SessionState 纯函数折叠│</span><br><span class="line">│     三阶段状态机合成中断     │ │  • storage.py : 只追加纯异步协议+内存驱动│</span><br><span class="line">│     彻底消灭断头 API 400 死锁│ │  • jsonl.py   : 追加存储、文件锁与自愈 │</span><br><span class="line">└──────────────────────────────┘ └────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
-<h1 id="为什么使用ts而不是py">为什么使用ts而不是py</h1>
-<h3 id="行业现状为什么标杆项目piclaude-code优先选择-ts">1.
-行业现状：为什么标杆项目（Pi、Claude Code）优先选择 TS？</h3>
-<p>在当前的 AI Agent 工业界，像 Pi（<code>earendil-works/pi</code>）和
-Claude Code 官方首先选择 TypeScript / Node.js，核心原因在于： 1.
-<strong>天然的单线程异步事件循环</strong>：V8 引擎和 Node.js
-原生基于事件循环，没有 Python GIL（全局解释器锁）的历史包袱，做异步
-I/O、流式打字机和并发工具调度非常顺手； 2. <strong>Web
-与终端生态丰富</strong>：TypeScript
-拥有成熟的前端组件生态，方便直接在同一个语言生态下构建跨平台终端（Ink/TUI）或
-Web 界面； 3. <strong>强类型元数据（TypeScript
-类型系统）</strong>：其结构化类型系统在编写复杂的泛型管道和事件分发时极为灵活。</p>
-<h3 id="我们的选择为什么要在-python-中从零手搓出相同水准的-agent">2.
-我们的选择：为什么要在 Python 中从零手搓出相同水准的 Agent？</h3>
-<p>尽管 TypeScript 很流行，但在真实的 AI
-研发、数据分析与算法工程界，<strong>Python
-依然是绝对无可撼动的“第一公民”语言</strong>。</p>
-<p>市面上大多数 Python Agent 框架（如早期的 LangChain
-等）充斥着重型抽象与黑盒嵌套，一旦遇到并发、流式截断或会话分叉就束手无策。我们发起
-<code>my-pi-agent</code> 的使命，正是为了证明：</p>
-<blockquote>
-<p><strong>利用现代 Python 3.11+ 的原生异步生态（<code>asyncio</code> +
-Pydantic v2 + 结构化多态联合体），完全可以从零构建出一套与 Pi / Tau
-具有同等甚至更高性能、架构优雅、零过度设计的纯粹 Agent
-运行时！</strong></p>
-</blockquote>
-<ul>
-<li><strong>纯原生异步（Native Asyncio）</strong>：消除传统 Python
-线程锁（GIL）死锁风险，通过单线程协程与操作系统内核 I/O 多路复用（IOCP /
-epoll），轻松调度上百个并发后台命令；</li>
-<li><strong>微内核纯函数化</strong>：将 ReAct 循环抽离为无状态异步生成器
-<code>run_agent_loop</code>，事件流作为一等公民，外部消费流畅如丝；</li>
-<li><strong>工业级自愈与防僵尸</strong>：自研
-<code>tool_history.py</code> 三阶段状态机消除断头 400
-校验死锁，全平台子进程树递归强杀（<code>taskkill /F /T</code> 与
-<code>killpg</code>）杜绝孤儿进程；</li>
-<li><strong>全量 100%
-离线测试驱动</strong>：不依赖任何笨重第三方框架，全套 814
-项离线单元测试并发秒级跑完，每个模块接缝分明、立即可用！</li>
-</ul>
-<h1 id="架构思考为什么-pi-坚持-no-background-bash对比-claude-code-的后台陷阱">架构思考：为什么
-Pi 坚持 “No Background Bash”？（对比 Claude Code 的后台陷阱）</h1>
-<p>在 Coding Agent 的执行环境与工具链设计中，长期运行的命令（如前端 Dev
-Server、长耗时测试套件、持续构建监控或交互式 REPL
-调试器）是开发者的家常便饭。</p>
-<p>主流商业 Agent（典型如 Anthropic 官方的 <strong>Claude
-Code</strong>，简称 CC）选择在框架内部自建一套后台任务管理系统（内置
-<code>background bash</code>）。然而，Pi 的作者 Mario Zechner
-却在设计中旗帜鲜明地坚持 <strong>“No background bash”</strong>，并强调
-<strong>“Bash is all you need”</strong>。</p>
-<p>这一取舍背后蕴含着深刻的 Agent 框架设计哲学。</p>
-<hr>
-<h3 id="claude-code-内部后台机制的-4-大致命缺陷">1. Claude Code
-内部后台机制的 4 大致命缺陷</h3>
-<p>在 Agent 内部强行用语言层代码（如 Node.js / Python
-子进程池）造一个“微型操作系统进程管理器”，带来了严重的工程反噬：</p>
-<h4 id="上下文压缩后的失忆症与僵尸进程the-amnesia-zombie-problem">①
-上下文压缩后的“失忆症”与僵尸进程（The Amnesia &amp; Zombie
-Problem）</h4>
-<p>大模型在长程任务中必然会触发<strong>上下文压缩（Context
-Compaction）</strong>。 -
-一旦上下文被截断或压缩，模型会<strong>彻底忘记自己之前启动过哪些后台进程</strong>；
-- 框架没有为 Agent 提供独立的外置观察工具，导致 Agent
-既不知道有进程在跑，也不知道它们的 PID。 -
-<strong>后果</strong>：本地服务的 3000、8080 等端口被持续霸占，CPU
-持续被占用，成为无人认领的“孤儿僵尸进程”。直到下一次执行报错
-<code>Port already in use</code>，用户只能手动去终端
-<code>lsof -i :3000</code> 并执行 <code>kill -9</code>。</p>
-<h4 id="黑盒陷阱与极差的可观测性poor-observability">②
-黑盒陷阱与极差的可观测性（Poor Observability）</h4>
-<p>在 Claude Code 的内置后台执行中，进程输出被吞入框架底层的缓冲区： -
-终端界面只有一个转动的
-Spinner，人类无法像在普通终端里那样自由滚动查看实时流式日志； -
-只有进程彻底崩溃或异常退出时，它才会吐出最后几行截断日志；如果服务在中间假死或输出变慢，外部根本无从得知现场状态。</p>
-<h4 id="缺乏实时交互通道极易静默死锁interactive-stdin-deadlock">③
-缺乏实时交互通道，极易静默死锁（Interactive Stdin Deadlock）</h4>
-<p>许多命令在执行途中会临时弹出终端交互式确认（例如
-<code>Overwrite file? [y/N]</code> 或
-<code>Run database migration? (yes/no)</code>）。 - Agent
-内部后台子进程对实时标准输入（stdin）的管道交互支持极度生硬； -
-只要遇到需要用户按键的提示，后台任务便会<strong>陷入静默死锁（Hang）</strong>，用户和
-Agent 都在干等，直到超时崩溃。</p>
-<h4 id="彻底切断了人机协同调试co-debugging的可能">④
-彻底切断了“人机协同调试（Co-debugging）”的可能</h4>
-<ul>
-<li>进程完全被闭门锁在 Agent 的宿主框架里，人类开发者无法切入现场。</li>
-<li>如果 Agent 启动了一个崩溃的后端服务或 C/C++
-调试器（LLDB/GDB），人类无法把键盘介入该进程去单步排查断点，彻底失去了掌控力与协同体验。</li>
-</ul>
-<hr>
-<h3 id="pi-与-unix-哲学的解法拥抱-tmux">2. Pi 与 Unix 哲学的解法：拥抱
-<code>tmux</code></h3>
-<p>Mario 强调：<strong>不要在 Agent 框架里重新发明轮子，Unix
-早就有经过数十年工业检验的终极方案——<code>tmux</code>。</strong></p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">【Claude Code 模式：框架内造轮子】</span><br><span class="line">  Agent 内部进程池 ──► Background Bash ──► 黑盒缓冲区 ──► 上下文压缩后失忆、死锁</span><br><span class="line"></span><br><span class="line">【Pi 模式：回归 Unix 哲学组合】</span><br><span class="line">  Agent ──► 调用普通同步 Bash ──► 驱动系统级 tmux ──► 极致透明、人机协同、永不失联</span><br></pre></td></tr></table></figure>
-<p>借助 <code>tmux</code>，所有难题迎刃而解：</p>
-<table>
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr>
-<th style="text-align: left;">对比维度</th>
-<th style="text-align: left;">Claude Code 内置后台模式</th>
-<th style="text-align: left;">Pi 倡导的 Unix / tmux 方案</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>可观测性</strong></td>
-<td style="text-align: left;">弱，内部缓冲，难见现场</td>
-<td style="text-align: left;"><strong>极强</strong>：人类随时敲
-<code>tmux attach</code> 进入全屏查看实时全彩输出</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>状态持久化</strong></td>
-<td style="text-align: left;">易随上下文压缩（Compaction）丢失</td>
-<td style="text-align: left;"><strong>极稳</strong>：Agent 随时可用
-<code>tmux list-sessions</code> 查明当前活跃会话</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>人机协同</strong></td>
-<td style="text-align: left;">无法切入调试现场</td>
-<td style="text-align: left;"><strong>完美协同</strong>：人类随时切入会话与
-AI 共享终端、共同单步调试（Co-debugging）</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>交互能力</strong></td>
-<td style="text-align: left;">遇到交互确认容易死锁</td>
-<td style="text-align: left;"><strong>原生支持</strong>：通过
-<code>tmux send-keys</code> 传递输入，完全支持 REPL 与交互式确认</td>
-</tr>
-<tr>
-<td style="text-align: left;"><strong>框架代码包袱</strong></td>
-<td style="text-align: left;">极重（需实现缓冲、心跳、强杀）</td>
-<td style="text-align: left;"><strong>零包袱</strong>：Agent
-框架仅需一个极简的同步 <code>bash</code> 工具</td>
-</tr>
-</tbody>
-</table>
-<hr>
-<h3 id="对-my-pi-agent-架构设计的指导启示">3. 对
-<code>my-pi-agent</code> 架构设计的指导启示</h3>
-<p>在构建我们自己的 Python 版 <code>my-pi-agent</code>
-时，必须汲取这一核心设计教训：</p>
-<ol type="1">
-<li><strong>核心工具保持纯粹与同步确定性</strong>： Agent 内置的
-<code>bash</code>
-工具应当是确定、无状态、同步退出的。命令跑完即返回状态码与结果，杜绝在
-Agent 内核中塞入半吊子的后台轮询管道。</li>
-<li><strong>拒绝安全剧场与过度抽象</strong>： 当需要长驻服务、后台构建或
-REPL 调试时，通过标准工具链（<code>tmux</code>
-或后台脚本进程树管理）来组合解决，而不是在 Agent
-框架内堆砌脆弱的胶水代码。</li>
-<li><strong>可观测性是一等公民</strong>：
-任何不能让人类一眼看到完整执行现场的设计，最终都会沦为难以调试的技术负债。将控制权与可见性留给标准终端环境，才是构建高可靠
-Agent 框架的康庄大道。</li>
-</ol>
-<h1 id="参考博客">参考博客</h1>
-<p><a target="_blank" rel="noopener" href="https://mariozechner.at/posts/2025-11-30-pi-coding-agent/">我所学到的是如何构建一个具有自己观点且代码简洁的智能体。
-— What I learned building an opinionated and minimal coding
-agent</a></p>
 
       
     </div>
