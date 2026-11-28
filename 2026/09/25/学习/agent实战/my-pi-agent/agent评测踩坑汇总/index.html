@@ -22,12 +22,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
 
-    <meta name="description" content="在本次 Agent 真实终端能力基准评测中，评测模型选用了 DeepSeek-V4.1-flash，配合自研实现的 Agent 架构进行验证。 由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google Cloud K8s 或 AWS 弹性集群），所有评测任务全部在本地 Docker 环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露">
+    <meta name="description" content="在本次 Agent 真实终端能力基准评测中，评测模型选用了 DeepSeek-V4.1-flash，配合自研实现的 Agent 架构进行验证。 由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google Cloud K8s 或 AWS 弹性集群），所有评测任务全部在本地 Docker 环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露出了一系列从">
 <meta property="og:type" content="article">
 <meta property="og:title" content="agent评测踩坑汇总">
 <meta property="og:url" content="http://example.com/2026/09/25/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/agent%E8%AF%84%E6%B5%8B%E8%B8%A9%E5%9D%91%E6%B1%87%E6%80%BB/index.html">
 <meta property="og:site_name" content="Zhang XiJun">
-<meta property="og:description" content="在本次 Agent 真实终端能力基准评测中，评测模型选用了 DeepSeek-V4.1-flash，配合自研实现的 Agent 架构进行验证。 由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google Cloud K8s 或 AWS 弹性集群），所有评测任务全部在本地 Docker 环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露">
+<meta property="og:description" content="在本次 Agent 真实终端能力基准评测中，评测模型选用了 DeepSeek-V4.1-flash，配合自研实现的 Agent 架构进行验证。 由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google Cloud K8s 或 AWS 弹性集群），所有评测任务全部在本地 Docker 环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露出了一系列从">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-24T16:00:00.000Z">
 <meta property="article:modified_time" content="2026-09-24T16:00:00.000Z">
@@ -146,21 +146,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AF%84%E6%B5%8B%E5%9F%BA%E5%87%86%E4%B8%8E%E6%8E%A5%E5%85%A5%E6%9E%B6%E6%9E%84"><span class="nav-number">1.</span> <span class="nav-text">评测基准与接入架构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#terminal-bench-2.1-%E4%B8%8E-harbor-%E8%B0%83%E5%BA%A6%E6%A1%86%E6%9E%B6"><span class="nav-number">1.1.</span> <span class="nav-text">1. Terminal-Bench 2.1 与
-Harbor 调度框架</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%A4%E7%A7%8D%E6%88%AA%E7%84%B6%E4%B8%8D%E5%90%8C%E7%9A%84-agent-%E8%AF%84%E6%B5%8B%E6%9E%B6%E6%9E%84"><span class="nav-number">1.2.</span> <span class="nav-text">2. 两种截然不同的 Agent
-评测架构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-a%E5%AE%B9%E5%99%A8%E5%86%85%E5%86%85%E7%BD%AE%E6%A8%A1%E5%BC%8F%E5%8E%9F%E5%8E%82-pi-%E6%96%B9%E6%A1%88"><span class="nav-number">1.2.1.</span> <span class="nav-text">方案 A：容器内内置模式（原厂
-Pi 方案）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-b%E5%AE%BF%E4%B8%BB%E6%9C%BA%E9%A9%B1%E5%8A%A8%E6%B2%99%E7%AE%B1%E6%A8%A1%E5%BC%8F%E8%87%AA%E7%A0%94-agent-%E6%96%B9%E6%A1%88"><span class="nav-number">1.2.2.</span> <span class="nav-text">方案
-B：宿主机驱动沙箱模式（自研 Agent 方案）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%B8%A9%E5%9D%91%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%BD%92%E7%BA%B3"><span class="nav-number">2.</span> <span class="nav-text">核心踩坑与解决方案归纳</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E7%BD%91%E7%BB%9C%E4%B8%8E%E5%AE%B9%E5%99%A8%E7%8E%AF%E5%A2%83%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD-infrastructure-network"><span class="nav-number">3.</span> <span class="nav-text">一、网络与容器环境基础设施
-(Infrastructure &amp; Network)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0%E7%BD%91%E7%BB%9C%E9%99%90%E5%88%B6%E9%95%9C%E5%83%8F%E5%88%86%E5%8F%91%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%AE%89%E8%A3%85%E8%B6%85%E6%97%B6"><span class="nav-number">3.0.1.</span> <span class="nav-text">1.
-本地网络限制、镜像分发与依赖安装超时</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%B9%E5%99%A8-bridge-%E7%BD%91%E7%BB%9C%E7%BD%91%E6%AE%B5%E5%88%86%E9%85%8D%E8%80%97%E5%B0%BD"><span class="nav-number">3.0.2.</span> <span class="nav-text">2. 容器 Bridge
-网络网段分配耗尽</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B9%B6%E5%8F%91%E5%90%AF%E5%8A%A8%E7%9E%AC%E9%97%B4%E7%9A%84%E5%BA%95%E5%B1%82%E8%B5%84%E6%BA%90%E8%B8%A9%E8%B8%8F"><span class="nav-number">3.0.3.</span> <span class="nav-text">3. 并发启动瞬间的底层资源踩踏</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C%E6%B2%99%E7%AE%B1%E5%B7%A5%E5%85%B7%E6%A1%A5%E6%8E%A5%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%BF%9B%E7%A8%8B%E6%B2%BB%E7%90%86-tool-bridging-process-management"><span class="nav-number">4.</span> <span class="nav-text">二、沙箱工具桥接与系统进程治理
-(Tool Bridging &amp; Process Management)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%97%A0%E7%8A%B6%E6%80%81%E4%BC%9A%E8%AF%9D%E4%B8%8B%E7%9A%84%E5%8A%A8%E6%80%81%E5%B7%A5%E4%BD%9C%E7%9B%AE%E5%BD%95cwd%E7%8A%B6%E6%80%81%E4%BF%9D%E6%8C%81"><span class="nav-number">4.0.1.</span> <span class="nav-text">4.
-无状态会话下的动态工作目录（CWD）状态保持</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%95%E4%B8%80%E9%80%9A%E9%81%93%E4%B8%8B%E7%9A%84%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E4%B8%8E-base64-%E7%AE%A1%E9%81%93"><span class="nav-number">4.0.2.</span> <span class="nav-text">5. 单一通道下的文件读写与
-Base64 管道</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AD%A4%E5%84%BF%E4%B8%8E%E5%83%B5%E5%B0%B8%E8%BF%9B%E7%A8%8B%E6%A0%91%E6%B2%BB%E7%90%86"><span class="nav-number">4.0.3.</span> <span class="nav-text">6. 孤儿与僵尸进程树治理</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%89%E5%BE%AE%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BA%A4%E4%BA%92-kernel-scheduling-llm-interaction"><span class="nav-number">5.</span> <span class="nav-text">三、微内核调度、上下文与大模型交互
-(Kernel Scheduling &amp; LLM Interaction)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#kv-cache-%E7%BC%93%E5%AD%98%E5%91%BD%E4%B8%AD%E4%B8%8E-prompt-%E5%89%8D%E7%BC%80%E4%B8%8D%E5%8F%98%E6%80%A7"><span class="nav-number">5.0.1.</span> <span class="nav-text">7. KV-Cache 缓存命中与
-Prompt 前缀不变性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8E%8B%E7%BC%A9%E5%88%87%E7%82%B9%E6%88%AA%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E6%96%AD%E5%A4%B4%E5%AF%BC%E8%87%B4-api-400"><span class="nav-number">5.0.2.</span> <span class="nav-text">8.
-压缩切点截断与工具断头导致 API 400</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E8%BE%93%E5%87%BA%E9%95%BF%E5%BA%A6%E8%A7%A6%E9%A1%B6%E4%B8%8E-react-%E5%BE%AA%E7%8E%AF%E5%81%87%E6%AD%BB"><span class="nav-number">5.0.3.</span> <span class="nav-text">9. 模型输出长度触顶与 ReAct
-循环假死</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">总结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%AF%84%E6%B5%8B%E5%9F%BA%E5%87%86%E4%B8%8E%E6%8E%A5%E5%85%A5%E6%9E%B6%E6%9E%84"><span class="nav-number">1.</span> <span class="nav-text">评测基准与接入架构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Terminal-Bench-2-1-%E4%B8%8E-Harbor-%E8%B0%83%E5%BA%A6%E6%A1%86%E6%9E%B6"><span class="nav-number">1.1.</span> <span class="nav-text">1. Terminal-Bench 2.1 与 Harbor 调度框架</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E4%B8%A4%E7%A7%8D%E6%88%AA%E7%84%B6%E4%B8%8D%E5%90%8C%E7%9A%84-Agent-%E8%AF%84%E6%B5%8B%E6%9E%B6%E6%9E%84"><span class="nav-number">1.2.</span> <span class="nav-text">2. 两种截然不同的 Agent 评测架构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-A%EF%BC%9A%E5%AE%B9%E5%99%A8%E5%86%85%E5%86%85%E7%BD%AE%E6%A8%A1%E5%BC%8F%EF%BC%88%E5%8E%9F%E5%8E%82-Pi-%E6%96%B9%E6%A1%88%EF%BC%89"><span class="nav-number">1.2.1.</span> <span class="nav-text">方案 A：容器内内置模式（原厂 Pi 方案）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-B%EF%BC%9A%E5%AE%BF%E4%B8%BB%E6%9C%BA%E9%A9%B1%E5%8A%A8%E6%B2%99%E7%AE%B1%E6%A8%A1%E5%BC%8F%EF%BC%88%E8%87%AA%E7%A0%94-Agent-%E6%96%B9%E6%A1%88%EF%BC%89"><span class="nav-number">1.2.2.</span> <span class="nav-text">方案 B：宿主机驱动沙箱模式（自研 Agent 方案）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%A0%B8%E5%BF%83%E8%B8%A9%E5%9D%91%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E5%BD%92%E7%BA%B3"><span class="nav-number">2.</span> <span class="nav-text">核心踩坑与解决方案归纳</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E7%BD%91%E7%BB%9C%E4%B8%8E%E5%AE%B9%E5%99%A8%E7%8E%AF%E5%A2%83%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD-Infrastructure-amp-Network"><span class="nav-number">3.</span> <span class="nav-text">一、网络与容器环境基础设施 (Infrastructure &amp; Network)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%9C%AC%E5%9C%B0%E7%BD%91%E7%BB%9C%E9%99%90%E5%88%B6%E3%80%81%E9%95%9C%E5%83%8F%E5%88%86%E5%8F%91%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%AE%89%E8%A3%85%E8%B6%85%E6%97%B6"><span class="nav-number">3.0.1.</span> <span class="nav-text">1. 本地网络限制、镜像分发与依赖安装超时</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%AE%B9%E5%99%A8-Bridge-%E7%BD%91%E7%BB%9C%E7%BD%91%E6%AE%B5%E5%88%86%E9%85%8D%E8%80%97%E5%B0%BD"><span class="nav-number">3.0.2.</span> <span class="nav-text">2. 容器 Bridge 网络网段分配耗尽</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%B9%B6%E5%8F%91%E5%90%AF%E5%8A%A8%E7%9E%AC%E9%97%B4%E7%9A%84%E5%BA%95%E5%B1%82%E8%B5%84%E6%BA%90%E8%B8%A9%E8%B8%8F"><span class="nav-number">3.0.3.</span> <span class="nav-text">3. 并发启动瞬间的底层资源踩踏</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%B2%99%E7%AE%B1%E5%B7%A5%E5%85%B7%E6%A1%A5%E6%8E%A5%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%BF%9B%E7%A8%8B%E6%B2%BB%E7%90%86-Tool-Bridging-amp-Process-Management"><span class="nav-number">4.</span> <span class="nav-text">二、沙箱工具桥接与系统进程治理 (Tool Bridging &amp; Process Management)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E6%97%A0%E7%8A%B6%E6%80%81%E4%BC%9A%E8%AF%9D%E4%B8%8B%E7%9A%84%E5%8A%A8%E6%80%81%E5%B7%A5%E4%BD%9C%E7%9B%AE%E5%BD%95%EF%BC%88CWD%EF%BC%89%E7%8A%B6%E6%80%81%E4%BF%9D%E6%8C%81"><span class="nav-number">4.0.1.</span> <span class="nav-text">4. 无状态会话下的动态工作目录（CWD）状态保持</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E5%8D%95%E4%B8%80%E9%80%9A%E9%81%93%E4%B8%8B%E7%9A%84%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E4%B8%8E-Base64-%E7%AE%A1%E9%81%93"><span class="nav-number">4.0.2.</span> <span class="nav-text">5. 单一通道下的文件读写与 Base64 管道</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-%E5%AD%A4%E5%84%BF%E4%B8%8E%E5%83%B5%E5%B0%B8%E8%BF%9B%E7%A8%8B%E6%A0%91%E6%B2%BB%E7%90%86"><span class="nav-number">4.0.3.</span> <span class="nav-text">6. 孤儿与僵尸进程树治理</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%BE%AE%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E3%80%81%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%BA%A4%E4%BA%92-Kernel-Scheduling-amp-LLM-Interaction"><span class="nav-number">5.</span> <span class="nav-text">三、微内核调度、上下文与大模型交互 (Kernel Scheduling &amp; LLM Interaction)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-KV-Cache-%E7%BC%93%E5%AD%98%E5%91%BD%E4%B8%AD%E4%B8%8E-Prompt-%E5%89%8D%E7%BC%80%E4%B8%8D%E5%8F%98%E6%80%A7"><span class="nav-number">5.0.1.</span> <span class="nav-text">7. KV-Cache 缓存命中与 Prompt 前缀不变性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-%E5%8E%8B%E7%BC%A9%E5%88%87%E7%82%B9%E6%88%AA%E6%96%AD%E4%B8%8E%E5%B7%A5%E5%85%B7%E6%96%AD%E5%A4%B4%E5%AF%BC%E8%87%B4-API-400"><span class="nav-number">5.0.2.</span> <span class="nav-text">8. 压缩切点截断与工具断头导致 API 400</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-%E6%A8%A1%E5%9E%8B%E8%BE%93%E5%87%BA%E9%95%BF%E5%BA%A6%E8%A7%A6%E9%A1%B6%E4%B8%8E-ReAct-%E5%BE%AA%E7%8E%AF%E5%81%87%E6%AD%BB"><span class="nav-number">5.0.3.</span> <span class="nav-text">9. 模型输出长度触顶与 ReAct 循环假死</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">总结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -297,304 +283,151 @@ Prompt 前缀不变性</span></a></li><li class="nav-item nav-level-3"><a class=
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>在本次 Agent 真实终端能力基准评测中，评测模型选用了
-<strong>DeepSeek-V4.1-flash</strong>，配合自研实现的 Agent
-架构进行验证。</p>
-<p>由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google
-Cloud K8s 或 AWS 弹性集群），所有评测任务全部在<strong>本地
-Docker</strong>
-环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露出了一系列从底层网络、容器进程隔离到
-Agent 微内核调度的典型工程坑点。</p>
+    <div class="post-body" itemprop="articleBody"><p>在本次 Agent 真实终端能力基准评测中，评测模型选用了 <strong>DeepSeek-V4.1-flash</strong>，配合自研实现的 Agent 架构进行验证。</p>
+<p>由于没有使用云端托管的商业级 Agent 专用沙箱（如 E2B、Daytona、Google Cloud K8s 或 AWS 弹性集群），所有评测任务全部在<strong>本地 Docker</strong> 环境下拉取镜像并启动容器运行。在严苛的资源受限与本地沙箱环境下，暴露出了一系列从底层网络、容器进程隔离到 Agent 微内核调度的典型工程坑点。</p>
 <p>本文结合实测过程，详细复盘评测框架机制、接入架构差异，以及三大核心维度的深坑与应对策略。</p>
 <hr>
-<h1 id="评测基准与接入架构">评测基准与接入架构</h1>
-<h2 id="terminal-bench-2.1-与-harbor-调度框架">1. Terminal-Bench 2.1 与
-Harbor 调度框架</h2>
-<p><strong>Terminal-Bench 2.1</strong>
-是目前业界极具代表性的终端场景评测基准，共包含 <strong>89
-道真实题目</strong>，重点考察 Agent 在复杂 Linux
-终端环境下的系统运维、工程配置、代码构建与故障排错能力。</p>
-<p>每个评测任务（Task）遵循严格的标准结构，由三个核心文件构成： -
-<code>instruction.md</code>：Agent 接收到的自然语言任务指令（如“修复某个
-Python 包的构建依赖缺失并完成编译”）。 - <code>task.toml</code>：遵循
-Harbor 规范的元数据配置文件，严格定义了该 Task
-的超时时限（Timeout）、依赖环境、硬件限制等。 -
-<code>tests/test.sh</code>：任务终局评判的<strong>黑盒验证脚本</strong>（测试裁判），Agent
-完成任务后退出，评测框架通过执行该脚本的退出码（Exit Code
-0/非0）判定成功与否。</p>
-<p><strong>Harbor 评测调度框架</strong>：由 Terminal-Bench
-团队研发的开源评测与调度框架，负责管理完整的测试流程驱动、并发调度、以及测试沙箱容器的完整生命周期管理。</p>
+<h1 id="评测基准与接入架构"><a href="#评测基准与接入架构" class="headerlink" title="评测基准与接入架构"></a>评测基准与接入架构</h1><h2 id="1-Terminal-Bench-2-1-与-Harbor-调度框架"><a href="#1-Terminal-Bench-2-1-与-Harbor-调度框架" class="headerlink" title="1. Terminal-Bench 2.1 与 Harbor 调度框架"></a>1. Terminal-Bench 2.1 与 Harbor 调度框架</h2><p><strong>Terminal-Bench 2.1</strong> 是目前业界极具代表性的终端场景评测基准，共包含 <strong>89 道真实题目</strong>，重点考察 Agent 在复杂 Linux 终端环境下的系统运维、工程配置、代码构建与故障排错能力。</p>
+<p>每个评测任务（Task）遵循严格的标准结构，由三个核心文件构成：</p>
+<ul>
+<li><code>instruction.md</code>：Agent 接收到的自然语言任务指令（如“修复某个 Python 包的构建依赖缺失并完成编译”）。</li>
+<li><code>task.toml</code>：遵循 Harbor 规范的元数据配置文件，严格定义了该 Task 的超时时限（Timeout）、依赖环境、硬件限制等。</li>
+<li><code>tests/test.sh</code>：任务终局评判的<strong>黑盒验证脚本</strong>（测试裁判），Agent 完成任务后退出，评测框架通过执行该脚本的退出码（Exit Code 0/非0）判定成功与否。</li>
+</ul>
+<p><strong>Harbor 评测调度框架</strong>：由 Terminal-Bench 团队研发的开源评测与调度框架，负责管理完整的测试流程驱动、并发调度、以及测试沙箱容器的完整生命周期管理。</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">                   ┌────────────────────────────────────────┐</span><br><span class="line">                   │            Harbor 评测调度器            │</span><br><span class="line">                   │   (Task 加载 / 计时器 / 裁判运行 test.sh) │</span><br><span class="line">                   └───────────────────┬────────────────────┘</span><br><span class="line">                                       │</span><br><span class="line">                        驱动沙箱容器生命周期 (Docker)</span><br><span class="line">                                       │</span><br><span class="line">           ┌───────────────────────────┴───────────────────────────┐</span><br><span class="line">           ▼                                                       ▼</span><br><span class="line">┌─────────────────────┐                                 ┌─────────────────────┐</span><br><span class="line">│    原厂 Pi 方案      │                                 │    自研 Agent 方案   │</span><br><span class="line">│   (容器内内置模式)   │                                 │  (宿主机驱动沙箱模式) │</span><br><span class="line">└─────────────────────┘                                 └─────────────────────┘</span><br></pre></td></tr></table></figure>
 <hr>
-<h2 id="两种截然不同的-agent-评测架构">2. 两种截然不同的 Agent
-评测架构</h2>
-<p>在评测执行中，针对原厂 Pi 与自研 Agent
-分别采用了两种截然不同的接入方式，这种架构差异直接决定了后续遇到问题的维度与解法：</p>
-<h3 id="方案-a容器内内置模式原厂-pi-方案">方案 A：容器内内置模式（原厂
-Pi 方案）</h3>
-<ul>
-<li><strong>运作机制</strong>：评测容器拉起后，在容器内部直接执行
-<code>npm install -g @earendil-works/pi-coding-agent</code> 安装 Pi。Pi
-作为内部常驻进程直接运行在沙箱容器的 PID 命名空间内。</li>
-<li><strong>调用特征</strong>：Agent 直接在容器内以本地子进程方式调用
-Shell（如 Node.js 的
-<code>child_process</code>），文件读写走本地文件系统，环境变量与
-CWD（当前工作目录）原生继承。</li>
+<h2 id="2-两种截然不同的-Agent-评测架构"><a href="#2-两种截然不同的-Agent-评测架构" class="headerlink" title="2. 两种截然不同的 Agent 评测架构"></a>2. 两种截然不同的 Agent 评测架构</h2><p>在评测执行中，针对原厂 Pi 与自研 Agent 分别采用了两种截然不同的接入方式，这种架构差异直接决定了后续遇到问题的维度与解法：</p>
+<h3 id="方案-A：容器内内置模式（原厂-Pi-方案）"><a href="#方案-A：容器内内置模式（原厂-Pi-方案）" class="headerlink" title="方案 A：容器内内置模式（原厂 Pi 方案）"></a>方案 A：容器内内置模式（原厂 Pi 方案）</h3><ul>
+<li><strong>运作机制</strong>：评测容器拉起后，在容器内部直接执行 <code>npm install -g @earendil-works/pi-coding-agent</code> 安装 Pi。Pi 作为内部常驻进程直接运行在沙箱容器的 PID 命名空间内。</li>
+<li><strong>调用特征</strong>：Agent 直接在容器内以本地子进程方式调用 Shell（如 Node.js 的 <code>child_process</code>），文件读写走本地文件系统，环境变量与 CWD（当前工作目录）原生继承。</li>
 </ul>
-<h3 id="方案-b宿主机驱动沙箱模式自研-agent-方案">方案
-B：宿主机驱动沙箱模式（自研 Agent 方案）</h3>
-<ul>
-<li><strong>运作机制</strong>：Agent
-的核心调度逻辑、大模型交互、微内核决策与状态机完全运行在<strong>宿主机</strong>上。通过
-Harbor
-调度器提供的环境接口（<code>environment.exec</code>）以“远程命令执行 /
-工具桥接”的方式跨边界驱动 Docker 容器。</li>
-<li><strong>调用特征</strong>：跨隔离边界调用，所有 Bash
-执行、文件读写必须全部收敛到沙箱通信协议通道中，带来了会话无状态、进程树隔离与协议序列化等额外工程挑战。</li>
+<h3 id="方案-B：宿主机驱动沙箱模式（自研-Agent-方案）"><a href="#方案-B：宿主机驱动沙箱模式（自研-Agent-方案）" class="headerlink" title="方案 B：宿主机驱动沙箱模式（自研 Agent 方案）"></a>方案 B：宿主机驱动沙箱模式（自研 Agent 方案）</h3><ul>
+<li><strong>运作机制</strong>：Agent 的核心调度逻辑、大模型交互、微内核决策与状态机完全运行在<strong>宿主机</strong>上。通过 Harbor 调度器提供的环境接口（<code>environment.exec</code>）以“远程命令执行 / 工具桥接”的方式跨边界驱动 Docker 容器。</li>
+<li><strong>调用特征</strong>：跨隔离边界调用，所有 Bash 执行、文件读写必须全部收敛到沙箱通信协议通道中，带来了会话无状态、进程树隔离与协议序列化等额外工程挑战。</li>
 </ul>
 <hr>
-<h1 id="核心踩坑与解决方案归纳">核心踩坑与解决方案归纳</h1>
-<p>在评测全流程中遇到的问题，可以清晰归纳为三大核心板块：</p>
+<h1 id="核心踩坑与解决方案归纳"><a href="#核心踩坑与解决方案归纳" class="headerlink" title="核心踩坑与解决方案归纳"></a>核心踩坑与解决方案归纳</h1><p>在评测全流程中遇到的问题，可以清晰归纳为三大核心板块：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">                              Agent 评测深坑全景</span><br><span class="line">                                      │</span><br><span class="line">        ┌─────────────────────────────┼─────────────────────────────┐</span><br><span class="line">        ▼                             ▼                             ▼</span><br><span class="line">【一、基础设施与网络】        【二、沙箱工具桥接与进程】      【三、内核调度与大模型交互】</span><br><span class="line">  1. 镜像分发与网络代理        4. 无状态会话下的 CWD 保持     7. KV-Cache 命中与前缀不变性</span><br><span class="line">  2. Bridge 网段耗尽 (31限制)  5. 单通道下的 Base64 文件管道   8. 压缩切点截断与工具断头</span><br><span class="line">  3. 并发启动资源踩踏(dockerd) 6. 进程树断裂与孤儿僵尸进程    9. Token 触顶截断与 ReAct 假死</span><br></pre></td></tr></table></figure>
 <hr>
-<h1 id="一网络与容器环境基础设施-infrastructure-network">一、网络与容器环境基础设施
-(Infrastructure &amp; Network)</h1>
-<h3 id="本地网络限制镜像分发与依赖安装超时">1.
-本地网络限制、镜像分发与依赖安装超时</h3>
-<ul>
-<li><strong>痛点现象</strong>：Terminal-Bench 2.1 的 89 道题目对应了 89
-个独立 Docker 镜像，解压后体积累计高达 <strong>120+
-GB</strong>。由于部分镜像源位于海外，国内无法正常使用标准公共镜像站加速；同时容器拉起后，任务执行过程中容器内的
-<code>pip install</code>、<code>apt-get</code> 安装编译工具（如
-gcc、cmake）、以及下载 Node.js 运行时频频发生网络超时（Connection Timed
-Out）。</li>
+<h1 id="一、网络与容器环境基础设施-Infrastructure-amp-Network"><a href="#一、网络与容器环境基础设施-Infrastructure-amp-Network" class="headerlink" title="一、网络与容器环境基础设施 (Infrastructure &amp; Network)"></a>一、网络与容器环境基础设施 (Infrastructure &amp; Network)</h1><h3 id="1-本地网络限制、镜像分发与依赖安装超时"><a href="#1-本地网络限制、镜像分发与依赖安装超时" class="headerlink" title="1. 本地网络限制、镜像分发与依赖安装超时"></a>1. 本地网络限制、镜像分发与依赖安装超时</h3><ul>
+<li><strong>痛点现象</strong>：Terminal-Bench 2.1 的 89 道题目对应了 89 个独立 Docker 镜像，解压后体积累计高达 <strong>120+ GB</strong>。由于部分镜像源位于海外，国内无法正常使用标准公共镜像站加速；同时容器拉起后，任务执行过程中容器内的 <code>pip install</code>、<code>apt-get</code> 安装编译工具（如 gcc、cmake）、以及下载 Node.js 运行时频频发生网络超时（Connection Timed Out）。</li>
 <li><strong>根因分析</strong>：容器内默认无法直接复用宿主机的代理网络配置；且题目环境五花八门，部分镜像内的包管理器源年久失修。</li>
-<li><strong>应对方案</strong>：
-<ol type="1">
-<li><strong>代理穿透配置</strong>：在容器启动时注入宿主机局域网代理地址（通过
-<code>host.docker.internal</code> 或 <code>172.17.0.1</code> 网桥
-IP），并在容器内预设 <code>http_proxy</code>、<code>https_proxy</code>
-及 <code>all_proxy</code>。</li>
-<li><strong>国内镜像源替换</strong>：针对 Python 依赖与常用 Linux
-基础镜像，在初始化时自动挂载或替换 pip/apt 镜像站配置文件。</li>
-<li><strong>架构反思</strong>：本地 Docker 方案在应对百 G
-级复杂镜像时带宽与存储瓶颈显著，标准工业化评测应优先迁移至云原生环境（如
-Google K8s 集群、AWS 云环境或 E2B 专有 Agent
-云沙箱），利用云端内网高速缓存拉取。</li>
-</ol></li>
+<li><strong>应对方案</strong>：<ol>
+<li><strong>代理穿透配置</strong>：在容器启动时注入宿主机局域网代理地址（通过 <code>host.docker.internal</code> 或 <code>172.17.0.1</code> 网桥 IP），并在容器内预设 <code>http_proxy</code>、<code>https_proxy</code> 及 <code>all_proxy</code>。</li>
+<li><strong>国内镜像源替换</strong>：针对 Python 依赖与常用 Linux 基础镜像，在初始化时自动挂载或替换 pip/apt 镜像站配置文件。</li>
+<li><strong>架构反思</strong>：本地 Docker 方案在应对百 G 级复杂镜像时带宽与存储瓶颈显著，标准工业化评测应优先迁移至云原生环境（如 Google K8s 集群、AWS 云环境或 E2B 专有 Agent 云沙箱），利用云端内网高速缓存拉取。</li>
+</ol>
+</li>
 </ul>
 <hr>
-<h3 id="容器-bridge-网络网段分配耗尽">2. 容器 Bridge
-网络网段分配耗尽</h3>
-<ul>
-<li><strong>痛点现象</strong>：评测连续运行到几十道题目后，Docker
-突然报错无法创建新容器：<code>failed to create network ...: could not find an available, non-overlapping IPv4 address pool among the defaults to assign to the network</code>。</li>
-<li><strong>根因分析</strong>：Docker 默认的 Bridge
-网络实现中，预留的私有本地子网网段数量是有限的（通常默认分配前缀池只能容纳约
-31
-个并发网络）。评测框架每次启动任务创建独立隔离网络，若在任务异常退出或超时终止后<strong>未及时清理容器和临时自定义网络</strong>，导致旧的
-Bridge 网络大量残留，IP 网段迅速耗尽。</li>
-<li><strong>应对方案</strong>：
-<ul>
+<h3 id="2-容器-Bridge-网络网段分配耗尽"><a href="#2-容器-Bridge-网络网段分配耗尽" class="headerlink" title="2. 容器 Bridge 网络网段分配耗尽"></a>2. 容器 Bridge 网络网段分配耗尽</h3><ul>
+<li><strong>痛点现象</strong>：评测连续运行到几十道题目后，Docker 突然报错无法创建新容器：<code>failed to create network ...: could not find an available, non-overlapping IPv4 address pool among the defaults to assign to the network</code>。</li>
+<li><strong>根因分析</strong>：Docker 默认的 Bridge 网络实现中，预留的私有本地子网网段数量是有限的（通常默认分配前缀池只能容纳约 31 个并发网络）。评测框架每次启动任务创建独立隔离网络，若在任务异常退出或超时终止后<strong>未及时清理容器和临时自定义网络</strong>，导致旧的 Bridge 网络大量残留，IP 网段迅速耗尽。</li>
+<li><strong>应对方案</strong>：<ul>
 <li>在调度器生命周期钩子中加入严格的 TearDown 回收逻辑。</li>
-<li>在每次 Task 结束后强制执行网络清理，或者定期执行系统级回收：
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 强制清理无容器关联的孤儿 Bridge 网络</span></span><br><span class="line">docker network prune -f</span><br></pre></td></tr></table></figure></li>
-<li>必要时在 <code>/etc/docker/daemon.json</code> 中扩大
-<code>default-address-pools</code> 的子网分配掩码与数量范围。</li>
-</ul></li>
+<li>在每次 Task 结束后强制执行网络清理，或者定期执行系统级回收：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 强制清理无容器关联的孤儿 Bridge 网络</span></span><br><span class="line">docker network prune -f</span><br></pre></td></tr></table></figure></li>
+<li>必要时在 <code>/etc/docker/daemon.json</code> 中扩大 <code>default-address-pools</code> 的子网分配掩码与数量范围。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h3 id="并发启动瞬间的底层资源踩踏">3. 并发启动瞬间的底层资源踩踏</h3>
-<ul>
-<li><strong>痛点现象</strong>：当开启多个 Worker
-并发评测加速执行时，系统出现大面积任务超时甚至容器启动卡死，宿主机 I/O
-等待率极高。</li>
-<li><strong>根因分析</strong>：
-<ol type="1">
-<li><strong>文件锁争抢</strong>：很多题目共享同一个底层基础镜像（如
-<code>ubuntu:22.04</code>、<code>debian:bookworm</code>）。当多个 Worker
-瞬间并发 <code>docker run</code> 时，Docker 存储驱动（如
-Overlay2）在解压和构建容器读写层时会争夺镜像存储层的文件锁。</li>
-<li><strong>dockerd 单进程瓶颈</strong>：本地 Docker
-引擎守护进程（<code>dockerd</code>）本质上是一个单进程服务，并发处理高频的网桥分配、端口映射与容器创建
-API 时出现队列积压与并发踩踏。</li>
-</ol></li>
-<li><strong>应对方案</strong>：
-<ul>
+<h3 id="3-并发启动瞬间的底层资源踩踏"><a href="#3-并发启动瞬间的底层资源踩踏" class="headerlink" title="3. 并发启动瞬间的底层资源踩踏"></a>3. 并发启动瞬间的底层资源踩踏</h3><ul>
+<li><strong>痛点现象</strong>：当开启多个 Worker 并发评测加速执行时，系统出现大面积任务超时甚至容器启动卡死，宿主机 I/O 等待率极高。</li>
+<li><strong>根因分析</strong>：<ol>
+<li><strong>文件锁争抢</strong>：很多题目共享同一个底层基础镜像（如 <code>ubuntu:22.04</code>、<code>debian:bookworm</code>）。当多个 Worker 瞬间并发 <code>docker run</code> 时，Docker 存储驱动（如 Overlay2）在解压和构建容器读写层时会争夺镜像存储层的文件锁。</li>
+<li><strong>dockerd 单进程瓶颈</strong>：本地 Docker 引擎守护进程（<code>dockerd</code>）本质上是一个单进程服务，并发处理高频的网桥分配、端口映射与容器创建 API 时出现队列积压与并发踩踏。</li>
+</ol>
+</li>
+<li><strong>应对方案</strong>：<ul>
 <li>对并发启动实施<strong>滑动窗口节流（Throttling）</strong>，避免瞬间突发涌入大量创建请求。</li>
 <li>评测前执行镜像预热（Pre-warm），提前将所有基础镜像拉取并解压完毕，避免动态运行时争抢层解压锁。</li>
-</ul></li>
+</ul>
+</li>
 </ul>
 <hr>
-<h1 id="二沙箱工具桥接与系统进程治理-tool-bridging-process-management">二、沙箱工具桥接与系统进程治理
-(Tool Bridging &amp; Process Management)</h1>
-<h3 id="无状态会话下的动态工作目录cwd状态保持">4.
-无状态会话下的动态工作目录（CWD）状态保持</h3>
-<ul>
-<li><strong>痛点现象</strong>：在宿主机驱动模式下，模型在第 1
-轮发出工具调用 <code>cd /app/build</code> 成功，但在第 2 轮发出
-<code>make</code> 时却报错提示找不到 Makefile（实际回退到了沙箱初始目录
-<code>/app</code>）。</li>
-<li><strong>根因分析</strong>：Harbor 提供的沙箱通信接口
-<code>await environment.exec(command)</code>
-每次调用都是一个<strong>完全无状态（Stateless）的全新瞬时 Shell
-会话</strong>。上一轮通过 <code>cd</code>
-改变的会话环境变量和进程目录，在命令执行结束退出的瞬间全部随之销毁。</li>
-<li><strong>应对方案</strong>：
-<ul>
-<li>宿主机 Agent 在内存状态机中显式维护并跟踪 <code>self._cwd</code>
-变量。</li>
-<li>每次向容器下发命令时，底层驱动层自动透明拦截并动态包装命令：
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 宿主机工具层自动包装 CWD 与路径切换</span></span><br><span class="line">wrapped_command = <span class="string">f&quot;cd <span class="subst">&#123;shlex.quote(self._cwd)&#125;</span> &amp;&amp; <span class="subst">&#123;raw_command&#125;</span> ; pwd&quot;</span></span><br></pre></td></tr></table></figure></li>
-<li>解析命令末尾输出的最新绝对路径，实时回更宿主机的
-<code>self._cwd</code>，确保多轮交互间工作目录的状态连续性。</li>
-</ul></li>
+<h1 id="二、沙箱工具桥接与系统进程治理-Tool-Bridging-amp-Process-Management"><a href="#二、沙箱工具桥接与系统进程治理-Tool-Bridging-amp-Process-Management" class="headerlink" title="二、沙箱工具桥接与系统进程治理 (Tool Bridging &amp; Process Management)"></a>二、沙箱工具桥接与系统进程治理 (Tool Bridging &amp; Process Management)</h1><h3 id="4-无状态会话下的动态工作目录（CWD）状态保持"><a href="#4-无状态会话下的动态工作目录（CWD）状态保持" class="headerlink" title="4. 无状态会话下的动态工作目录（CWD）状态保持"></a>4. 无状态会话下的动态工作目录（CWD）状态保持</h3><ul>
+<li><strong>痛点现象</strong>：在宿主机驱动模式下，模型在第 1 轮发出工具调用 <code>cd /app/build</code> 成功，但在第 2 轮发出 <code>make</code> 时却报错提示找不到 Makefile（实际回退到了沙箱初始目录 <code>/app</code>）。</li>
+<li><strong>根因分析</strong>：Harbor 提供的沙箱通信接口 <code>await environment.exec(command)</code> 每次调用都是一个<strong>完全无状态（Stateless）的全新瞬时 Shell 会话</strong>。上一轮通过 <code>cd</code> 改变的会话环境变量和进程目录，在命令执行结束退出的瞬间全部随之销毁。</li>
+<li><strong>应对方案</strong>：<ul>
+<li>宿主机 Agent 在内存状态机中显式维护并跟踪 <code>self._cwd</code> 变量。</li>
+<li>每次向容器下发命令时，底层驱动层自动透明拦截并动态包装命令：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 宿主机工具层自动包装 CWD 与路径切换</span></span><br><span class="line">wrapped_command = <span class="string">f&quot;cd <span class="subst">&#123;shlex.quote(self._cwd)&#125;</span> &amp;&amp; <span class="subst">&#123;raw_command&#125;</span> ; pwd&quot;</span></span><br></pre></td></tr></table></figure></li>
+<li>解析命令末尾输出的最新绝对路径，实时回更宿主机的 <code>self._cwd</code>，确保多轮交互间工作目录的状态连续性。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h3 id="单一通道下的文件读写与-base64-管道">5. 单一通道下的文件读写与
-Base64 管道</h3>
-<ul>
-<li><strong>痛点现象</strong>：宿主机与沙箱之间<strong>仅暴露出唯一的命令执行通道</strong>（即
-<code>await environment.exec(command)</code>），没有任何原生的文件传输
-API（如 Docker cp、SFTP 或共享卷挂载）。如果直接使用
-<code>echo "..." &gt; file</code>
-写入代码文件，代码中包含的双引号、单引号、反斜杠转义字符、以及多行换行符极易被
-Shell 解释器破坏，导致写入文件损坏或语法报错。</li>
-<li><strong>根因分析</strong>：Linux Shell
-命令行解析字符串时存在复杂的参数展开与转义规则，无法安全承载大体量、任意字符集的多行源代码。</li>
-<li><strong>应对方案</strong>：
-<ul>
-<li><strong>安全读取</strong>：使用 <code>cat &#123;filepath&#125;</code>
-或分块读取，结合错误码捕获。</li>
-<li><strong>安全写入（Base64 管道）</strong>：
-<ol type="1">
-<li>宿主机在内存中将需要写入的文本/代码内容统一转为标准 Base64
-编码字符串；</li>
-<li>构造无字符转义歧义的解码管道下发给容器： <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;&lt;BASE64_PAYLOAD&gt;&#x27;</span> | <span class="built_in">base64</span> -d &gt; /path/to/target_file</span><br></pre></td></tr></table></figure></li>
-<li>该方案彻底规避了特殊字符转义、行尾符序列（CRLF/LF）以及 Shell
-引号冲突问题。</li>
-</ol></li>
-</ul></li>
+<h3 id="5-单一通道下的文件读写与-Base64-管道"><a href="#5-单一通道下的文件读写与-Base64-管道" class="headerlink" title="5. 单一通道下的文件读写与 Base64 管道"></a>5. 单一通道下的文件读写与 Base64 管道</h3><ul>
+<li><strong>痛点现象</strong>：宿主机与沙箱之间<strong>仅暴露出唯一的命令执行通道</strong>（即 <code>await environment.exec(command)</code>），没有任何原生的文件传输 API（如 Docker cp、SFTP 或共享卷挂载）。如果直接使用 <code>echo &quot;...&quot; &gt; file</code> 写入代码文件，代码中包含的双引号、单引号、反斜杠转义字符、以及多行换行符极易被 Shell 解释器破坏，导致写入文件损坏或语法报错。</li>
+<li><strong>根因分析</strong>：Linux Shell 命令行解析字符串时存在复杂的参数展开与转义规则，无法安全承载大体量、任意字符集的多行源代码。</li>
+<li><strong>应对方案</strong>：<ul>
+<li><strong>安全读取</strong>：使用 <code>cat &#123;filepath&#125;</code> 或分块读取，结合错误码捕获。</li>
+<li><strong>安全写入（Base64 管道）</strong>：<ol>
+<li>宿主机在内存中将需要写入的文本/代码内容统一转为标准 Base64 编码字符串；</li>
+<li>构造无字符转义歧义的解码管道下发给容器：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;&lt;BASE64_PAYLOAD&gt;&#x27;</span> | <span class="built_in">base64</span> -d &gt; /path/to/target_file</span><br></pre></td></tr></table></figure></li>
+<li>该方案彻底规避了特殊字符转义、行尾符序列（CRLF/LF）以及 Shell 引号冲突问题。</li>
+</ol>
+</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h3 id="孤儿与僵尸进程树治理">6. 孤儿与僵尸进程树治理</h3>
-<ul>
-<li><strong>痛点现象</strong>：Agent
-经常需要运行长耗时或后台命令（如编译测试、启动 Web
-服务），当命令运行超过 Task 时限触发超时机制杀死父进程后，容器内 CPU
-仍然 100% 飙高，端口持续被占用；或者产生大量 <code>[defunct]</code>
-僵尸进程。</li>
-<li><strong>根因分析</strong>：Agent 通过 Bash 工具执行命令，启动了一个
-Shell 父进程，该父进程又衍生了编译器子进程（如
-gcc/python）。普通的超时杀死逻辑仅针对了父进程 PID 发送
-<code>SIGKILL</code>，导致子进程脱离父节点成为<strong>孤儿进程</strong>继续在后台无节制消耗资源；若孤儿进程退出未被沙箱
-1 号进程回收，则变为僵尸进程。</li>
-<li><strong>应对方案</strong>：
-<ul>
-<li><strong>Linux / macOS 环境</strong>：必须使用<strong>进程组（Process
-Group, PGID）</strong>进行整树强杀： <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动进程时设置独立进程组 (setpgid)</span></span><br><span class="line"><span class="comment"># 超时清理时向负 PGID 发送信号，批量杀灭整个进程子树</span></span><br><span class="line">os.killpg(os.getpgid(proc.pid), signal.SIGKILL)</span><br></pre></td></tr></table></figure></li>
-<li><strong>Windows 宿主机驱动</strong>：使用带树形递归终止标志的
-<code>taskkill</code>： <figure class="highlight cmd"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">taskkill</span> /T /F /PID &lt;pid&gt;</span><br></pre></td></tr></table></figure></li>
-<li><strong>容器 init 保护</strong>：在启动 Docker 容器时挂载轻量级 Init
-进程（例如开启 <code>--init</code> 或内置 <code>tini</code>），由 1
-号进程接管并自动收割孤儿进程，彻底解决僵尸进程残留。</li>
-</ul></li>
+<h3 id="6-孤儿与僵尸进程树治理"><a href="#6-孤儿与僵尸进程树治理" class="headerlink" title="6. 孤儿与僵尸进程树治理"></a>6. 孤儿与僵尸进程树治理</h3><ul>
+<li><strong>痛点现象</strong>：Agent 经常需要运行长耗时或后台命令（如编译测试、启动 Web 服务），当命令运行超过 Task 时限触发超时机制杀死父进程后，容器内 CPU 仍然 100% 飙高，端口持续被占用；或者产生大量 <code>[defunct]</code> 僵尸进程。</li>
+<li><strong>根因分析</strong>：Agent 通过 Bash 工具执行命令，启动了一个 Shell 父进程，该父进程又衍生了编译器子进程（如 gcc/python）。普通的超时杀死逻辑仅针对了父进程 PID 发送 <code>SIGKILL</code>，导致子进程脱离父节点成为<strong>孤儿进程</strong>继续在后台无节制消耗资源；若孤儿进程退出未被沙箱 1 号进程回收，则变为僵尸进程。</li>
+<li><strong>应对方案</strong>：<ul>
+<li><strong>Linux / macOS 环境</strong>：必须使用<strong>进程组（Process Group, PGID）</strong>进行整树强杀：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动进程时设置独立进程组 (setpgid)</span></span><br><span class="line"><span class="comment"># 超时清理时向负 PGID 发送信号，批量杀灭整个进程子树</span></span><br><span class="line">os.killpg(os.getpgid(proc.pid), signal.SIGKILL)</span><br></pre></td></tr></table></figure></li>
+<li><strong>Windows 宿主机驱动</strong>：使用带树形递归终止标志的 <code>taskkill</code>：<figure class="highlight cmd"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">taskkill</span> /T /F /PID &lt;pid&gt;</span><br></pre></td></tr></table></figure></li>
+<li><strong>容器 init 保护</strong>：在启动 Docker 容器时挂载轻量级 Init 进程（例如开启 <code>--init</code> 或内置 <code>tini</code>），由 1 号进程接管并自动收割孤儿进程，彻底解决僵尸进程残留。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h1 id="三微内核调度上下文与大模型交互-kernel-scheduling-llm-interaction">三、微内核调度、上下文与大模型交互
-(Kernel Scheduling &amp; LLM Interaction)</h1>
-<h3 id="kv-cache-缓存命中与-prompt-前缀不变性">7. KV-Cache 缓存命中与
-Prompt 前缀不变性</h3>
-<ul>
-<li><strong>痛点现象</strong>：在长轨迹交互中，API
-调用费用极高，推理首字延迟（TTFT）急剧恶化，DeepSeek 官方提供的 KV-Cache
-缓存命中率几乎归零。</li>
-<li><strong>根因分析</strong>：早期的上下文压缩策略采用了<strong>滚动局部裁剪（Sliding
-Window with
-Placeholders）</strong>——每隔几轮就将历史交互中的中间长输出工具结果动态替换为简洁的占位符（如
-<code>[Tool output truncated]</code>）。这种做法直接<strong>破坏了
-Prompt 的前缀一致性（Prefix Invariance）</strong>，只要前面哪怕一个
-Token 发生改变，大模型服务端已缓存的 KV-Cache
-就会全部作废并触发从头全量重新计算。</li>
-<li><strong>应对方案</strong>：
-<ul>
+<h1 id="三、微内核调度、上下文与大模型交互-Kernel-Scheduling-amp-LLM-Interaction"><a href="#三、微内核调度、上下文与大模型交互-Kernel-Scheduling-amp-LLM-Interaction" class="headerlink" title="三、微内核调度、上下文与大模型交互 (Kernel Scheduling &amp; LLM Interaction)"></a>三、微内核调度、上下文与大模型交互 (Kernel Scheduling &amp; LLM Interaction)</h1><h3 id="7-KV-Cache-缓存命中与-Prompt-前缀不变性"><a href="#7-KV-Cache-缓存命中与-Prompt-前缀不变性" class="headerlink" title="7. KV-Cache 缓存命中与 Prompt 前缀不变性"></a>7. KV-Cache 缓存命中与 Prompt 前缀不变性</h3><ul>
+<li><strong>痛点现象</strong>：在长轨迹交互中，API 调用费用极高，推理首字延迟（TTFT）急剧恶化，DeepSeek 官方提供的 KV-Cache 缓存命中率几乎归零。</li>
+<li><strong>根因分析</strong>：早期的上下文压缩策略采用了<strong>滚动局部裁剪（Sliding Window with Placeholders）</strong>——每隔几轮就将历史交互中的中间长输出工具结果动态替换为简洁的占位符（如 <code>[Tool output truncated]</code>）。这种做法直接<strong>破坏了 Prompt 的前缀一致性（Prefix Invariance）</strong>，只要前面哪怕一个 Token 发生改变，大模型服务端已缓存的 KV-Cache 就会全部作废并触发从头全量重新计算。</li>
+<li><strong>应对方案</strong>：<ul>
 <li><strong>保持前缀冻结</strong>：坚决不在旧消息的正文中途随意打补丁或修改内容。</li>
-<li><strong>阈值触发式阶段压缩</strong>：设置硬性水位线（如达到上下文窗口容量的
-80% 时才触发一次压缩）。</li>
-<li><strong>大体量工具结果落盘 +
-语义摘要</strong>：大体量工具执行结果不再直接注入
-Prompt，而是以文件持久化落盘，仅截取头部和尾部片段；触发压缩时，调用大模型对历史阶段性任务生成结构化
-Summary 插入新的边界，保障后续多轮请求的前缀缓存高度稳定复用。</li>
-</ul></li>
+<li><strong>阈值触发式阶段压缩</strong>：设置硬性水位线（如达到上下文窗口容量的 80% 时才触发一次压缩）。</li>
+<li><strong>大体量工具结果落盘 + 语义摘要</strong>：大体量工具执行结果不再直接注入 Prompt，而是以文件持久化落盘，仅截取头部和尾部片段；触发压缩时，调用大模型对历史阶段性任务生成结构化 Summary 插入新的边界，保障后续多轮请求的前缀缓存高度稳定复用。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h3 id="压缩切点截断与工具断头导致-api-400">8.
-压缩切点截断与工具断头导致 API 400</h3>
-<ul>
-<li><strong>痛点现象</strong>：上下文压缩算法运行后，下一轮向大模型发起请求时，API
-直接返回错误：<code>HTTP 400: Invalid messages payload. tool_calls must be followed by tool results</code>。</li>
-<li><strong>根因分析</strong>：
-<ul>
-<li>在大模型 Function Calling 标准规范中，一个带有
-<code>tool_calls</code> 属性的 <code>assistant</code>
-消息，其紧邻的下一条必须是对应 <code>tool_call_id</code> 的
-<code>tool</code> 结果消息。</li>
-<li>旧压缩切片逻辑按简单的 Token
-数或消息数量做截断时，恰好把截断切点划在了 <code>tool_call</code> 和
-<code>tool_result</code>
-之间（即切掉了结果，但留下了调用请求），导致<strong>工具断头（Dangling
-Tool Call）</strong>，直接违反 API 协议校验规范。</li>
-</ul></li>
-<li><strong>应对方案</strong>：
-<ul>
-<li><strong>原子事务切片（Atomic Turn
-Slicing）</strong>：在设计截断和摘要逻辑时，将一个完整 Turn（User -&gt;
-Assistant ToolCall -&gt; Tool
-Result）视为不可分割的<strong>原子单元</strong>。</li>
-<li>切点只能选择在 Turn 的完整边界处；严禁拆开或单独删除某一个
-<code>tool_call</code> 对应的 <code>tool</code> 结果消息。</li>
-</ul></li>
+<h3 id="8-压缩切点截断与工具断头导致-API-400"><a href="#8-压缩切点截断与工具断头导致-API-400" class="headerlink" title="8. 压缩切点截断与工具断头导致 API 400"></a>8. 压缩切点截断与工具断头导致 API 400</h3><ul>
+<li><strong>痛点现象</strong>：上下文压缩算法运行后，下一轮向大模型发起请求时，API 直接返回错误：<code>HTTP 400: Invalid messages payload. tool_calls must be followed by tool results</code>。</li>
+<li><strong>根因分析</strong>：<ul>
+<li>在大模型 Function Calling 标准规范中，一个带有 <code>tool_calls</code> 属性的 <code>assistant</code> 消息，其紧邻的下一条必须是对应 <code>tool_call_id</code> 的 <code>tool</code> 结果消息。</li>
+<li>旧压缩切片逻辑按简单的 Token 数或消息数量做截断时，恰好把截断切点划在了 <code>tool_call</code> 和 <code>tool_result</code> 之间（即切掉了结果，但留下了调用请求），导致<strong>工具断头（Dangling Tool Call）</strong>，直接违反 API 协议校验规范。</li>
+</ul>
+</li>
+<li><strong>应对方案</strong>：<ul>
+<li><strong>原子事务切片（Atomic Turn Slicing）</strong>：在设计截断和摘要逻辑时，将一个完整 Turn（User -&gt; Assistant ToolCall -&gt; Tool Result）视为不可分割的<strong>原子单元</strong>。</li>
+<li>切点只能选择在 Turn 的完整边界处；严禁拆开或单独删除某一个 <code>tool_call</code> 对应的 <code>tool</code> 结果消息。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h3 id="模型输出长度触顶与-react-循环假死">9. 模型输出长度触顶与 ReAct
-循环假死</h3>
-<ul>
-<li><strong>痛点现象</strong>：评测过程中发现自研 Agent
-偶尔在任务未完成时突然“假死”退出，既没有报错，也没有继续调用工具，最终被评测裁判判定失败。</li>
-<li><strong>根因分析</strong>：
-<ul>
-<li>标准 ReAct 循环的基本判定逻辑通常是：“如果大模型本轮输出了
-<code>tool_calls</code>，则执行工具并继续循环；若没有
-<code>tool_calls</code>，则认为 Agent 认为任务已经完成，退出循环”。</li>
-<li>然而，单次 HTTP API 响应都有一个硬性输出 Token
-限制（<code>max_tokens</code>）。当 DeepSeek 模型的思考链（Thinking
-Process）过长、或者模型试图一次性输出极其冗长的代码时，输出会在中途被强行截断（API
-返回的 <code>finish_reason</code> 值为 <code>"length"</code> 而非
-<code>"stop"</code> 或 <code>"tool_calls"</code>）。</li>
-<li>由于在截断前模型尚未完成 JSON 结构的 <code>tool_calls</code>
-输出，Agent
-状态机错误地判定为“模型未调用工具，任务自愿结束”，导致流程过早假死中断。</li>
-</ul></li>
-<li><strong>应对方案</strong>：
-<ul>
-<li><strong>显式监听 <code>finish_reason</code> 状态</strong>：
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> response.choices[<span class="number">0</span>].finish_reason == <span class="string">&quot;length&quot;</span>:</span><br><span class="line">    <span class="comment"># 触发截断自愈机制：提示模型继续输出未完成的内容</span></span><br><span class="line">    transcript.append(system_message=<span class="string">&quot;Your last response hit the token limit and was truncated. Please continue.&quot;</span>)</span><br><span class="line">    continue_loop()</span><br></pre></td></tr></table></figure></li>
-<li><strong>Thinking 预算与 Token
-规划</strong>：针对长代码任务，引导模型优先采用脚本生成、写入文件或分页工具，避免在单次回答中一次性输出超长代码正文。</li>
-</ul></li>
+<h3 id="9-模型输出长度触顶与-ReAct-循环假死"><a href="#9-模型输出长度触顶与-ReAct-循环假死" class="headerlink" title="9. 模型输出长度触顶与 ReAct 循环假死"></a>9. 模型输出长度触顶与 ReAct 循环假死</h3><ul>
+<li><strong>痛点现象</strong>：评测过程中发现自研 Agent 偶尔在任务未完成时突然“假死”退出，既没有报错，也没有继续调用工具，最终被评测裁判判定失败。</li>
+<li><strong>根因分析</strong>：<ul>
+<li>标准 ReAct 循环的基本判定逻辑通常是：“如果大模型本轮输出了 <code>tool_calls</code>，则执行工具并继续循环；若没有 <code>tool_calls</code>，则认为 Agent 认为任务已经完成，退出循环”。</li>
+<li>然而，单次 HTTP API 响应都有一个硬性输出 Token 限制（<code>max_tokens</code>）。当 DeepSeek 模型的思考链（Thinking Process）过长、或者模型试图一次性输出极其冗长的代码时，输出会在中途被强行截断（API 返回的 <code>finish_reason</code> 值为 <code>&quot;length&quot;</code> 而非 <code>&quot;stop&quot;</code> 或 <code>&quot;tool_calls&quot;</code>）。</li>
+<li>由于在截断前模型尚未完成 JSON 结构的 <code>tool_calls</code> 输出，Agent 状态机错误地判定为“模型未调用工具，任务自愿结束”，导致流程过早假死中断。</li>
+</ul>
+</li>
+<li><strong>应对方案</strong>：<ul>
+<li><strong>显式监听 <code>finish_reason</code> 状态</strong>：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> response.choices[<span class="number">0</span>].finish_reason == <span class="string">&quot;length&quot;</span>:</span><br><span class="line">    <span class="comment"># 触发截断自愈机制：提示模型继续输出未完成的内容</span></span><br><span class="line">    transcript.append(system_message=<span class="string">&quot;Your last response hit the token limit and was truncated. Please continue.&quot;</span>)</span><br><span class="line">    continue_loop()</span><br></pre></td></tr></table></figure></li>
+<li><strong>Thinking 预算与 Token 规划</strong>：针对长代码任务，引导模型优先采用脚本生成、写入文件或分页工具，避免在单次回答中一次性输出超长代码正文。</li>
+</ul>
+</li>
 </ul>
 <hr>
-<h1 id="总结">总结</h1>
-<p>通过在 Terminal-Bench 2.1
-上的实测磨砺，可以清晰看到：<strong>一个真正工业级可用的 Coding
-Agent，其核心竞争力绝不仅仅取决于大模型的推理智商，更取决于支撑其落地的微内核系统工程能力</strong>。</p>
-<ol type="1">
-<li><strong>沙箱边界</strong>：不仅要能跑，更要在无状态会话下维护稳健的状态机（CWD、环境变量、Base64
-安全编码）。</li>
-<li><strong>底层进程</strong>：必须具备完备的进程树治理能力（PGID、Init
-进程、资源防泄漏）。</li>
-<li><strong>微内核调度</strong>：严密遵循大模型协议约束（KV-Cache
-前缀友好、工具调用原子对齐、Token 截断自愈）。</li>
+<h1 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h1><p>通过在 Terminal-Bench 2.1 上的实测磨砺，可以清晰看到：<strong>一个真正工业级可用的 Coding Agent，其核心竞争力绝不仅仅取决于大模型的推理智商，更取决于支撑其落地的微内核系统工程能力</strong>。</p>
+<ol>
+<li><strong>沙箱边界</strong>：不仅要能跑，更要在无状态会话下维护稳健的状态机（CWD、环境变量、Base64 安全编码）。</li>
+<li><strong>底层进程</strong>：必须具备完备的进程树治理能力（PGID、Init 进程、资源防泄漏）。</li>
+<li><strong>微内核调度</strong>：严密遵循大模型协议约束（KV-Cache 前缀友好、工具调用原子对齐、Token 截断自愈）。</li>
 </ol>
 <p>这些踩坑经验为后续 my-pi-agent 的持续迭代打下了扎实的基础。</p>
 

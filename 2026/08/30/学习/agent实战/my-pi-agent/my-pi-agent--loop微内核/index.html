@@ -22,12 +22,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.20.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":true,"color":"#222","save":"auto"},"mediumzoom":true,"lazyload":false,"pangu":true,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js"></script>
 
-    <meta name="description" content="前言 在现代 Agent 框架中，核心调度循环（ReAct Loop） 是整个系统的中枢神经。 早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在 Agent 类的方法内部（class Agent: def run(self): while True:）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（self.xxx）、磁盘文件（Session JSONL）、外围插件强行咬">
+    <meta name="description" content="前言在现代 Agent 框架中，核心调度循环（ReAct Loop） 是整个系统的中枢神经。 早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在 Agent 类的方法内部（class Agent: def run(self): while True:）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（self.xxx）、磁盘文件（Session JSONL）、外围插件强行咬合在一起，既无">
 <meta property="og:type" content="article">
 <meta property="og:title" content="my-pi-agent--loop微内核">
 <meta property="og:url" content="http://example.com/2026/08/30/%E5%AD%A6%E4%B9%A0/agent%E5%AE%9E%E6%88%98/my-pi-agent/my-pi-agent--loop%E5%BE%AE%E5%86%85%E6%A0%B8/index.html">
 <meta property="og:site_name" content="Zhang XiJun">
-<meta property="og:description" content="前言 在现代 Agent 框架中，核心调度循环（ReAct Loop） 是整个系统的中枢神经。 早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在 Agent 类的方法内部（class Agent: def run(self): while True:）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（self.xxx）、磁盘文件（Session JSONL）、外围插件强行咬">
+<meta property="og:description" content="前言在现代 Agent 框架中，核心调度循环（ReAct Loop） 是整个系统的中枢神经。 早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在 Agent 类的方法内部（class Agent: def run(self): while True:）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（self.xxx）、磁盘文件（Session JSONL）、外围插件强行咬合在一起，既无">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-08-29T16:00:00.000Z">
 <meta property="article:modified_time" content="2026-09-11T16:00:00.000Z">
@@ -143,25 +143,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%89%8D%E8%A8%80"><span class="nav-number">1.</span> <span class="nav-text">前言</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A-run_agent_loop-%E6%8A%BD%E7%A6%BB%E4%B8%BA%E7%8B%AC%E7%AB%8B%E7%BA%AF%E5%87%BD%E6%95%B0"><span class="nav-number">1.1.</span> <span class="nav-text">一、为什么要把
-run_agent_loop 抽离为独立纯函数？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BD%BB%E5%BA%95%E6%B6%88%E9%99%A4%E9%9A%90%E5%BC%8F%E7%8A%B6%E6%80%81%E7%AA%81%E5%8F%98%E9%9B%B6-self%E7%BB%9D%E5%AF%B9%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="nav-number">1.1.1.</span> <span class="nav-text">1.
-彻底消除隐式状态突变（零 self，绝对确定性）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%9A%E7%94%A8%E8%AE%A1%E7%AE%97%E5%8F%91%E5%8A%A8%E6%9C%BA%E5%A4%9A%E5%9C%BA%E6%99%AF%E6%9E%81%E8%87%B4%E5%A4%8D%E7%94%A8write-once-run-everywhere"><span class="nav-number">1.1.2.</span> <span class="nav-text">2.
-通用计算发动机：多场景极致复用（Write Once, Run Everywhere）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95%E9%80%9F%E5%BA%A6%E6%8F%90%E5%8D%87-100-%E5%80%8D%E9%9B%B6%E8%A3%85%E9%85%8D%E7%BA%AF%E5%86%85%E5%AD%98%E7%A7%92%E8%B7%91"><span class="nav-number">1.1.3.</span> <span class="nav-text">3. 单元测试速度提升 100
-倍（零装配、纯内存秒跑）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8A%A8%E9%9D%99%E5%88%86%E7%A6%BB%E8%81%8C%E8%B4%A3%E6%AD%A3%E4%BA%A4srp-%E5%8E%9F%E5%88%99"><span class="nav-number">1.1.4.</span> <span class="nav-text">4. 动静分离，职责正交（SRP 原则）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%86%E4%BA%8B%E4%BB%B6%E6%B5%81%E6%8F%90%E5%8D%87%E4%B8%BA%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91first-class-stream"><span class="nav-number">1.1.5.</span> <span class="nav-text">5.
-将“事件流”提升为系统级的一等公民（First-Class Stream）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E5%8F%8C%E5%B1%82%E5%B5%8C%E5%A5%97%E5%BE%AA%E7%8E%AF%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%9E%8B"><span class="nav-number">1.2.</span> <span class="nav-text">二、双层嵌套循环架构模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E5%8D%95%E8%BD%AE%E5%BE%AE%E8%A7%82%E8%BF%AD%E4%BB%A3iteration%E7%9A%84-9-%E6%AD%A5%E6%A0%87%E5%87%86%E6%97%B6%E5%BA%8F%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">1.3.</span> <span class="nav-text">三、单轮微观迭代（Iteration）的
-9 步标准时序流水线</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-1%E5%8D%B3%E6%97%B6%E6%8F%92%E8%AF%9D%E6%B3%A8%E5%85%A5steering-ingestion"><span class="nav-number">1.3.1.</span> <span class="nav-text">步骤
-1：即时插话注入（Steering Ingestion）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-2%E6%9C%80%E5%A4%A7%E8%BD%AE%E6%AC%A1%E4%B8%8A%E9%99%90%E6%8B%A6%E6%88%AAmax-turns-guard"><span class="nav-number">1.3.2.</span> <span class="nav-text">步骤
-2：最大轮次上限拦截（Max Turns Guard）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-3%E4%B8%8A%E4%B8%8B%E6%96%87%E6%B8%85%E6%B4%97%E4%B8%8E%E7%A6%BB%E6%95%A3-epoch-%E5%9D%97%E7%BA%A7%E5%8E%8B%E7%BC%A9context-preparation"><span class="nav-number">1.3.3.</span> <span class="nav-text">步骤
-3：上下文清洗与离散 Epoch 块级压缩（Context Preparation）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-4%E6%A8%A1%E5%9E%8B%E5%89%8D%E7%BD%AE%E5%AE%A1%E6%9F%A5%E6%8B%A6%E6%88%AAbeforemodelcallhook"><span class="nav-number">1.3.4.</span> <span class="nav-text">步骤
-4：模型前置审查拦截（BeforeModelCallHook）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-5%E5%A7%94%E6%89%98%E6%A8%A1%E5%9E%8B%E6%B5%81%E5%BC%8F%E6%8E%A8%E7%90%86%E8%BD%A6%E9%97%B4_assistant_turn"><span class="nav-number">1.3.5.</span> <span class="nav-text">步骤
-5：委托模型流式推理车间（_assistant_turn）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-6%E5%BC%82%E5%B8%B8%E9%98%BB%E6%96%AD%E4%B8%8E%E6%96%AD%E5%A4%B4%E8%87%AA%E6%84%88interruption-self-healing"><span class="nav-number">1.3.6.</span> <span class="nav-text">步骤
-6：异常阻断与断头自愈（Interruption Self-Healing）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-7%E5%B7%A5%E5%85%B7%E6%B5%81%E6%B0%B4%E7%BA%BF%E6%89%B9%E5%A4%84%E7%90%86_execute_tools_turn"><span class="nav-number">1.3.7.</span> <span class="nav-text">步骤
-7：工具流水线批处理（_execute_tools_turn）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-8%E9%98%B6%E6%AE%B5-7-%E6%89%B9%E9%87%8F%E4%BC%98%E9%9B%85%E7%86%94%E6%96%AD%E4%B8%8E%E8%BD%AE%E6%AC%A1%E9%97%AD%E7%8E%AFturnend-termination"><span class="nav-number">1.3.8.</span> <span class="nav-text">步骤
-8：阶段 7 批量优雅熔断与轮次闭环（TurnEnd &amp; Termination）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-9%E6%94%B6%E5%89%B2%E5%86%85%E5%B1%82%E5%8D%B3%E6%97%B6%E8%BD%AC%E5%90%91%E6%B6%88%E6%81%AFsteering-harvesting"><span class="nav-number">1.3.9.</span> <span class="nav-text">步骤
-9：收割内层即时转向消息（Steering Harvesting）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E4%B8%A4%E7%BA%A7%E5%8A%A8%E6%80%81%E5%B9%B2%E9%A2%84%E9%98%9F%E5%88%97steering%E6%8F%92%E9%98%9F%E8%BD%AC%E5%90%91-vs.-follow-up%E6%8E%92%E9%98%9F%E6%8E%A5%E5%8A%9B"><span class="nav-number">1.4.</span> <span class="nav-text">四、两级动态干预队列：Steering（插队转向）
-vs. Follow-up（排队接力）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E4%B8%A4%E5%A4%A7%E4%B8%93%E8%81%8C%E5%AD%90%E7%94%9F%E6%88%90%E5%99%A8%E8%BD%A6%E9%97%B4%E7%9A%84%E5%88%86%E5%B7%A5%E4%B8%8E%E5%8D%8F%E4%BD%9C"><span class="nav-number">1.5.</span> <span class="nav-text">五、两大专职子生成器车间的分工与协作</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E8%BD%A6%E9%97%B4_assistant_turn-%E7%9A%84%E6%B5%81%E5%BC%8F%E6%A1%A5%E6%8E%A5"><span class="nav-number">1.5.1.</span> <span class="nav-text">1.
-模型推理车间：_assistant_turn 的流式桥接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E5%85%B7%E6%89%A7%E8%A1%8C%E8%BD%A6%E9%97%B4_execute_tools_turn-%E7%9A%84%E4%B8%83%E9%98%B6%E6%AE%B5%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">1.5.2.</span> <span class="nav-text">2.
-工具执行车间：_execute_tools_turn 的七阶段流水线</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E7%8E%B0%E4%BB%A3%E5%BE%AE%E5%86%85%E6%A0%B8%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E7%B2%BE%E9%AB%93%E6%80%BB%E7%BB%93"><span class="nav-number">1.6.</span> <span class="nav-text">六、现代微内核架构设计精髓总结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%89%8D%E8%A8%80"><span class="nav-number">1.</span> <span class="nav-text">前言</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%8A%8A-run-agent-loop-%E6%8A%BD%E7%A6%BB%E4%B8%BA%E7%8B%AC%E7%AB%8B%E7%BA%AF%E5%87%BD%E6%95%B0%EF%BC%9F"><span class="nav-number">1.1.</span> <span class="nav-text">一、为什么要把 run_agent_loop 抽离为独立纯函数？</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E5%BD%BB%E5%BA%95%E6%B6%88%E9%99%A4%E9%9A%90%E5%BC%8F%E7%8A%B6%E6%80%81%E7%AA%81%E5%8F%98%EF%BC%88%E9%9B%B6-self%EF%BC%8C%E7%BB%9D%E5%AF%B9%E7%A1%AE%E5%AE%9A%E6%80%A7%EF%BC%89"><span class="nav-number">1.1.1.</span> <span class="nav-text">1. 彻底消除隐式状态突变（零 self，绝对确定性）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E9%80%9A%E7%94%A8%E8%AE%A1%E7%AE%97%E5%8F%91%E5%8A%A8%E6%9C%BA%EF%BC%9A%E5%A4%9A%E5%9C%BA%E6%99%AF%E6%9E%81%E8%87%B4%E5%A4%8D%E7%94%A8%EF%BC%88Write-Once-Run-Everywhere%EF%BC%89"><span class="nav-number">1.1.2.</span> <span class="nav-text">2. 通用计算发动机：多场景极致复用（Write Once, Run Everywhere）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95%E9%80%9F%E5%BA%A6%E6%8F%90%E5%8D%87-100-%E5%80%8D%EF%BC%88%E9%9B%B6%E8%A3%85%E9%85%8D%E3%80%81%E7%BA%AF%E5%86%85%E5%AD%98%E7%A7%92%E8%B7%91%EF%BC%89"><span class="nav-number">1.1.3.</span> <span class="nav-text">3. 单元测试速度提升 100 倍（零装配、纯内存秒跑）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%8A%A8%E9%9D%99%E5%88%86%E7%A6%BB%EF%BC%8C%E8%81%8C%E8%B4%A3%E6%AD%A3%E4%BA%A4%EF%BC%88SRP-%E5%8E%9F%E5%88%99%EF%BC%89"><span class="nav-number">1.1.4.</span> <span class="nav-text">4. 动静分离，职责正交（SRP 原则）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E5%B0%86%E2%80%9C%E4%BA%8B%E4%BB%B6%E6%B5%81%E2%80%9D%E6%8F%90%E5%8D%87%E4%B8%BA%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%9A%84%E4%B8%80%E7%AD%89%E5%85%AC%E6%B0%91%EF%BC%88First-Class-Stream%EF%BC%89"><span class="nav-number">1.1.5.</span> <span class="nav-text">5. 将“事件流”提升为系统级的一等公民（First-Class Stream）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%8F%8C%E5%B1%82%E5%B5%8C%E5%A5%97%E5%BE%AA%E7%8E%AF%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%9E%8B"><span class="nav-number">1.2.</span> <span class="nav-text">二、双层嵌套循环架构模型</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%8D%95%E8%BD%AE%E5%BE%AE%E8%A7%82%E8%BF%AD%E4%BB%A3%EF%BC%88Iteration%EF%BC%89%E7%9A%84-9-%E6%AD%A5%E6%A0%87%E5%87%86%E6%97%B6%E5%BA%8F%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">1.3.</span> <span class="nav-text">三、单轮微观迭代（Iteration）的 9 步标准时序流水线</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-1%EF%BC%9A%E5%8D%B3%E6%97%B6%E6%8F%92%E8%AF%9D%E6%B3%A8%E5%85%A5%EF%BC%88Steering-Ingestion%EF%BC%89"><span class="nav-number">1.3.1.</span> <span class="nav-text">步骤 1：即时插话注入（Steering Ingestion）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-2%EF%BC%9A%E6%9C%80%E5%A4%A7%E8%BD%AE%E6%AC%A1%E4%B8%8A%E9%99%90%E6%8B%A6%E6%88%AA%EF%BC%88Max-Turns-Guard%EF%BC%89"><span class="nav-number">1.3.2.</span> <span class="nav-text">步骤 2：最大轮次上限拦截（Max Turns Guard）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-3%EF%BC%9A%E4%B8%8A%E4%B8%8B%E6%96%87%E6%B8%85%E6%B4%97%E4%B8%8E%E7%A6%BB%E6%95%A3-Epoch-%E5%9D%97%E7%BA%A7%E5%8E%8B%E7%BC%A9%EF%BC%88Context-Preparation%EF%BC%89"><span class="nav-number">1.3.3.</span> <span class="nav-text">步骤 3：上下文清洗与离散 Epoch 块级压缩（Context Preparation）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-4%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%89%8D%E7%BD%AE%E5%AE%A1%E6%9F%A5%E6%8B%A6%E6%88%AA%EF%BC%88BeforeModelCallHook%EF%BC%89"><span class="nav-number">1.3.4.</span> <span class="nav-text">步骤 4：模型前置审查拦截（BeforeModelCallHook）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-5%EF%BC%9A%E5%A7%94%E6%89%98%E6%A8%A1%E5%9E%8B%E6%B5%81%E5%BC%8F%E6%8E%A8%E7%90%86%E8%BD%A6%E9%97%B4%EF%BC%88-assistant-turn%EF%BC%89"><span class="nav-number">1.3.5.</span> <span class="nav-text">步骤 5：委托模型流式推理车间（_assistant_turn）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-6%EF%BC%9A%E5%BC%82%E5%B8%B8%E9%98%BB%E6%96%AD%E4%B8%8E%E6%96%AD%E5%A4%B4%E8%87%AA%E6%84%88%EF%BC%88Interruption-Self-Healing%EF%BC%89"><span class="nav-number">1.3.6.</span> <span class="nav-text">步骤 6：异常阻断与断头自愈（Interruption Self-Healing）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-7%EF%BC%9A%E5%B7%A5%E5%85%B7%E6%B5%81%E6%B0%B4%E7%BA%BF%E6%89%B9%E5%A4%84%E7%90%86%EF%BC%88-execute-tools-turn%EF%BC%89"><span class="nav-number">1.3.7.</span> <span class="nav-text">步骤 7：工具流水线批处理（_execute_tools_turn）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-8%EF%BC%9A%E9%98%B6%E6%AE%B5-7-%E6%89%B9%E9%87%8F%E4%BC%98%E9%9B%85%E7%86%94%E6%96%AD%E4%B8%8E%E8%BD%AE%E6%AC%A1%E9%97%AD%E7%8E%AF%EF%BC%88TurnEnd-amp-Termination%EF%BC%89"><span class="nav-number">1.3.8.</span> <span class="nav-text">步骤 8：阶段 7 批量优雅熔断与轮次闭环（TurnEnd &amp; Termination）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%AA%A4-9%EF%BC%9A%E6%94%B6%E5%89%B2%E5%86%85%E5%B1%82%E5%8D%B3%E6%97%B6%E8%BD%AC%E5%90%91%E6%B6%88%E6%81%AF%EF%BC%88Steering-Harvesting%EF%BC%89"><span class="nav-number">1.3.9.</span> <span class="nav-text">步骤 9：收割内层即时转向消息（Steering Harvesting）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E4%B8%A4%E7%BA%A7%E5%8A%A8%E6%80%81%E5%B9%B2%E9%A2%84%E9%98%9F%E5%88%97%EF%BC%9ASteering%EF%BC%88%E6%8F%92%E9%98%9F%E8%BD%AC%E5%90%91%EF%BC%89-vs-Follow-up%EF%BC%88%E6%8E%92%E9%98%9F%E6%8E%A5%E5%8A%9B%EF%BC%89"><span class="nav-number">1.4.</span> <span class="nav-text">四、两级动态干预队列：Steering（插队转向） vs. Follow-up（排队接力）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%A4%E5%A4%A7%E4%B8%93%E8%81%8C%E5%AD%90%E7%94%9F%E6%88%90%E5%99%A8%E8%BD%A6%E9%97%B4%E7%9A%84%E5%88%86%E5%B7%A5%E4%B8%8E%E5%8D%8F%E4%BD%9C"><span class="nav-number">1.5.</span> <span class="nav-text">五、两大专职子生成器车间的分工与协作</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%A8%A1%E5%9E%8B%E6%8E%A8%E7%90%86%E8%BD%A6%E9%97%B4%EF%BC%9A-assistant-turn-%E7%9A%84%E6%B5%81%E5%BC%8F%E6%A1%A5%E6%8E%A5"><span class="nav-number">1.5.1.</span> <span class="nav-text">1. 模型推理车间：_assistant_turn 的流式桥接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%B7%A5%E5%85%B7%E6%89%A7%E8%A1%8C%E8%BD%A6%E9%97%B4%EF%BC%9A-execute-tools-turn-%E7%9A%84%E4%B8%83%E9%98%B6%E6%AE%B5%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="nav-number">1.5.2.</span> <span class="nav-text">2. 工具执行车间：_execute_tools_turn 的七阶段流水线</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E7%8E%B0%E4%BB%A3%E5%BE%AE%E5%86%85%E6%A0%B8%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E7%B2%BE%E9%AB%93%E6%80%BB%E7%BB%93"><span class="nav-number">1.6.</span> <span class="nav-text">六、现代微内核架构设计精髓总结</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -305,230 +287,97 @@ vs. Follow-up（排队接力）</span></a></li><li class="nav-item nav-level-2"
     
     
     
-    <div class="post-body" itemprop="articleBody"><h1 id="前言">前言</h1>
-<p>在现代 Agent 框架中，<strong>核心调度循环（ReAct Loop）</strong>
-是整个系统的中枢神经。</p>
-<p>早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在
-<code>Agent</code>
-类的方法内部（<code>class Agent: def run(self): while True:</code>）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（<code>self.xxx</code>）、磁盘文件（Session
-JSONL）、外围插件强行咬合在一起，既无法单独对状态机进行高并发压测，也无法向外暴露灵活的响应式流。</p>
-<p>在对标 <strong>Tau (<code>tau_agent/loop.py</code>)</strong> 与
-<strong>Pi (<code>@earendil-works/pi-agent-core</code>)</strong>
-的架构重塑中，我们做出了一个决定性的动作：<strong>将原先内联在
-<code>Agent</code> 类中长达 260 行的循环彻底剥离，提炼为
-<code>src/my_agent_core/loop.py</code> 中的独立无状态纯函数生成器
-<code>run_agent_loop</code></strong>。</p>
+    <div class="post-body" itemprop="articleBody"><h1 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h1><p>在现代 Agent 框架中，<strong>核心调度循环（ReAct Loop）</strong> 是整个系统的中枢神经。</p>
+<p>早期大多数框架（包括我们重构前的版本）倾向于将循环硬编码在 <code>Agent</code> 类的方法内部（<code>class Agent: def run(self): while True:</code>）。这种“大泥球”写法导致循环逻辑与类实例的隐式状态（<code>self.xxx</code>）、磁盘文件（Session JSONL）、外围插件强行咬合在一起，既无法单独对状态机进行高并发压测，也无法向外暴露灵活的响应式流。</p>
+<p>在对标 <strong>Tau (<code>tau_agent/loop.py</code>)</strong> 与 <strong>Pi (<code>@earendil-works/pi-agent-core</code>)</strong> 的架构重塑中，我们做出了一个决定性的动作：<strong>将原先内联在 <code>Agent</code> 类中长达 260 行的循环彻底剥离，提炼为 <code>src/my_agent_core/loop.py</code> 中的独立无状态纯函数生成器 <code>run_agent_loop</code></strong>。</p>
 <hr>
-<h2 id="一为什么要把-run_agent_loop-抽离为独立纯函数">一、为什么要把
-run_agent_loop 抽离为独立纯函数？</h2>
-<p>抽离为独立的 <code>async def run_agent_loop(...)</code>
-后，系统获得了五大不可替代的工程红利：</p>
-<h3 id="彻底消除隐式状态突变零-self绝对确定性">1.
-彻底消除隐式状态突变（零 <code>self</code>，绝对确定性）</h3>
-<p>在类方法中，循环随时可能修改
-<code>self.xxx</code>，多轮对话后状态满天飞；纯函数微内核<strong>完全没有
-<code>self</code>，零隐式状态</strong>！所有输入项（大模型门面
-<code>llm</code>、消息列表 <code>messages</code>、工具注册表
-<code>tools</code>、取消令牌
-<code>signal</code>）全部通过参数显式传入。输入确定则输出事件流绝对确定，排查调试的确定性拉满。</p>
-<h3 id="通用计算发动机多场景极致复用write-once-run-everywhere">2.
-通用计算发动机：多场景极致复用（Write Once, Run Everywhere）</h3>
-<p><code>run_agent_loop</code>
-就像一台通用的汽车发动机，不绑定任何特定底盘，能够随处无缝挂载： -
-<strong>交互式 CLI</strong>：配上 <code>Agent</code> 外壳，驱动 Session
-树持久化与终端彩色打字机； - <strong>Web / API
-流式服务</strong>：直接挂载到 FastAPI 的 <code>StreamingResponse</code>
-或 WebSocket，中间事件流无需中间人直接推送到前端； -
-<strong>大规模无头评测（Headless Benchmarks）</strong>：跑 SWE-bench
-评测 1000 道题时，无需任何 Session
-落盘与复杂插件装配，直接拿微内核裸跑，内存开销降低 80%，极速并发； -
-<strong>Subagent 子代理</strong>：轻量级临时执行手脚任务，无需背负庞大的
-<code>Agent</code> 实例。</p>
-<h3 id="单元测试速度提升-100-倍零装配纯内存秒跑">3. 单元测试速度提升 100
-倍（零装配、纯内存秒跑）</h3>
-<p>以前测试循环逻辑，必须先装配一整台 <code>Agent</code> 大机器（Session
-树、MemoryStore、Skills、Plugins），单测准备代码冗长且慢；现在在
-<code>tests/test_agent_loop_pure.py</code> 中，直接传入
-<code>FakeLLM</code> 和内存列表，0.001
-秒测完并发工具与动态转向（全套微内核单测在 0.05 秒内全绿）。</p>
-<h3 id="动静分离职责正交srp-原则">4. 动静分离，职责正交（SRP 原则）</h3>
+<h2 id="一、为什么要把-run-agent-loop-抽离为独立纯函数？"><a href="#一、为什么要把-run-agent-loop-抽离为独立纯函数？" class="headerlink" title="一、为什么要把 run_agent_loop 抽离为独立纯函数？"></a>一、为什么要把 run_agent_loop 抽离为独立纯函数？</h2><p>抽离为独立的 <code>async def run_agent_loop(...)</code> 后，系统获得了五大不可替代的工程红利：</p>
+<h3 id="1-彻底消除隐式状态突变（零-self，绝对确定性）"><a href="#1-彻底消除隐式状态突变（零-self，绝对确定性）" class="headerlink" title="1. 彻底消除隐式状态突变（零 self，绝对确定性）"></a>1. 彻底消除隐式状态突变（零 <code>self</code>，绝对确定性）</h3><p>在类方法中，循环随时可能修改 <code>self.xxx</code>，多轮对话后状态满天飞；纯函数微内核<strong>完全没有 <code>self</code>，零隐式状态</strong>！所有输入项（大模型门面 <code>llm</code>、消息列表 <code>messages</code>、工具注册表 <code>tools</code>、取消令牌 <code>signal</code>）全部通过参数显式传入。输入确定则输出事件流绝对确定，排查调试的确定性拉满。</p>
+<h3 id="2-通用计算发动机：多场景极致复用（Write-Once-Run-Everywhere）"><a href="#2-通用计算发动机：多场景极致复用（Write-Once-Run-Everywhere）" class="headerlink" title="2. 通用计算发动机：多场景极致复用（Write Once, Run Everywhere）"></a>2. 通用计算发动机：多场景极致复用（Write Once, Run Everywhere）</h3><p><code>run_agent_loop</code> 就像一台通用的汽车发动机，不绑定任何特定底盘，能够随处无缝挂载：</p>
 <ul>
-<li><code>agent.py</code>（类）只负责<strong>静态的结构与持久化</strong>（持有
-Session 树、长期记忆、扩展装配）；</li>
+<li><strong>交互式 CLI</strong>：配上 <code>Agent</code> 外壳，驱动 Session 树持久化与终端彩色打字机；</li>
+<li><strong>Web / API 流式服务</strong>：直接挂载到 FastAPI 的 <code>StreamingResponse</code> 或 WebSocket，中间事件流无需中间人直接推送到前端；</li>
+<li><strong>大规模无头评测（Headless Benchmarks）</strong>：跑 SWE-bench 评测 1000 道题时，无需任何 Session 落盘与复杂插件装配，直接拿微内核裸跑，内存开销降低 80%，极速并发；</li>
+<li><strong>Subagent 子代理</strong>：轻量级临时执行手脚任务，无需背负庞大的 <code>Agent</code> 实例。</li>
+</ul>
+<h3 id="3-单元测试速度提升-100-倍（零装配、纯内存秒跑）"><a href="#3-单元测试速度提升-100-倍（零装配、纯内存秒跑）" class="headerlink" title="3. 单元测试速度提升 100 倍（零装配、纯内存秒跑）"></a>3. 单元测试速度提升 100 倍（零装配、纯内存秒跑）</h3><p>以前测试循环逻辑，必须先装配一整台 <code>Agent</code> 大机器（Session 树、MemoryStore、Skills、Plugins），单测准备代码冗长且慢；现在在 <code>tests/test_agent_loop_pure.py</code> 中，直接传入 <code>FakeLLM</code> 和内存列表，0.001 秒测完并发工具与动态转向（全套微内核单测在 0.05 秒内全绿）。</p>
+<h3 id="4-动静分离，职责正交（SRP-原则）"><a href="#4-动静分离，职责正交（SRP-原则）" class="headerlink" title="4. 动静分离，职责正交（SRP 原则）"></a>4. 动静分离，职责正交（SRP 原则）</h3><ul>
+<li><code>agent.py</code>（类）只负责<strong>静态的结构与持久化</strong>（持有 Session 树、长期记忆、扩展装配）；</li>
 <li><code>loop.py</code>（函数）只负责<strong>动态的过程推理与调度</strong>（怎么推理、怎么并发调工具、怎么转向、怎么中断）。</li>
 </ul>
-<h3 id="将事件流提升为系统级的一等公民first-class-stream">5.
-将“事件流”提升为系统级的一等公民（First-Class Stream）</h3>
-<p>大模型的运行本质上是一个<strong>基于时间轴的渐进流式过程</strong>：Token
-在逐字产生、思考块在逐步形成、工具在按需触发并耗时运行。</p>
-<p>在现代微内核架构下，<strong>事件流就是函数的正常返回值本身（<code>AsyncIterator[Event]</code>）！没有任何侧路管子，没有控制权倒置！</strong>
-调用方掌握 100%
-绝对主动权，站在传送带旁边接住事件（<code>async for event in run_agent_loop(...)</code>），随时可以
-<code>break</code> 中止，生成器负责自动触发优雅清理与断头自愈。</p>
+<h3 id="5-将“事件流”提升为系统级的一等公民（First-Class-Stream）"><a href="#5-将“事件流”提升为系统级的一等公民（First-Class-Stream）" class="headerlink" title="5. 将“事件流”提升为系统级的一等公民（First-Class Stream）"></a>5. 将“事件流”提升为系统级的一等公民（First-Class Stream）</h3><p>大模型的运行本质上是一个<strong>基于时间轴的渐进流式过程</strong>：Token 在逐字产生、思考块在逐步形成、工具在按需触发并耗时运行。</p>
+<p>在现代微内核架构下，<strong>事件流就是函数的正常返回值本身（<code>AsyncIterator[Event]</code>）！没有任何侧路管子，没有控制权倒置！</strong><br>调用方掌握 100% 绝对主动权，站在传送带旁边接住事件（<code>async for event in run_agent_loop(...)</code>），随时可以 <code>break</code> 中止，生成器负责自动触发优雅清理与断头自愈。</p>
 <hr>
-<h2 id="二双层嵌套循环架构模型">二、双层嵌套循环架构模型</h2>
-<p><code>run_agent_loop</code> 并不是简单的一个
-<code>while True:</code>，而是设计为精巧的
-<strong>“双层嵌套状态机”</strong>：</p>
+<h2 id="二、双层嵌套循环架构模型"><a href="#二、双层嵌套循环架构模型" class="headerlink" title="二、双层嵌套循环架构模型"></a>二、双层嵌套循环架构模型</h2><p><code>run_agent_loop</code> 并不是简单的一个 <code>while True:</code>，而是设计为精巧的 <strong>“双层嵌套状态机”</strong>：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 【外层循环: while True】（Follow-up 宏观任务接力）                           │</span><br><span class="line">│   负责串联宏观的“连续追问任务”。当当前任务完全结束后，检查是否有新的后续任务。    │</span><br><span class="line">│                                                                             │</span><br><span class="line">│   ┌─────────────────────────────────────────────────────────────────────┐   │</span><br><span class="line">│   │ 【内层循环: while has_more_tools or pending_messages】              │   │</span><br><span class="line">│   │ （ReAct 微观思考-行动循环 &amp; Steer 即时转向）                        │   │</span><br><span class="line">│   │                                                                     │   │</span><br><span class="line">│   │   步骤 1. 优先注入即时插话/转向 (Steering 消息)                      │   │</span><br><span class="line">│   │   步骤 2. 轮次上限熔断截断检查 (Max Turns Check)                    │   │</span><br><span class="line">│   │   步骤 3. 上下文拓扑清洗与 4 级廉价优先压缩 (Context Preparation)   │   │</span><br><span class="line">│   │   步骤 4. 模型前置审查 Hook (BeforeModelCallHook)                    │   │</span><br><span class="line">│   │   步骤 5. 委托模型流式推理车间 (_assistant_turn)                    │   │</span><br><span class="line">│   │   步骤 6. 异常阻断与断头调用自愈 (Interruption Self-Healing)         │   │</span><br><span class="line">│   │   步骤 7. 委托工具执行流水线 (阶段 1 截断防御 或 阶段 2~6 批执行)    │   │</span><br><span class="line">│   │   步骤 8. 阶段 7 批量优雅熔断判定与轮次闭环 (TurnEnd 结算)           │   │</span><br><span class="line">│   │   步骤 9. 收割内层即时转向消息 (get_steering_messages)              │   │</span><br><span class="line">│   └─────────────────────────────────────────────────────────────────────┘   │</span><br><span class="line">│                                                                             │</span><br><span class="line">│   步骤 10. 收割外层宏观追问任务 (get_follow_up_messages)                     │</span><br><span class="line">│                                                                             │</span><br><span class="line">│ 【循环终点】发射终态事件: yield AgentEnd(stop_reason=&quot;end_turn&quot;)            │</span><br><span class="line">└─────────────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
 <hr>
-<h2 id="三单轮微观迭代iteration的-9-步标准时序流水线">三、单轮微观迭代（Iteration）的
-9 步标准时序流水线</h2>
-<p>在内层循环的每次运转中，微内核严格按照以下 9 个时序推进：</p>
-<h3 id="步骤-1即时插话注入steering-ingestion">步骤
-1：即时插话注入（Steering Ingestion）</h3>
-<p>在轮次开端先检查
-<code>pending_messages</code>。若用户在中途发起了紧急插话（如“别删那个文件！”），优先追加进
-<code>messages</code> 并发射
-<code>MessageStart/End</code>，强行扭转大模型下一步意图。</p>
-<h3 id="步骤-2最大轮次上限拦截max-turns-guard">步骤
-2：最大轮次上限拦截（Max Turns Guard）</h3>
-<p>检查 <code>iteration &gt; effective_max</code>，超限立即发射
-<code>AgentEnd(stop_reason="max_iterations")</code>
-安全退出，防止死循环无限消耗 Token。</p>
-<h3 id="步骤-3上下文清洗与离散-epoch-块级压缩context-preparation">步骤
-3：上下文清洗与离散 Epoch 块级压缩（Context Preparation）</h3>
-<p>由 <code>ContextManager.prepare</code>
-生成满足当前模型窗口的“零污染只读视图”（<code>view</code>）。在未超 80%
-预算前严格保持 Append-Only 前缀不变性（保护大模型
-KV-Cache），超限触发离散块级压缩并广播
-<code>ContextCompacted</code>。</p>
-<h3 id="步骤-4模型前置审查拦截beforemodelcallhook">步骤
-4：模型前置审查拦截（BeforeModelCallHook）</h3>
-<p>安全门禁审查即将发往模型的完整
-<code>view</code>，可就地拦截（<code>block=True</code>）或动态改写送给大模型的消息列表。</p>
-<h3 id="步骤-5委托模型流式推理车间_assistant_turn">步骤
-5：委托模型流式推理车间（<code>_assistant_turn</code>）</h3>
-<p>专职消费 LLM 底层产出的高阶 <code>StreamEvent</code> 事件流，转译发射
-<code>MessageStart</code>、逐字流式打字的 <code>MessageUpdate</code>
-与定型的
-<code>MessageEnd</code>。若模型产生空响应，安全合成防守性错误消息。</p>
-<h3 id="步骤-6异常阻断与断头自愈interruption-self-healing">步骤
-6：异常阻断与断头自愈（Interruption Self-Healing）</h3>
-<p>若大模型报错或被协作取消，调用
-<code>_synthesize_interrupted_tool_calls</code> 为未完成的
-<code>tool_calls</code> 自动补齐中断消息，从根源消除下一次请求 API 400
-校验死锁。</p>
-<h3 id="步骤-7工具流水线批处理_execute_tools_turn">步骤
-7：工具流水线批处理（<code>_execute_tools_turn</code>）</h3>
-<ul>
-<li><strong>分支 A（阶段 1 截断防御）</strong>：若命中 Token
-超限截断（<code>stop_reason == "length"</code>），断然拒绝执行任何工具，自动生成重试提示；</li>
-<li><strong>分支 B（阶段 2~6 批执行）</strong>：交给专职工具车间执行
-Preflight 广播 <span class="math inline">→</span>
-<code>before_tool_call</code> 改参 <span class="math inline">→</span>
-并发批执行（<code>ToolExecutionUpdate</code> 实时流式进度） <span class="math inline">→</span> <code>after_tool_call</code> 改写 <span class="math inline">→</span> 消息保序发射。</li>
+<h2 id="三、单轮微观迭代（Iteration）的-9-步标准时序流水线"><a href="#三、单轮微观迭代（Iteration）的-9-步标准时序流水线" class="headerlink" title="三、单轮微观迭代（Iteration）的 9 步标准时序流水线"></a>三、单轮微观迭代（Iteration）的 9 步标准时序流水线</h2><p>在内层循环的每次运转中，微内核严格按照以下 9 个时序推进：</p>
+<h3 id="步骤-1：即时插话注入（Steering-Ingestion）"><a href="#步骤-1：即时插话注入（Steering-Ingestion）" class="headerlink" title="步骤 1：即时插话注入（Steering Ingestion）"></a>步骤 1：即时插话注入（Steering Ingestion）</h3><p>在轮次开端先检查 <code>pending_messages</code>。若用户在中途发起了紧急插话（如“别删那个文件！”），优先追加进 <code>messages</code> 并发射 <code>MessageStart/End</code>，强行扭转大模型下一步意图。</p>
+<h3 id="步骤-2：最大轮次上限拦截（Max-Turns-Guard）"><a href="#步骤-2：最大轮次上限拦截（Max-Turns-Guard）" class="headerlink" title="步骤 2：最大轮次上限拦截（Max Turns Guard）"></a>步骤 2：最大轮次上限拦截（Max Turns Guard）</h3><p>检查 <code>iteration &gt; effective_max</code>，超限立即发射 <code>AgentEnd(stop_reason=&quot;max_iterations&quot;)</code> 安全退出，防止死循环无限消耗 Token。</p>
+<h3 id="步骤-3：上下文清洗与离散-Epoch-块级压缩（Context-Preparation）"><a href="#步骤-3：上下文清洗与离散-Epoch-块级压缩（Context-Preparation）" class="headerlink" title="步骤 3：上下文清洗与离散 Epoch 块级压缩（Context Preparation）"></a>步骤 3：上下文清洗与离散 Epoch 块级压缩（Context Preparation）</h3><p>由 <code>ContextManager.prepare</code> 生成满足当前模型窗口的“零污染只读视图”（<code>view</code>）。在未超 80% 预算前严格保持 Append-Only 前缀不变性（保护大模型 KV-Cache），超限触发离散块级压缩并广播 <code>ContextCompacted</code>。</p>
+<h3 id="步骤-4：模型前置审查拦截（BeforeModelCallHook）"><a href="#步骤-4：模型前置审查拦截（BeforeModelCallHook）" class="headerlink" title="步骤 4：模型前置审查拦截（BeforeModelCallHook）"></a>步骤 4：模型前置审查拦截（BeforeModelCallHook）</h3><p>安全门禁审查即将发往模型的完整 <code>view</code>，可就地拦截（<code>block=True</code>）或动态改写送给大模型的消息列表。</p>
+<h3 id="步骤-5：委托模型流式推理车间（-assistant-turn）"><a href="#步骤-5：委托模型流式推理车间（-assistant-turn）" class="headerlink" title="步骤 5：委托模型流式推理车间（_assistant_turn）"></a>步骤 5：委托模型流式推理车间（<code>_assistant_turn</code>）</h3><p>专职消费 LLM 底层产出的高阶 <code>StreamEvent</code> 事件流，转译发射 <code>MessageStart</code>、逐字流式打字的 <code>MessageUpdate</code> 与定型的 <code>MessageEnd</code>。若模型产生空响应，安全合成防守性错误消息。</p>
+<h3 id="步骤-6：异常阻断与断头自愈（Interruption-Self-Healing）"><a href="#步骤-6：异常阻断与断头自愈（Interruption-Self-Healing）" class="headerlink" title="步骤 6：异常阻断与断头自愈（Interruption Self-Healing）"></a>步骤 6：异常阻断与断头自愈（Interruption Self-Healing）</h3><p>若大模型报错或被协作取消，调用 <code>_synthesize_interrupted_tool_calls</code> 为未完成的 <code>tool_calls</code> 自动补齐中断消息，从根源消除下一次请求 API 400 校验死锁。</p>
+<h3 id="步骤-7：工具流水线批处理（-execute-tools-turn）"><a href="#步骤-7：工具流水线批处理（-execute-tools-turn）" class="headerlink" title="步骤 7：工具流水线批处理（_execute_tools_turn）"></a>步骤 7：工具流水线批处理（<code>_execute_tools_turn</code>）</h3><ul>
+<li><strong>分支 A（阶段 1 截断防御）</strong>：若命中 Token 超限截断（<code>stop_reason == &quot;length&quot;</code>），断然拒绝执行任何工具，自动生成重试提示；</li>
+<li><strong>分支 B（阶段 2~6 批执行）</strong>：交给专职工具车间执行 Preflight 广播 $\to$ <code>before_tool_call</code> 改参 $\to$ 并发批执行（<code>ToolExecutionUpdate</code> 实时流式进度） $\to$ <code>after_tool_call</code> 改写 $\to$ 消息保序发射。</li>
 </ul>
-<h3 id="步骤-8阶段-7-批量优雅熔断与轮次闭环turnend-termination">步骤
-8：阶段 7 批量优雅熔断与轮次闭环（TurnEnd &amp; Termination）</h3>
-<p>检查是否有工具声明了 <code>terminate=True</code>（<code>any()</code>
-语义）。若存在，将 <code>has_more_tools</code> 关停，保全
-<code>final_text</code>，优雅结束 ReAct 循环。随后发射
-<code>TurnEnd</code> 封闭本轮。</p>
-<h3 id="步骤-9收割内层即时转向消息steering-harvesting">步骤
-9：收割内层即时转向消息（Steering Harvesting）</h3>
-<p>调用
-<code>get_steering_messages()</code>。若在模型思考或工具执行期间用户插入了新的转向指令，立即收割注入
-<code>pending_messages</code>，驱动内层循环立即开启下一轮应对。</p>
+<h3 id="步骤-8：阶段-7-批量优雅熔断与轮次闭环（TurnEnd-amp-Termination）"><a href="#步骤-8：阶段-7-批量优雅熔断与轮次闭环（TurnEnd-amp-Termination）" class="headerlink" title="步骤 8：阶段 7 批量优雅熔断与轮次闭环（TurnEnd &amp; Termination）"></a>步骤 8：阶段 7 批量优雅熔断与轮次闭环（TurnEnd &amp; Termination）</h3><p>检查是否有工具声明了 <code>terminate=True</code>（<code>any()</code> 语义）。若存在，将 <code>has_more_tools</code> 关停，保全 <code>final_text</code>，优雅结束 ReAct 循环。随后发射 <code>TurnEnd</code> 封闭本轮。</p>
+<h3 id="步骤-9：收割内层即时转向消息（Steering-Harvesting）"><a href="#步骤-9：收割内层即时转向消息（Steering-Harvesting）" class="headerlink" title="步骤 9：收割内层即时转向消息（Steering Harvesting）"></a>步骤 9：收割内层即时转向消息（Steering Harvesting）</h3><p>调用 <code>get_steering_messages()</code>。若在模型思考或工具执行期间用户插入了新的转向指令，立即收割注入 <code>pending_messages</code>，驱动内层循环立即开启下一轮应对。</p>
 <hr>
-<h2 id="四两级动态干预队列steering插队转向-vs.-follow-up排队接力">四、两级动态干预队列：Steering（插队转向）
-vs. Follow-up（排队接力）</h2>
-<p><code>run_agent_loop</code> 内置了对两级消息队列的精密调度：</p>
+<h2 id="四、两级动态干预队列：Steering（插队转向）-vs-Follow-up（排队接力）"><a href="#四、两级动态干预队列：Steering（插队转向）-vs-Follow-up（排队接力）" class="headerlink" title="四、两级动态干预队列：Steering（插队转向） vs. Follow-up（排队接力）"></a>四、两级动态干预队列：Steering（插队转向） vs. Follow-up（排队接力）</h2><p><code>run_agent_loop</code> 内置了对两级消息队列的精密调度：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 内层收割即时转向</span></span><br><span class="line"><span class="keyword">if</span> get_steering_messages <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">    steer_msgs = get_steering_messages()</span><br><span class="line">    <span class="keyword">if</span> steer_msgs:</span><br><span class="line">        pending_messages = _as_messages(steer_msgs)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 外层收割宏观追问</span></span><br><span class="line"><span class="keyword">if</span> get_follow_up_messages <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span>:</span><br><span class="line">    followups = get_follow_up_messages()</span><br><span class="line">    <span class="keyword">if</span> followups:</span><br><span class="line">        pending_messages = _as_messages(followups)</span><br><span class="line">        <span class="keyword">continue</span>  <span class="comment"># 重启外层循环！</span></span><br></pre></td></tr></table></figure>
+<div class="table-container">
 <table>
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">队列类别</th>
-<th style="text-align: left;">触发方法</th>
-<th style="text-align: left;">收割时序</th>
-<th style="text-align: left;">核心语义</th>
-<th style="text-align: left;">典型应用场景</th>
+<th style="text-align:left">队列类别</th>
+<th style="text-align:left">触发方法</th>
+<th style="text-align:left">收割时序</th>
+<th style="text-align:left">核心语义</th>
+<th style="text-align:left">典型应用场景</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Steering（即时转向）</strong></td>
-<td style="text-align: left;"><code>agent.steer("不要改了")</code></td>
-<td style="text-align: left;"><strong>内层工具执行完毕后立刻收割</strong></td>
-<td style="text-align: left;"><strong>“抢占式插话”</strong>：直接插在模型刚拿到的工具结果后面，强行扭转模型下一次推理决策</td>
-<td style="text-align: left;">用户在中途纠偏、阻止破坏性操作、注入急迫上下文</td>
+<td style="text-align:left"><strong>Steering（即时转向）</strong></td>
+<td style="text-align:left"><code>agent.steer(&quot;不要改了&quot;)</code></td>
+<td style="text-align:left"><strong>内层工具执行完毕后立刻收割</strong></td>
+<td style="text-align:left"><strong>“抢占式插话”</strong>：直接插在模型刚拿到的工具结果后面，强行扭转模型下一次推理决策</td>
+<td style="text-align:left">用户在中途纠偏、阻止破坏性操作、注入急迫上下文</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Follow-up（宏观追问）</strong></td>
-<td style="text-align: left;"><code>agent.follow_up("写完后发通知")</code></td>
-<td style="text-align: left;"><strong>内层 ReAct
-循环完全自然闭环后收割</strong></td>
-<td style="text-align: left;"><strong>“任务队列接力”</strong>：当前任务完全大功告成后，开启下一个全新的宏观业务轮次</td>
-<td style="text-align: left;">链式长任务排队、后台轮询通知、自动化流水线接力</td>
+<td style="text-align:left"><strong>Follow-up（宏观追问）</strong></td>
+<td style="text-align:left"><code>agent.follow_up(&quot;写完后发通知&quot;)</code></td>
+<td style="text-align:left"><strong>内层 ReAct 循环完全自然闭环后收割</strong></td>
+<td style="text-align:left"><strong>“任务队列接力”</strong>：当前任务完全大功告成后，开启下一个全新的宏观业务轮次</td>
+<td style="text-align:left">链式长任务排队、后台轮询通知、自动化流水线接力</td>
 </tr>
 </tbody>
 </table>
+</div>
 <hr>
-<h2 id="五两大专职子生成器车间的分工与协作">五、两大专职子生成器车间的分工与协作</h2>
-<p>为了让主循环保持极其轻盈的百余行代码，<code>loop.py</code>
-将两大核心脏活分别下沉给两个专职子生成器：</p>
+<h2 id="五、两大专职子生成器车间的分工与协作"><a href="#五、两大专职子生成器车间的分工与协作" class="headerlink" title="五、两大专职子生成器车间的分工与协作"></a>五、两大专职子生成器车间的分工与协作</h2><p>为了让主循环保持极其轻盈的百余行代码，<code>loop.py</code> 将两大核心脏活分别下沉给两个专职子生成器：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">               run_agent_loop (总调度指挥台)</span><br><span class="line">                      │</span><br><span class="line">          ┌───────────┴───────────┐</span><br><span class="line">          ▼                       ▼</span><br><span class="line">【车间 ①: _assistant_turn】   【车间 ②: _execute_tools_turn】</span><br><span class="line"> (大模型流式推理车间)          (工业级七阶段工具执行流水线)</span><br><span class="line"> • 消费 astream_events 事件流  • 阶段 1: 截断防御挂起 (_fail_tool_calls_from_truncated_message)</span><br><span class="line"> • 逐字 yield MessageUpdate    • 阶段 2: 畸形参数归一化防崩 (_coerce_tool_call)</span><br><span class="line"> • 发射 MessageEnd 终态定型    • 阶段 3: Preflight 广播 (ToolExecutionStart)</span><br><span class="line"> • 异常/取消时优雅闭环         • 阶段 4: 前置门禁与改参 (before_tool_call)</span><br><span class="line">                               • 阶段 5: 跨线程异步队列实时流式进度 (ToolExecutionUpdate)</span><br><span class="line">                               • 阶段 6: 后置改写与单工具终态 (ToolExecutionEnd)</span><br><span class="line">                               • 阶段 7: 消息保序归档与 any 熔断退出 (MessageEnd &amp; terminate)</span><br></pre></td></tr></table></figure>
-<h3 id="模型推理车间_assistant_turn-的流式桥接">1.
-模型推理车间：<code>_assistant_turn</code> 的流式桥接</h3>
-<ul>
-<li><strong>协议解耦</strong>：优先调用
-<code>llm.astream_events(...)</code> 消费高阶流式事件；若 Provider
-不支持事件流，自动退化为基础的 <code>astream(...)</code> 并接入
-<code>StreamAccumulator</code> 累加器进行状态机还原；</li>
-<li><strong>打字机驱动</strong>：遇到 <code>StreamStartEvent</code>
-时发射 <code>MessageStart(assistant)</code>，遇到
-<code>TextDeltaEvent</code> / <code>ThinkingDeltaEvent</code> 时实时发射
-<code>MessageUpdate</code> 驱动终端打字机；</li>
-<li><strong>协作取消</strong>：在消费每个 Chunk 时校验
-<code>signal.is_cancelled()</code>，若检测到取消则标记
-<code>stop_reason="cancelled"</code> 优雅闭环；</li>
-<li><strong>防守性兜底</strong>：若上游发生网络崩溃或产出空响应，自动生成防守型合成消息，绝不把未初始化的
-<code>assistant</code> 变量遗留给下游。</li>
+<h3 id="1-模型推理车间：-assistant-turn-的流式桥接"><a href="#1-模型推理车间：-assistant-turn-的流式桥接" class="headerlink" title="1. 模型推理车间：_assistant_turn 的流式桥接"></a>1. 模型推理车间：<code>_assistant_turn</code> 的流式桥接</h3><ul>
+<li><strong>协议解耦</strong>：优先调用 <code>llm.astream_events(...)</code> 消费高阶流式事件；若 Provider 不支持事件流，自动退化为基础的 <code>astream(...)</code> 并接入 <code>StreamAccumulator</code> 累加器进行状态机还原；</li>
+<li><strong>打字机驱动</strong>：遇到 <code>StreamStartEvent</code> 时发射 <code>MessageStart(assistant)</code>，遇到 <code>TextDeltaEvent</code> / <code>ThinkingDeltaEvent</code> 时实时发射 <code>MessageUpdate</code> 驱动终端打字机；</li>
+<li><strong>协作取消</strong>：在消费每个 Chunk 时校验 <code>signal.is_cancelled()</code>，若检测到取消则标记 <code>stop_reason=&quot;cancelled&quot;</code> 优雅闭环；</li>
+<li><strong>防守性兜底</strong>：若上游发生网络崩溃或产出空响应，自动生成防守型合成消息，绝不把未初始化的 <code>assistant</code> 变量遗留给下游。</li>
 </ul>
-<h3 id="工具执行车间_execute_tools_turn-的七阶段流水线">2.
-工具执行车间：<code>_execute_tools_turn</code> 的七阶段流水线</h3>
-<ul>
-<li><strong>输入容错（<code>_coerce_tool_call</code>）</strong>：对大模型吐出的任何畸形参数字典进行强制包裹，反序列化报错时自动生成
-<code>ToolCall(error="...")</code>，由阶段 2
-转化为结构化错误供大模型自愈，绝不让生成器崩溃；</li>
-<li><strong>截断保护</strong>：当 <code>stop_reason == "length"</code>
-时由 <code>_fail_tool_calls_from_truncated_message</code>
-严防死守，安全挂起截断的危险工具；</li>
-<li><strong>跨线程单向传送带（<code>asyncio.Queue</code>）</strong>：针对
-<code>asyncio.to_thread</code> 执行的同步工具，利用
-<code>loop.call_soon_threadsafe</code> 跨线程安全推送
-<code>ToolExecutionUpdate</code>，并在 <code>finally</code> 中发射
-<code>_SENTINEL</code>
-独一无二哨兵，彻底破解并发工具与流式生成器之间的死锁困境；</li>
+<h3 id="2-工具执行车间：-execute-tools-turn-的七阶段流水线"><a href="#2-工具执行车间：-execute-tools-turn-的七阶段流水线" class="headerlink" title="2. 工具执行车间：_execute_tools_turn 的七阶段流水线"></a>2. 工具执行车间：<code>_execute_tools_turn</code> 的七阶段流水线</h3><ul>
+<li><strong>输入容错（<code>_coerce_tool_call</code>）</strong>：对大模型吐出的任何畸形参数字典进行强制包裹，反序列化报错时自动生成 <code>ToolCall(error=&quot;...&quot;)</code>，由阶段 2 转化为结构化错误供大模型自愈，绝不让生成器崩溃；</li>
+<li><strong>截断保护</strong>：当 <code>stop_reason == &quot;length&quot;</code> 时由 <code>_fail_tool_calls_from_truncated_message</code> 严防死守，安全挂起截断的危险工具；</li>
+<li><strong>跨线程单向传送带（<code>asyncio.Queue</code>）</strong>：针对 <code>asyncio.to_thread</code> 执行的同步工具，利用 <code>loop.call_soon_threadsafe</code> 跨线程安全推送 <code>ToolExecutionUpdate</code>，并在 <code>finally</code> 中发射 <code>_SENTINEL</code> 独一无二哨兵，彻底破解并发工具与流式生成器之间的死锁困境；</li>
 <li><strong>锁存器丢弃迟到更新（<code>accepting_updates</code>）</strong>：工具执行完毕（settle）后立即关门，静默丢弃任何残留子线程的延时更新；</li>
-<li><strong>单批提前退出（<code>any()</code> 语义）</strong>：当
-Human-in-the-loop 或终止型工具返回 <code>terminate=True</code>
-时，整批工具安全执行完毕后立即终结 ReAct 循环，并完整保留
-<code>final_text</code> 作为最终产出。</li>
+<li><strong>单批提前退出（<code>any()</code> 语义）</strong>：当 Human-in-the-loop 或终止型工具返回 <code>terminate=True</code> 时，整批工具安全执行完毕后立即终结 ReAct 循环，并完整保留 <code>final_text</code> 作为最终产出。</li>
 </ul>
 <hr>
-<h2 id="六现代微内核架构设计精髓总结">六、现代微内核架构设计精髓总结</h2>
-<ol type="1">
-<li><strong>分层分治，彻底消灭上帝类</strong>：状态存储交给
-<code>agent.py</code>，模型流转交给
-<code>_assistant_turn</code>，工具并发交给
-<code>_execute_tools_turn</code>，主状态机只用约 110
-行代码统筹大局；</li>
-<li><strong>纯粹无状态与一等公民事件流</strong>：<code>run_agent_loop</code>
-零 <code>self</code> 隐式状态，不读写磁盘，所有生命周期状态通过
-<code>yield Event</code> 抛出，调用者拥有 100% 消费控制权；</li>
-<li><strong>Never-Throw
-与自愈闭环</strong>：全链路各层异常皆被捕获转化为可自愈的模型反馈或中断结果，绝不发生主进程崩溃；</li>
-<li><strong>统一扁平消息模型</strong>：采用单一 <code>Message</code> +
-<code>metadata</code>，彻底消除多态继承的序列化摩擦，对 JSONL 持久化与
-Provider 协议 1:1 零成本适配。</li>
+<h2 id="六、现代微内核架构设计精髓总结"><a href="#六、现代微内核架构设计精髓总结" class="headerlink" title="六、现代微内核架构设计精髓总结"></a>六、现代微内核架构设计精髓总结</h2><ol>
+<li><strong>分层分治，彻底消灭上帝类</strong>：状态存储交给 <code>agent.py</code>，模型流转交给 <code>_assistant_turn</code>，工具并发交给 <code>_execute_tools_turn</code>，主状态机只用约 110 行代码统筹大局；</li>
+<li><strong>纯粹无状态与一等公民事件流</strong>：<code>run_agent_loop</code> 零 <code>self</code> 隐式状态，不读写磁盘，所有生命周期状态通过 <code>yield Event</code> 抛出，调用者拥有 100% 消费控制权；</li>
+<li><strong>Never-Throw 与自愈闭环</strong>：全链路各层异常皆被捕获转化为可自愈的模型反馈或中断结果，绝不发生主进程崩溃；</li>
+<li><strong>统一扁平消息模型</strong>：采用单一 <code>Message</code> + <code>metadata</code>，彻底消除多态继承的序列化摩擦，对 JSONL 持久化与 Provider 协议 1:1 零成本适配。</li>
 </ol>
 
     </div>
